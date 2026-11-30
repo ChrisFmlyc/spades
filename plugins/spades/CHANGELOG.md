@@ -26,7 +26,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   - The question's wording is at most two short sentences and each
     option description one sentence.
   - A pane the human could not read is presented again at half the
-    page size.
+    page size. If that cannot be read either, the question carries a
+    short summary, marked as one, with any part available in full.
   - A typed answer on a question with a preview arrives as a note
     (`n`); § Asking in each harness names it beside *Other*.
   - The facilitator skills draft each section to fit one page where
