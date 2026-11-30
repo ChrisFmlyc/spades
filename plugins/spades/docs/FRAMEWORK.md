@@ -1776,27 +1776,37 @@ content in CLI mode follows this contract:
 
   Content that fits one page goes on the decision question itself. A
   change is followed by the pages it altered, presented again.
-  Together the pages hold the whole text under decision. Paging
-  changes only how the content is shown; the decisions and their
+  Paging changes only how the content is shown: together the pages
+  hold the whole text under decision, and the decisions and their
   order are the same as in HTML mode.
 - **A pane the human could not read is presented again, smaller.**
-  When the human says a pane was cut off or showed a notice in place
-  of the content, present the same content again in pages of half as
-  many lines, halving again each time it recurs, and keep that page
-  size for the rest of the session.
+  The first time in a session that the human says a pane was cut off
+  or showed a notice in place of the content, present the same
+  content again in pages of half as many lines and keep that page
+  size for the rest of the session, provided every such page has
+  room for a line of the content beside its own lines: the effect
+  line, the heading, the `---` rule and the probes, and the fence
+  lines or the header and delimiter rows of a block it holds part
+  of. When the human says so again, or a page of half as many lines
+  has no such room, the decision question itself carries a summary
+  of the content on one page of half as many lines as the session's
+  pages. The line under the pane's heading reads
+  `Summary — ask for any part in full`, and a part the human asks
+  for is presented in full. A summary changes only what the pane
+  shows; the decision is about the full text.
 - **Single-select only.** The pane belongs to a single-select
   question. When the decision is genuinely multi-select, present the
   content on a preceding single-select question (`Reviewed — continue`
   / `Change something first`) and then ask the multi-select.
-- **Markdown as written.** The pane holds the artefact's Markdown as
-  it will be written (or already stands in the file), word for word,
-  with prose re-wrapped to the page's line length. A table whose rows
-  run past that length is shown as a list, one item per row, with
-  every cell kept. A fenced code line that runs past it is split
-  across consecutive lines within that length, each but the last
-  ending in `↵`; joined without those marks, the lines are the code
-  line character for character. No HTML, no colour codes, no line
-  numbers.
+- **Markdown as written.** Content shown in full is the artefact's
+  Markdown as it will be written (or already stands in the file),
+  word for word, with prose re-wrapped to the page's line length. A
+  table whose rows run past that length is shown as a list, one item
+  per row, with every cell kept. A fenced code line that runs past it
+  is split across consecutive lines within that length, each but the
+  last ending in `↵`; joined without those marks, the lines are the
+  code line character for character. No HTML, no colour codes, no
+  line numbers.
 - **The title says what the human is looking at.** The question's
   header, where the harness has one, and the pane's heading name the
   section or artefact. Both end with the page number and total when,
