@@ -1757,10 +1757,12 @@ content in CLI mode follows this contract:
   window less about 18 rows for the question itself. A full page comes
   to 1,951 characters and fits a 50-row window.
 - **Longer content is paged.** Content that runs past one page is
-  split into pages in the artefact's own order, at heading, paragraph
-  or bullet boundaries. Each page is one question, and pages of the
-  same content share a call, up to four questions. The human confirms
-  every page:
+  split into pages in the artefact's own order. A page ends at a
+  heading, paragraph or bullet boundary, or, inside a paragraph or
+  bullet too long for one page, at the end of a wrapped line; the
+  next page carries on from the line after it. Each page is one
+  question, and pages of the same content share a call, up to four
+  questions. The human confirms every page:
 
   | Flow | Pages | The decision |
   |------|-------|--------------|
