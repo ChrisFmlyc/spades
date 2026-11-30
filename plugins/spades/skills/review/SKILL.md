@@ -1,7 +1,7 @@
 ---
 name: review
-description: Provides an independent second opinion on a SPADES Scope, Plan, or both. Spawns a PANEL of four persona subagents in parallel (scope-guardian, architecture-strategist, security-lens, adversarial-reviewer), merges their structured findings, and presents a single tiered report. Use when someone wants a Scope or Plan reviewed or challenged — "review this Scope", "review P-…", "second opinion on this Plan", "outside view on this Scope", "challenge this Plan" — or when offered during /spades:approve. Non-blocking — informs the human but never gates shipping.
-version: 3.9.7
+description: Provides an independent second opinion on a SPADES Scope, Plan, or both. Spawns a PANEL of four persona subagents in parallel (scope-guardian, architecture-strategist, security-lens, adversarial-reviewer), merges their structured findings, and presents a single tiered report. Saves the report under `.spades/reviews/` and, for a Plan, stamps the finding counts on that Plan's frontmatter. Use when someone wants a Scope or Plan reviewed or challenged ("review this Scope", "review P-…", "second opinion on this Plan", "outside view on this Scope", "challenge this Plan"), or when offered during /spades:approve. Non-blocking, so it informs the human but never gates shipping.
+version: 3.9.8
 ---
 
 # /spades:review
@@ -23,9 +23,8 @@ you reach § Presenting the report.
   complete record.
 - **CLI mode** — the tiered digest is presented in the CLI review pane
   (`docs/FRAMEWORK.md § CLI review pane`) on the human-decision
-  question, paged per tier when it exceeds about sixty lines. The
-  report is a record: it is written first, then presented, then the
-  human decides what to do with it.
+  question. The report is a record: it is written first, then
+  presented, then the human decides what to do with it.
 - **HTML mode** — additionally `.spades/reviews/<slug>-<date>.html`
   from `${CLAUDE_PLUGIN_ROOT}/skills/review/template.html` via
   `worker-html-review`; the coordinator selects that report's absolute
