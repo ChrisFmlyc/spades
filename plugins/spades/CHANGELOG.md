@@ -17,8 +17,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   most 60 characters, with a table row counted as two lines.
   - Content over one page is paged in section-by-section flows as well
     as whole-artefact reviews, split at heading, paragraph or bullet
-    boundaries. A paragraph or bullet too long for one page carries on
-    to the next. The human confirms every page.
+    boundaries. A paragraph, bullet, table or code block too long for
+    one page carries on to the next. The human confirms every page.
   - A code line longer than the page's width is split with a `↵` mark,
     and its characters stay as written.
   - A paged question's header and the pane's heading end with the
