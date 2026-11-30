@@ -1783,9 +1783,13 @@ content in CLI mode follows this contract:
   / `Change something first`) and then ask the multi-select.
 - **Markdown as written.** The pane holds the artefact's Markdown as
   it will be written (or already stands in the file), word for word,
-  re-wrapped to the page's line length. A table whose rows run past
-  that length is shown as a list, one item per row, with every cell
-  kept. No HTML, no colour codes, no line numbers.
+  with prose re-wrapped to the page's line length. A table whose rows
+  run past that length is shown as a list, one item per row, with
+  every cell kept. A fenced code line that runs past it is split
+  across consecutive lines within that length, each but the last
+  ending in `↵`; joined without those marks, the lines are the code
+  line character for character. No HTML, no colour codes, no line
+  numbers.
 - **The title says what the human is looking at.** The question's
   header, where the harness has one, and the pane's heading name the
   section or artefact. Both end with the page number and total when,
