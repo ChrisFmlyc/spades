@@ -116,9 +116,16 @@ Every failure is an abort with a pointer.
 3. `project:` is set — else `/spades:setup`.
 4. The `repo` and `codereview` plugins are installed
    (`$HOME/.claude/plugins/cache/ai-skills/{repo,codereview}`). With
-   `scm: gitlab`, `codereview` must be 1.6.0 or later, the first release
-   that knows every review-bot kind `gitlab.review_bots` can hold; its
-   version is the directory name under that path. Else:
+   `scm: gitlab`, `codereview` meets the minimum that
+   `gitlab.review_bots` sets; its version is the directory name under
+   that path:
+
+   - With a bot of kind `wiz` listed: 1.6.0 or later, the first release
+     with that kind.
+   - With no `wiz` bot listed: 1.4.0 or later, the first release that
+     drives GitLab merge requests.
+
+   A missing plugin installs with:
 
    ```
    /plugin marketplace add ChrisFmlyc/ai-skills

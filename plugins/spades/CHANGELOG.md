@@ -32,8 +32,9 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
     as `Loop — merge over failed bot status approved by human: <status
     names> (<short-head>).` and covers that head.
   - With `scm: gitlab`, pre-flight requires `codereview` 1.6.0 or
-    later. `AGENTS.md` and `docs/FRAMEWORK.md` point to that
-    requirement.
+    later when `gitlab.review_bots` lists a bot of kind `wiz`, and
+    1.4.0 or later otherwise. `AGENTS.md` and `docs/FRAMEWORK.md`
+    point to that requirement.
 - Skills bumped: `loop` 1.17.0 → 1.18.0, `review-rules` 1.0.1 → 1.1.0,
   `setup` 4.16.0 → 4.17.0
 - agents_version 3.6.0 → 3.6.1
