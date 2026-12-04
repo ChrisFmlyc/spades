@@ -37,8 +37,9 @@ Install the plugin, then configure your repo:
 /spades:setup
 ```
 
-The `setup` skill asks for a backend, SCM (local git, GitHub or
-GitLab), review format, and active project. It creates a project when needed and offers templates
+The `setup` skill asks for a backend, review format, SCM (local git,
+GitHub or GitLab), an optional review tool and security tool, and
+the active project. It creates a project when needed and offers templates
 for incomplete project documents. Use the document skills to fill
 them in, then commit the generated files for your team.
 
@@ -105,13 +106,18 @@ This walks you through:
    mirrored to a Linear Project) or Local (the records under
    `.spades/` only). Re-runnable to switch later.
 
-2. **SCM and review format** — local git, GitHub or GitLab; reviews
-   on rendered HTML pages or in the CLI.
+2. **Review format and SCM** — reviews on rendered HTML pages or in
+   the CLI; local git, GitHub or GitLab.
 
-3. **Active project binding** — names the SPADES Project this repo
+3. **Review tool and security tool** — both optional, one of each:
+   the bot that reviews pull requests (CodeRabbit, Greptile, GitLab
+   Duo) and the scanner that checks them (Wiz Code). Any SCM with
+   pull requests takes any pair.
+
+4. **Active project binding** — names the SPADES Project this repo
    belongs to. Setup invokes `/spades:newproject` if you need one.
 
-4. **Framework file scaffolding** — refresh the SPADES marker block
+5. **Framework file scaffolding** — refresh the SPADES marker block
    in `AGENTS.md`, preserving content outside it. For `INTENT.md`,
    `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md` and
    `REVIEW.md`, setup offers scaffolding for missing or incomplete

@@ -149,8 +149,8 @@ inferred:
   (`dist/`, `vendor/`, `*.lock`, `*.generated.*`).
 - **Human Sign-off** — the concrete paths behind each default, such
   as the workflow files present, the directories holding
-  authentication or secret handling, and the scanner exception files
-  present.
+  authentication or secret handling, and the exceptions file of the
+  configured `security_tool:` (`.wiz` for `wiz`).
 - **Project Checks** — recurring review findings: Leads and learnings
   that describe the same class of problem more than once, and
   `PATTERNS.md` conventions a diff can visibly break.
@@ -216,9 +216,10 @@ Required markers: the seven `*-rules` blocks.
 ## Connecting CodeRabbit
 
 CodeRabbit reads `AGENTS.md` and `CLAUDE.md` as code guidelines and
-reads further files only through `.coderabbit.yaml`. When the
-repository has a `.coderabbit.yaml`, or the human says CodeRabbit
-reviews it, ask: **Add REVIEW.md to CodeRabbit's code guidelines**
+reads further files only through `.coderabbit.yaml`. When
+`.spades/config` has `review_tool: coderabbit`, the repository has a
+`.coderabbit.yaml`, or the human says CodeRabbit reviews it, ask:
+**Add REVIEW.md to CodeRabbit's code guidelines**
 *(Recommended)* / **Leave CodeRabbit's configuration as it is**.
 
 On add, merge this into `.coderabbit.yaml`, creating the file when it

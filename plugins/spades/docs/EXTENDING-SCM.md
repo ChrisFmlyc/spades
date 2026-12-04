@@ -141,7 +141,7 @@ touches:
    review-request and issue operation tables, the `review_state`
    field mapping (state, merge SHA, merged by, merged at, head SHA),
    and a row in § The `Shipped` marker.
-3. **`/spades:setup` Step 2** — an option, the probe, and the
+3. **`/spades:setup` Step 3** — an option, the probe, and the
    install + auth guide below; Step 7 writes the config block.
 4. **`/spades:ship`** — a driver file `skills/ship/scm-<name>.md`
    mirroring `scm-github.md` / `scm-gitlab.md`, and its route in
@@ -189,7 +189,7 @@ works differently, the driver does this:
 | Area | GitHub | GitLab, and what the driver does |
 |---|---|---|
 | Choosing the repository | `gh` picks its own; commands pass `-R` with the repository read from `github.remote`'s URL | `glab` picks its own; commands name `gitlab.host` and `gitlab.project`, recorded at setup |
-| Review bots | `[bot]` accounts | No bot flag on notes; only `gitlab.review_bots` count, matched by user ID, with an adapter per bot kind for "review finished" |
+| Review tool and security tool | `[bot]` accounts | No bot flag on notes; only `gitlab.review_bots` count, matched by user ID, with an adapter per bot kind for "review finished" |
 | A finished review | A review object | Notes only; CodeRabbit's commit status, Greptile's summary naming the head commit, Wiz Code's scanner statuses, or the newest discussion settling |
 | Changes requested | A review state | A reviewer state; on Premium and above it blocks merging until approved, removed or bypassed |
 | Merge SHA | `mergeCommit.oid` | `merge_commit_sha`, `squash_commit_sha` or `sha` by merge method; checked to be on the default branch |
@@ -214,7 +214,7 @@ checked against the others in the same PR (the repo-root `AGENTS.md`,
 
 | Flow | Files | Per-driver part |
 |---|---|---|
-| Setup | `skills/setup/SKILL.md` Steps 2 and 7 | the option, probe, install guide and config block |
+| Setup | `skills/setup/SKILL.md` Steps 3 to 5 and 9 | the option, probe, install guide and config block; which review and security tools the host is offered |
 | Operation commands | `docs/FRAMEWORK.md § SCM Drivers` | a column per review host; local-git has none |
 | Ship | `skills/ship/SKILL.md` Step 3 A | `scm-local-git.md`, `scm-github.md`, `scm-gitlab.md` |
 | Quick | `skills/quick/SKILL.md` | a publish paragraph per driver |

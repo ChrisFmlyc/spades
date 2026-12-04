@@ -10,11 +10,21 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 
 ## [6.12.0] — 2026-12-04
 
-- **Minor**: `/spades:loop` works with Wiz Code as a review bot.
-  `/codereview:fix` can mark a Wiz false positive in the repository's
-  `.wiz` file, and `/codereview:loop` has a `wiz` bot kind for GitLab.
-  - `gitlab.review_bots` takes kind `wiz`. `/spades:setup` records it
-    for a bot the human names as Wiz Code.
+- **Minor**: `/spades:setup` asks for an optional review tool and an
+  optional security tool, and `/spades:loop` works with Wiz Code as
+  the security tool.
+  - Setup's choices are a menu, each one pick: review format (Step 2),
+    SCM (Step 3), review tool (Step 4: CodeRabbit, Greptile, GitLab
+    Duo, another bot, or none) and security tool (Step 5: Wiz Code,
+    another scanner, or none). Any review host takes any review tool
+    with any security tool. The steps after them are renumbered.
+  - `.spades/config` gains `review_tool:` and `security_tool:`, both
+    `none` by default (`docs/FRAMEWORK.md § Review tool and security
+    tool`). On GitLab each chosen tool's account goes in
+    `gitlab.review_bots`, which takes kind `wiz`.
+  - `/codereview:fix` can mark a Wiz false positive in the
+    repository's `.wiz` file, and `/codereview:loop` has a `wiz` bot
+    kind for GitLab.
   - Stage 7 prints a status line and appends `Loop — bot false positive
     marked in .wiz: <rule> on <path> (<short-sha>).` for each false
     positive `/codereview:loop` reports.

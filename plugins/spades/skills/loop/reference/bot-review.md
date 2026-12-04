@@ -3,8 +3,9 @@
 `/spades:loop` Stage 7 runs this against the ship PR; Stages 12–13
 run it again against the bookkeeping PR.
 
-`/codereview:loop` handles the findings of every review bot (CodeRabbit,
-Greptile, Wiz Code, or any other), including `CHANGES_REQUESTED`
+`/codereview:loop` handles the findings of every bot on the PR: the
+review tool's, the security tool's (`docs/FRAMEWORK.md § Review tool
+and security tool`) and any other's, including `CHANGES_REQUESTED`
 reviews, on a GitHub pull request or a GitLab merge request (MR). This
 flow records the false positives marked for a bot, checks for human
 threads and runs the final sweep before merge.
@@ -31,7 +32,7 @@ project and whose threads it may answer:
 
 The entries come from `gitlab.review_bots`, in order, each with the
 `kind` recorded there (`docs/FRAMEWORK.md § .spades/config schema`).
-With `review_bots: []` the project has no review bots, so there is
+With `review_bots: []` the project has neither tool, so there is
 nothing for `/codereview:loop` to do: go to § 3.
 
 It returns when the bots are clean. It owns the whole contract:

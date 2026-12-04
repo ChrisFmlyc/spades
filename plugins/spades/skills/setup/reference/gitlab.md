@@ -1,9 +1,10 @@
 # Setup — the GitLab driver
 
-`/spades:setup` Step 2 reads this file when the human chooses GitLab. It
-returns three values for Step 7's `gitlab:` block — `host`, `project` and
-`review_bots` — and stops with a remediation the human runs when a check
-fails. Every check below runs again on the next `/spades:setup`.
+`/spades:setup` reads this file when the human chooses GitLab: §§ 1–4
+at Step 3, for `host` and `project`, and § 5 at Steps 4 and 5, for the
+account of each tool the human chose. Together they fill Step 9's
+`gitlab:` block. A failed check stops with a remediation the human
+runs, and every check below runs again on the next `/spades:setup`.
 
 Skills read the block verbatim. A GitLab project can live on gitlab.com or a
 self-managed instance, in nested groups (`group/sub/project`), and the host
@@ -11,7 +12,7 @@ and path recorded here are the ones every GitLab command and check uses.
 
 ## 1. Host and project path from the remote
 
-The remote is GitLab's remote as Step 2 resolves it. Read its URL with
+The remote is GitLab's remote as Step 3 resolves it. Read its URL with
 `git remote get-url <remote>`. An HTTPS URL can carry `user:password@` before
 the host: show any URL with that part replaced by `***@`.
 
@@ -103,22 +104,21 @@ On failure, show git's `remote:` lines and its `fatal:` line with any
   permission to view it`** — the § 3 wording.
 - **Anything else** — show it as it is.
 
-## 5. Review bots
+## 5. Bot accounts
 
-GitLab marks no account as a review bot. `/codereview:loop` answers and
-resolves threads only from the accounts listed here; every other author is a
-person, whose threads pause `/spades:loop`.
+GitLab marks no account as a bot. `/codereview:loop` answers and resolves
+threads only from the accounts in `gitlab.review_bots`; every other author
+is a person, whose threads pause `/spades:loop`. So each tool chosen at
+Step 4 (review tool) or Step 5 (security tool) is recorded there with the
+account it posts as.
 
-Ask, multi-select: *"Which review bots post on `<project>`'s merge requests?"*
-— **CodeRabbit**, **Greptile**, **GitLab Duo**, **None**. A bot typed under
-*Other* is recorded by its name: Wiz Code uses the `wiz` adapter and any
-other bot the `generic` one. GitLab Duo always posts as `GitLabDuo`.
-Ask in conversation for each other chosen bot's GitLab username — the
-account its notes appear under on a reviewed MR, which the installer chose
-(often `CodeRabbit`, or a project or group bot user named
-`project_<id>_bot_…` or `group_<id>_bot_…`).
+GitLab Duo always posts as `GitLabDuo`. For any other tool, ask in
+conversation for its GitLab username — the account its notes appear under
+on a reviewed MR, which the installer chose (often the tool's name, or a
+project or group bot user named `project_<id>_bot_…` or
+`group_<id>_bot_…`).
 
-Check each username against `^[A-Za-z0-9._-]+$`, then that GitLab knows it:
+Check the username against `^[A-Za-z0-9._-]+$`, then that GitLab knows it:
 
 ```bash
 glab api --hostname <host> "users?username=<username>" | jq 'length'
@@ -126,13 +126,13 @@ glab api --hostname <host> "users?username=<username>" | jq 'length'
 
 `1` → record it. `0` → show the username back and ask again.
 
-| Choice | Entry |
+| Tool | Entry |
 |---|---|
 | CodeRabbit | `{username: <answer>, kind: coderabbit}` |
 | Greptile | `{username: <answer>, kind: greptile}` |
 | GitLab Duo | `{username: GitLabDuo, kind: duo}` |
-| Other, naming Wiz Code | `{username: <answer>, kind: wiz}` |
-| Other, naming any other bot | `{username: <answer>, kind: generic}` |
-| None | `review_bots: []` |
+| Wiz Code | `{username: <answer>, kind: wiz}` |
+| A bot or scanner typed under *Other* | `{username: <answer>, kind: generic}` |
 
-Return `host`, `project` and `review_bots` to Step 7.
+Return the entry to Step 9. With `none` chosen at both steps the list is
+`review_bots: []`.

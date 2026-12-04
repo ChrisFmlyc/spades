@@ -318,7 +318,9 @@ while retaining a readable filename.
 backend: linear | local
 project: <project-slug>             # active project for this repo
 scm: github | gitlab | local-git    # source-code-management tool (default: local-git)
-review_format: html | cli           # set by /spades:setup Step 3 — Review format (default: cli); § Output Format
+review_format: html | cli           # set by /spades:setup Step 2 — Review format (default: cli); § Output Format
+review_tool: coderabbit | greptile | duo | other | none   # the bot that reviews each PR's code (default: none); § Review tool and security tool
+security_tool: wiz | other | none   # the scanner that checks each PR (default: none); § Review tool and security tool
 leads: on | off                     # lead capture kill switch (default: on)
 linear:                             # only when backend: linear
   team_id: <uuid>
@@ -329,7 +331,7 @@ gitlab:                             # only when scm: gitlab
   remote: origin                    # which git remote to use (default: origin); its project also receives Lead issues
   host: gitlab.com                  # the GitLab host: gitlab.com or a self-managed instance
   project: group/subgroup/project   # the project path on that host, as GitLab spells it
-  review_bots:                      # accounts whose MR threads /codereview:loop answers; [] when none
+  review_bots:                      # the review tool's and security tool's accounts, whose MR threads /codereview:loop answers; [] when none
     - username: <gitlab-username>
       kind: coderabbit              # coderabbit | greptile | duo | wiz | generic
 local_git:                          # only when scm: local-git AND a remote is configured
@@ -540,7 +542,7 @@ inline in this order:
 ```
 /spades:setup
    ├─(not a git repo)──►  /repo:init            # inline; external repo plugin
-   ├─ choose backend, scm, review_format
+   ├─ choose backend, review_format, scm, review_tool, security_tool
    ├─ write .spades/config   (project: unset if no project yet)
    └─(no active project)──►  /spades:newproject  # inline; fills project:
 ```
@@ -814,6 +816,31 @@ never in `.spades/config`.
   - Run `glab api … | jq` pipelines under `set -o pipefail`: `glab`
     exits non-zero on an HTTP error, and without `pipefail` `jq` would
     read the error body as data.
+
+### Review tool and security tool
+
+Two optional tools work on a review request, and `.spades/config`
+records one pick for each:
+
+| Field | The tool | Picks |
+|---|---|---|
+| `review_tool:` | The bot that reviews the change's code | `coderabbit`, `greptile`, `duo` (GitLab Duo, with `scm: gitlab`), `other`, `none` |
+| `security_tool:` | The scanner that checks the change for vulnerabilities, secrets and misconfiguration | `wiz` (Wiz Code), `other`, `none` |
+
+Each pick is made on its own: either review host takes any review tool
+with any security tool, and a repository commonly runs one of each.
+`other` records a tool SPADES has no rules of its own for.
+`scm: local-git` has no review request for a tool to work on, so both
+fields read `none` there.
+
+`/codereview:loop` drives the findings of both tools
+(`skills/loop/reference/bot-review.md`). GitHub marks a bot's account
+as one, so it needs no list. GitLab marks none, so
+`gitlab.review_bots` holds the account of each chosen tool with the
+`kind` that selects its adapter: the tool's own name, or `generic` for
+`other`. A tool's own rules sit where they apply; Wiz Code's are in
+`skills/loop/SKILL.md § Boundaries` and
+`skills/loop/reference/finish-checks.md § Failed pipeline`.
 
 ### Pushing
 

@@ -1,6 +1,6 @@
 # AGENTS.md marker-block content
 
-The consumer-facing operating rules `/spades:setup` Step 12 writes
+The consumer-facing operating rules `/spades:setup` Step 14 writes
 between the `SPADES-FRAMEWORK-START` / `SPADES-FRAMEWORK-END`
 markers in a consumer repo's `AGENTS.md`.
 
