@@ -1,0 +1,2 @@
+[{"id": 311, "name": "deploy-infra", "stage": "deploy", "status": "failed", "allow_failure": false, "web_url": "https://gitlab.example.com/acme/app/-/jobs/311", "downstream_pipeline": {"id": 44, "sha": "c0ffee44", "ref": "main", "status": "failed", "web_url": "https://gitlab.example.com/acme/infra/-/pipelines/44"}}]
+[{"id": 312, "name": "publish-docs", "stage": "deploy", "status": "canceled", "allow_failure": false, "web_url": "https://gitlab.example.com/acme/app/-/jobs/312", "downstream_pipeline": null}]

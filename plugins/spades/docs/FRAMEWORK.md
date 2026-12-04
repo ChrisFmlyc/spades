@@ -318,7 +318,9 @@ while retaining a readable filename.
 backend: linear | local
 project: <project-slug>             # active project for this repo
 scm: github | gitlab | local-git    # source-code-management tool (default: local-git)
-review_format: html | cli           # set by /spades:setup Step 3 — Review format (default: cli); § Output Format
+review_format: html | cli           # set by /spades:setup Step 2 — Review format (default: cli); § Output Format
+review_tool: coderabbit | greptile | duo | other | none   # the bot that reviews each PR's code (default: none); § Review tool and security tool
+security_tool: wiz | other | none   # the scanner that checks each PR (default: none); § Review tool and security tool
 leads: on | off                     # lead capture kill switch (default: on)
 linear:                             # only when backend: linear
   team_id: <uuid>
@@ -329,9 +331,9 @@ gitlab:                             # only when scm: gitlab
   remote: origin                    # which git remote to use (default: origin); its project also receives Lead issues
   host: gitlab.com                  # the GitLab host: gitlab.com or a self-managed instance
   project: group/subgroup/project   # the project path on that host, as GitLab spells it
-  review_bots:                      # accounts whose MR threads /codereview:loop answers; [] when none
+  review_bots:                      # the review tool's and security tool's accounts, whose MR threads /codereview:loop answers; [] when none
     - username: <gitlab-username>
-      kind: coderabbit              # coderabbit | greptile | duo | generic
+      kind: coderabbit              # coderabbit | greptile | duo | wiz | generic
 local_git:                          # only when scm: local-git AND a remote is configured
   remote: origin                    # which git remote to push to (optional)
 ```
@@ -540,7 +542,7 @@ inline in this order:
 ```
 /spades:setup
    ├─(not a git repo)──►  /repo:init            # inline; external repo plugin
-   ├─ choose backend, scm, review_format
+   ├─ choose backend, review_format, scm, review_tool, security_tool
    ├─ write .spades/config   (project: unset if no project yet)
    └─(no active project)──►  /spades:newproject  # inline; fills project:
 ```
@@ -609,7 +611,8 @@ and an audit-trail marker, and each terminates:
 | Evaluate `PARTIAL` → `/spades:deliver` | 2 reworks per Plan, shared with the next row | `Loop — rework <n>/2 after PARTIAL: …` |
 | Failed post-evaluation re-check at merge → `/codereview:fix` → bot review | Shares the 2-rework count above | `Loop — rework <n>/2 after post-evaluation re-check: …` |
 | Base moved before merge → forward merge → checks and bot review | 2 per PR, counted from the PR branch's history (`/spades:loop` Stage 8 step 1); each further forward merge waits for the human | `Loop — base merged into PR: …` |
-| Bot review cycle → push → re-review | Owned and capped entirely by `/codereview:loop` (GitLab merge requests need `codereview` 1.4.0 or later); `/spades:loop` runs no review cycle of its own | `Loop — bot review clean on <url>` |
+| Bot review cycle → push → re-review | Owned and capped entirely by `/codereview:loop`, at the version `skills/loop/SKILL.md § Pre-flight` requires; `/spades:loop` runs no review cycle of its own | `Loop — bot review clean on <url>` |
+| A review bot's failed status at merge on GitLab → the human's choice of a fix or a false-positive mark → `/codereview:fix` → bot review | One per human decision at the pause (`/spades:loop` Pause 28) | `Loop — paused at stage <k>: …` |
 
 Every other edge is forward-only.
 
@@ -629,8 +632,9 @@ Plan's `status:` and the markers other skills already write
 (`PR opened:` / `MR opened:`, `Shipped`, `Evaluation — verdict:`), and adds
 `Loop — …` audit-trail lines only for facts SPADES does not
 otherwise record (who signed the evaluation off, rework count,
-review-round count, forward merges, post-evaluation re-checks, merge
-SHA, pause reason).
+review-round count, false positives marked for a review bot, forward
+merges, post-evaluation re-checks, a merge the human approved over a
+failed bot status, merge SHA, pause reason).
 
 `/spades:status`, `/spades:list`, `/spades:close` and the backend drivers
 read these same artefacts in manual and loop-driven runs. The human can
@@ -812,6 +816,31 @@ never in `.spades/config`.
   - Run `glab api … | jq` pipelines under `set -o pipefail`: `glab`
     exits non-zero on an HTTP error, and without `pipefail` `jq` would
     read the error body as data.
+
+### Review tool and security tool
+
+Two optional tools work on a review request, and `.spades/config`
+records one pick for each:
+
+| Field | The tool | Picks |
+|---|---|---|
+| `review_tool:` | The bot that reviews the change's code | `coderabbit`, `greptile`, `duo` (GitLab Duo, with `scm: gitlab`), `other`, `none` |
+| `security_tool:` | The scanner that checks the change for vulnerabilities, secrets and misconfiguration | `wiz` (Wiz Code), `other`, `none` |
+
+Each pick is made on its own: either review host takes any review tool
+with any security tool, and a repository commonly runs one of each.
+`other` records a tool SPADES has no rules of its own for.
+`scm: local-git` has no review request for a tool to work on, so both
+fields read `none` there.
+
+`/codereview:loop` drives the findings of both tools
+(`skills/loop/reference/bot-review.md`). GitHub marks a bot's account
+as one, so it needs no list. GitLab marks none, so
+`gitlab.review_bots` holds the account of each chosen tool with the
+`kind` that selects its adapter: the tool's own name, or `generic` for
+`other`. A tool's own rules sit where they apply; Wiz Code's are in
+`skills/loop/SKILL.md § Boundaries` and
+`skills/loop/reference/finish-checks.md § Failed pipeline`.
 
 ### Pushing
 

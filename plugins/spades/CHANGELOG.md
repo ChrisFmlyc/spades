@@ -8,6 +8,57 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.12.0] — 2026-12-04
+
+- **Minor**: `/spades:setup` asks for an optional review tool and an
+  optional security tool, and `/spades:loop` works with Wiz Code as
+  the security tool.
+  - Setup's choices are a menu, each one pick: review format (Step 2),
+    SCM (Step 3), review tool (Step 4: CodeRabbit, Greptile, GitLab
+    Duo, another bot, or none) and security tool (Step 5: Wiz Code,
+    another scanner, or none). Any review host takes any review tool
+    with any security tool. The steps after them are renumbered.
+  - `.spades/config` gains `review_tool:` and `security_tool:`, both
+    `none` by default (`docs/FRAMEWORK.md § Review tool and security
+    tool`). On GitLab each chosen tool's account goes in
+    `gitlab.review_bots`, which takes kind `wiz`.
+  - On a GitLab re-run, a `gitlab.review_bots` account that neither
+    pick covers stays listed unless the human removes it: setup asks
+    Keep or Remove for each one, and Step 7's diff names each removal.
+    A config with no `review_tool:` or `security_tool:` field shows
+    its listed accounts as the current tools.
+  - `/codereview:fix` can mark a Wiz false positive in the
+    repository's `.wiz` file, and `/codereview:loop` has a `wiz` bot
+    kind for GitLab.
+  - Stage 7 prints a status line and appends `Loop — bot false positive
+    marked in .wiz: <rule> on <path> (<short-sha>).` for each false
+    positive `/codereview:loop` reports.
+  - § Boundaries: a `FALSE_POSITIVE` entry that `/codereview:fix`
+    commits to `.wiz` is a change on the PR. `#wiz_ignore` and
+    `wizexclude` are never sent, and an exception for a real finding is
+    the human's to write.
+  - Stage 8's post-evaluation re-check re-runs no AI row for a change
+    to `.wiz`. `QH` covers it where `REVIEW.md § Human Sign-off` lists
+    it, and the `REVIEW.md` template lists scanner exception files
+    there by default.
+  - On GitLab, a listed review bot's failed status is Pause 28 where
+    it failed the MR's pipeline while every CI job passed, and where
+    it is the newest that bot set under its name on any pipeline of
+    the head: Stage 8 reads the head's statuses across all its
+    pipelines before merging. The human chooses a fix, a
+    false-positive mark, or merging over it; the approval is recorded
+    as `Loop — merge over failed bot status approved by human:
+    <status> by <bot>; … (<short-head>).` and covers each status it
+    names, set by the listed review bot it names with that status, on
+    that head and on the commit its merge produces. The finished gate
+    counts them as green there, and the FINISHED block names them.
+  - With `scm: gitlab`, pre-flight requires `codereview` 1.6.0 or
+    later when `gitlab.review_bots` lists a bot of kind `wiz`, and
+    1.4.0 or later otherwise. `AGENTS.md` and `docs/FRAMEWORK.md`
+    point to that requirement.
+- Skills bumped: `loop` 1.17.0 → 1.18.0, `review-rules` 1.0.2 → 1.1.0,
+  `setup` 4.16.0 → 4.17.0
+- agents_version 3.6.0 → 3.6.1
 ## [6.11.1] — 2026-11-30
 
 - **Patch**: The CLI review pane stays inside what Claude Code draws.

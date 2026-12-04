@@ -1,0 +1,2 @@
+^glab api (--paginate )?--hostname gitlab\.example\.com projects/acme%2Fapp/pipelines\?sha=mmm444&ref=main$	pipelines.json
+^glab api (--paginate )?--hostname gitlab\.example\.com projects/acme%2Fapp/repository/commits/mmm444/statuses\?all=true$	statuses.json

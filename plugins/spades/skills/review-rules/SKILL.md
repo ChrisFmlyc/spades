@@ -1,7 +1,7 @@
 ---
 name: review-rules
 description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, how findings cite file and line, re-review limits, and which paths need a person's sign-off). Starts from SPADES defaults the human tunes. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", "stop the review bot nitpicking", "skip these paths in code review", or when REVIEW.md is missing or flagged stale. Requires the human's confirmation before recording each section. A second opinion on a Scope or Plan is /spades:review.
-version: 1.0.2
+version: 1.1.0
 ---
 
 # /spades:review-rules
@@ -109,6 +109,7 @@ review, by review bots, and by people.
 - **CI and release.** `.github/workflows/` and release or deploy configuration.
 - **Access control.** Authentication, authorisation, and permission code.
 - **Secrets.** Code and configuration that store, load, or rotate credentials.
+- **Scanner exceptions.** `.wiz` and any other file that marks a security scanner's finding as a false positive or an accepted risk.
 
 ## Project Checks
 
@@ -147,8 +148,9 @@ inferred:
 - **Skip** — generated or vendored paths that exist here
   (`dist/`, `vendor/`, `*.lock`, `*.generated.*`).
 - **Human Sign-off** — the concrete paths behind each default, such
-  as the workflow files present and the directories holding
-  authentication or secret handling.
+  as the workflow files present, the directories holding
+  authentication or secret handling, and the exceptions file of the
+  configured `security_tool:` (`.wiz` for `wiz`).
 - **Project Checks** — recurring review findings: Leads and learnings
   that describe the same class of problem more than once, and
   `PATTERNS.md` conventions a diff can visibly break.
@@ -214,9 +216,10 @@ Required markers: the seven `*-rules` blocks.
 ## Connecting CodeRabbit
 
 CodeRabbit reads `AGENTS.md` and `CLAUDE.md` as code guidelines and
-reads further files only through `.coderabbit.yaml`. When the
-repository has a `.coderabbit.yaml`, or the human says CodeRabbit
-reviews it, ask: **Add REVIEW.md to CodeRabbit's code guidelines**
+reads further files only through `.coderabbit.yaml`. When
+`.spades/config` has `review_tool: coderabbit`, the repository has a
+`.coderabbit.yaml`, or the human says CodeRabbit reviews it, ask:
+**Add REVIEW.md to CodeRabbit's code guidelines**
 *(Recommended)* / **Leave CodeRabbit's configuration as it is**.
 
 On add, merge this into `.coderabbit.yaml`, creating the file when it
