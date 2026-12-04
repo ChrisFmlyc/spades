@@ -1,2 +1,2 @@
 {"id": 52, "pending": 0, "failed": 1}
-{"pending": [], "failed": [], "approved": ["Wiz IaC Scanner", "Wiz Secrets Scanner"]}
+{"pending": [], "failed": [], "approved": [{"name": "Wiz IaC Scanner", "author": "acme-wiz"}, {"name": "Wiz Secrets Scanner", "author": "acme-wiz"}]}

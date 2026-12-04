@@ -203,7 +203,7 @@ record, appended to the Plan's `## Audit Trail`:
 - YYYY-MM-DD: Loop — base merged into PR: <remote>/<base> at <short-sha>.
 - YYYY-MM-DD: Loop — post-evaluation re-check at <short-head>: <k> commit(s) since <short-evaluated>; <rows re-run and their results | no code changes>.
 - YYYY-MM-DD: Loop — human re-check <row id> at <short-head>: pass | fail — <note>.
-- YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status names> (<short-head>).
+- YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
 - YYYY-MM-DD: Loop — ship PR squash-merged: <merge-sha>.
 - YYYY-MM-DD: Loop — deploy: success (<url>). | not configured.
 - YYYY-MM-DD: Loop — learning captured: <path>.
@@ -696,8 +696,8 @@ hold → append `Loop — FINISHED.` and print:
 On GitLab the block reads `Ship MR` and `Close MR` with `!<iid>`
 references, and `GitLab` in place of `GitHub`. Where assertion 2
 counted approved bot statuses as green, the `GitLab` line ends `checks
-green except <status names> (failed bot status you approved merging
-over)`.
+green except <status> by <bot>; … (failed bot status you approved
+merging over)`.
 
 ## Pauses
 

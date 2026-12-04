@@ -217,14 +217,16 @@ set -o pipefail
 glab api --paginate --hostname <host> "projects/<project>/repository/commits/<sha>/statuses" \
   | jq -sc --argjson bots '<bot-ids>' --argjson pipeline '<pipeline-id>' '(if length == 0 then error("no response from glab") else add end)
       | [.[] | select(.pipeline_id == $pipeline and (.status | IN("failed","canceled")) and (.allow_failure | not))
-             | {name, status, description, target_url, bot: (.author.id | IN($bots[]))}]'
+             | {name, status, description, target_url, author: .author.username, author_id: .author.id,
+                bot: (.author.id | IN($bots[]))}]'
 ```
 
 The API lists each CI job as a status too. Every status it returns
 for a pipeline counts towards that pipeline's result, so the query
-keeps each failed one. `bot` marks a status whose `author.id` is one
-of `<bot-ids>`, as for a thread: anyone who can set commit statuses
-chooses a status's name.
+keeps each failed one. `author` and `author_id` are the `username` and
+`id` of the account that set a status, and `bot` marks one whose
+`author.id` is one of `<bot-ids>`, as for a thread: anyone who can set
+commit statuses chooses a status's name.
 
 Take the first row that holds:
 
@@ -236,8 +238,8 @@ Take the first row that holds:
 | Failed statuses, each with `bot: true` | A review bot's status failed the pipeline, and every CI job passed. | Pause 28, as **A review bot's failed status** sets out. |
 
 **A review bot's failed status.** The pause block names each failed
-status with its `description` and `target_url`, says that every CI
-job passed, and gives the human three ways forward:
+status with its `author`, `description` and `target_url`, says that
+every CI job passed, and gives the human three ways forward:
 
 1. **Fix the finding.**
 2. **Mark it as a false positive.**
@@ -250,20 +252,25 @@ Stage 7; a false positive is its `.wiz` entry to write
 append the approval and count the pipeline as green:
 
 ```markdown
-- YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status names> (<short-head>).
+- YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
 ```
 
-The approval covers those statuses on two commits, which the pause
-block names beside the third way: the head `<short-head>`, and the
-commit that head's merge leaves on the target branch — `merge_sha`,
-once `review_state` reads `MERGED` with a `head_sha` that starts with
-`<short-head>`. On either commit, a failed status is approved when the
-line names it and its `author.id` is one of `<bot-ids>`, and the
-approval covers a pipeline, which then counts as green, while the
-queries put it in the table's last row and every failed status in it
-is approved. Before the merge, any other head, row or status goes
-through the table again; on the merge commit, any other row or status
-fails § FINISHED assertion 2.
+The line holds one `<status> by <bot>` pair for each failed status,
+separated by `; `. A pair names a status when `<status>` is the
+status's `name` and `<bot>` is the `gitlab.review_bots` username whose
+ID from § Thread sweep is the status's `author.id`.
+
+The approval covers the statuses its pairs name on two commits, which
+the pause block names beside the third way: the head `<short-head>`,
+and the commit that head's merge leaves on the target branch —
+`merge_sha`, once `review_state` reads `MERGED` with a `head_sha` that
+starts with `<short-head>`. On either commit, a failed status is
+approved when one of the line's pairs names it, and the approval
+covers a pipeline, which then counts as green, while the queries put
+it in the table's last row and every failed status in it is approved.
+Before the merge, any other head, row or status goes through the table
+again; on the merge commit, any other row or status fails § FINISHED
+assertion 2.
 
 Where `detailed_merge_status` reads `ci_must_pass`, the project
 requires a passing pipeline and GitLab refuses the merge, so the block
@@ -412,9 +419,11 @@ gh api --hostname <gh-host> "repos/<owner>/<repo>/commits/<merge-sha>/check-runs
 
 GitLab — the merge commit's pipelines, plus the statuses external
 services set on it. `<bot-ids>` is the bot-ID array from § Thread
-sweep, and `<approved-statuses>` is a JSON array of the status names
-from every approval line in the Scope's Plans that covers this merge
-commit (§ Failed pipeline), `[]` when none does:
+sweep, and `<approved-statuses>` is a JSON array holding
+`[<bot-id>, "<status>"]` for each pair in every approval line in the
+Scope's Plans that covers this merge commit (§ Failed pipeline), with
+`<bot-id>` as the ID § Thread sweep looked up for the pair's `<bot>`;
+`[]` when no line covers it:
 
 <!-- scm-test: gitlab-finished-checks -->
 ```bash
@@ -427,12 +436,13 @@ glab api --paginate --hostname <host> "projects/<project>/pipelines?sha=<merge-s
                       "waiting_for_callback","pending","running","scheduled","canceling"))] | length),
           failed:  ([.[] | select(.status | IN("failed","canceled"))] | length) }'
 glab api --paginate --hostname <host> "projects/<project>/repository/commits/<merge-sha>/statuses" \
-  | jq -sc --argjson bots '<bot-ids>' --argjson names '<approved-statuses>' '(if length == 0 then error("no response from glab") else add end)
+  | jq -sc --argjson bots '<bot-ids>' --argjson approved '<approved-statuses>' '(if length == 0 then error("no response from glab") else add end)
       | [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
-             | {name, approved: ((.author.id | IN($bots[])) and (.name | IN($names[])))}] as $failed
+             | {name, author: .author.username,
+                approved: ((.author.id | IN($bots[])) and ([.author.id, .name] | IN($approved[])))}] as $failed
       | { pending:  [.[] | select(.status | IN("created","waiting_for_resource","preparing","pending","running","scheduled")) | .name],
-          failed:   [$failed[] | select(.approved | not) | .name],
-          approved: [$failed[] | select(.approved) | .name] }'
+          failed:   [$failed[] | select(.approved | not) | {name, author}],
+          approved: [$failed[] | select(.approved) | {name, author}] }'
 ```
 
 The pipelines are the default branch's on the merge commit; when GitLab
@@ -443,9 +453,9 @@ commit makes a new one, which replaces the one before it. A pipeline
 reading `success`, `skipped` or `manual` is green. For one counted
 under `failed`, § Failed pipeline's queries, run with `id` as
 `<pipeline-id>` and `<merge-sha>` as `<sha>`, show whether the
-approval covers it. A status name under `failed` counts as failed, one
-under `pending` as pending, and one under `approved` — approved as
-§ Failed pipeline defines — as green.
+approval covers it. A status under `failed` counts as failed, a name
+under `pending` as pending, and a status under `approved` — approved
+as § Failed pipeline defines — as green.
 
 - A pipeline counted under `failed` that the approval does not cover,
   `failed > 0` on GitHub, or a status under `failed` → not finished;
@@ -458,7 +468,8 @@ under `pending` as pending, and one under `approved` — approved as
 Statuses under `approved` are shown as approved with the result: in
 the FINISHED block
 ([`../SKILL.md § The finished gate`](../SKILL.md#the-finished-gate)),
-and beside the failing checks in a pause.
+and beside the failing checks in a pause. A status under `failed` or
+`approved` is shown as its `name` by its `author`.
 
 **Every linked issue closed.**
 

@@ -5,4 +5,4 @@ iid=7
 merge-sha=mmm222
 default-branch=main
 bot-ids=[101,303]
-approved-statuses=["Wiz IaC Scanner","Wiz Secrets Scanner"]
+approved-statuses=[[303,"Wiz IaC Scanner"],[303,"Wiz Secrets Scanner"]]

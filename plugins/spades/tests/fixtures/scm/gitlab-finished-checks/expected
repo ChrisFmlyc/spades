@@ -1,2 +1,2 @@
 {"id": 34, "pending": 0, "failed": 0}
-{"pending": ["vercel"], "failed": ["deploy-prod", "Wiz IaC Scanner", "Wiz Secrets Scanner"], "approved": []}
+{"pending": ["vercel"], "failed": [{"name": "deploy-prod", "author": "dev"}, {"name": "Wiz IaC Scanner", "author": "dev"}, {"name": "Wiz Secrets Scanner", "author": "acme-wiz"}], "approved": []}
