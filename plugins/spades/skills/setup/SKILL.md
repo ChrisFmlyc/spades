@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Configures SPADES in a repository by choosing the backend, review format, SCM (local git, GitHub or GitLab), an optional review tool and security tool, and the active project, writing .spades/config, and scaffolding agent rules and project documents. Checks that the `repo` plugin and the chosen SCM's CLI (`gh` or `glab`) are installed and authenticated, and with the Linear backend can register the Linear MCP server. Use for initial setup, reconfiguration or a scaffolding refresh, including "set up SPADES", "configure SPADES", "initialise SPADES", or "I want to use SPADES in this repo". Preserves existing content on re-runs.
+description: Configures SPADES in a repository by choosing the backend, review format, SCM (local git, GitHub or GitLab), an optional review tool and security tool, and the active project, writing .spades/config, and scaffolding agent rules and project documents. Checks that the `repo` plugin and the chosen SCM's CLI (`gh` or `glab`) are installed and authenticated, and with the Linear backend can register the Linear MCP server. Works in a branch worktree from /repo:newbranch, and in a directory that is not a git repo first runs /repo:init, which creates one and can push it to a remote. With the Linear backend it creates or binds a Linear Project and, on a backend switch, can copy projects, Scopes and Plans between local files and Linear. Use for initial setup, reconfiguration or a scaffolding refresh, including "set up SPADES", "configure SPADES", "initialise SPADES", or "I want to use SPADES in this repo". Preserves existing content on re-runs.
 version: 4.17.0
 ---
 
@@ -202,8 +202,9 @@ merge request. Same "currently configured" preamble on re-run. Ask:
 | A bot typed under *Other* | `other` | GitHub, GitLab |
 | **None** — no bot reviews the code | `none` | GitHub, GitLab |
 
-With `scm: local-git` there is no review request for a bot to review:
-record `none` without asking, and say so in one line.
+With `scm: local-git` there is no review request for a bot to review,
+so this step puts no question: it records `none` and says so in one
+line.
 
 With `scm: gitlab` and a bot chosen, follow
 [`reference/gitlab.md`](reference/gitlab.md) § 5 for its account. It
@@ -227,7 +228,8 @@ scanner checks this repository's pull requests?*
 | **None** — no scanner checks them | `none` | GitHub, GitLab |
 
 With `scm: local-git` there is no review request for a scanner to
-check: record `none` without asking, and say so in one line.
+check, so this step puts no question: it records `none` and says so in
+one line.
 
 With `scm: gitlab`, follow
 [`reference/gitlab.md`](reference/gitlab.md) § 5 for a chosen
