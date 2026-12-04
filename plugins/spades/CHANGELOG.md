@@ -22,6 +22,11 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
     `none` by default (`docs/FRAMEWORK.md § Review tool and security
     tool`). On GitLab each chosen tool's account goes in
     `gitlab.review_bots`, which takes kind `wiz`.
+  - On a GitLab re-run, a `gitlab.review_bots` account that neither
+    pick covers stays listed unless the human removes it: setup asks
+    Keep or Remove for each one, and Step 7's diff names each removal.
+    A config with no `review_tool:` or `security_tool:` field shows
+    its listed accounts as the current tools.
   - `/codereview:fix` can mark a Wiz false positive in the
     repository's `.wiz` file, and `/codereview:loop` has a `wiz` bot
     kind for GitLab.
