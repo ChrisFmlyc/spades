@@ -331,7 +331,7 @@ gitlab:                             # only when scm: gitlab
   project: group/subgroup/project   # the project path on that host, as GitLab spells it
   review_bots:                      # accounts whose MR threads /codereview:loop answers; [] when none
     - username: <gitlab-username>
-      kind: coderabbit              # coderabbit | greptile | duo | generic
+      kind: coderabbit              # coderabbit | greptile | duo | wiz | generic
 local_git:                          # only when scm: local-git AND a remote is configured
   remote: origin                    # which git remote to push to (optional)
 ```
@@ -609,7 +609,8 @@ and an audit-trail marker, and each terminates:
 | Evaluate `PARTIAL` → `/spades:deliver` | 2 reworks per Plan, shared with the next row | `Loop — rework <n>/2 after PARTIAL: …` |
 | Failed post-evaluation re-check at merge → `/codereview:fix` → bot review | Shares the 2-rework count above | `Loop — rework <n>/2 after post-evaluation re-check: …` |
 | Base moved before merge → forward merge → checks and bot review | 2 per PR, counted from the PR branch's history (`/spades:loop` Stage 8 step 1); each further forward merge waits for the human | `Loop — base merged into PR: …` |
-| Bot review cycle → push → re-review | Owned and capped entirely by `/codereview:loop` (GitLab merge requests need `codereview` 1.4.0 or later); `/spades:loop` runs no review cycle of its own | `Loop — bot review clean on <url>` |
+| Bot review cycle → push → re-review | Owned and capped entirely by `/codereview:loop`, at the version `skills/loop/SKILL.md § Pre-flight` requires; `/spades:loop` runs no review cycle of its own | `Loop — bot review clean on <url>` |
+| A review bot's failed status at merge on GitLab → the human's choice of a fix or a false-positive mark → `/codereview:fix` → bot review | One per human decision at the pause (`/spades:loop` Pause 28) | `Loop — paused at stage <k>: …` |
 
 Every other edge is forward-only.
 
@@ -629,8 +630,9 @@ Plan's `status:` and the markers other skills already write
 (`PR opened:` / `MR opened:`, `Shipped`, `Evaluation — verdict:`), and adds
 `Loop — …` audit-trail lines only for facts SPADES does not
 otherwise record (who signed the evaluation off, rework count,
-review-round count, forward merges, post-evaluation re-checks, merge
-SHA, pause reason).
+review-round count, false positives marked for a review bot, forward
+merges, post-evaluation re-checks, a merge the human approved over a
+failed bot status, merge SHA, pause reason).
 
 `/spades:status`, `/spades:list`, `/spades:close` and the backend drivers
 read these same artefacts in manual and loop-driven runs. The human can

@@ -8,6 +8,36 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.12.0] — 2026-12-04
+
+- **Minor**: `/spades:loop` works with Wiz Code as a review bot.
+  `/codereview:fix` can mark a Wiz false positive in the repository's
+  `.wiz` file, and `/codereview:loop` has a `wiz` bot kind for GitLab.
+  - `gitlab.review_bots` takes kind `wiz`. `/spades:setup` records it
+    for a bot the human names as Wiz Code.
+  - Stage 7 prints a status line and appends `Loop — bot false positive
+    marked in .wiz: <rule> on <path> (<short-sha>).` for each false
+    positive `/codereview:loop` reports.
+  - § Boundaries: a `FALSE_POSITIVE` entry that `/codereview:fix`
+    commits to `.wiz` is a change on the PR. `#wiz_ignore` and
+    `wizexclude` are never sent, and an exception for a real finding is
+    the human's to write.
+  - Stage 8's post-evaluation re-check re-runs no AI row for a change
+    to `.wiz`. `QH` covers it where `REVIEW.md § Human Sign-off` lists
+    it, and the `REVIEW.md` template lists scanner exception files
+    there by default.
+  - On GitLab, a pipeline that failed on a review bot's status while
+    every CI job passed is Pause 28. The human chooses a fix, a
+    false-positive mark, or merging over it; the approval is recorded
+    as `Loop — merge over failed bot status approved by human: <status
+    names> (<short-head>).` and covers that head.
+  - With `scm: gitlab`, pre-flight requires `codereview` 1.6.0 or
+    later. `AGENTS.md` and `docs/FRAMEWORK.md` point to that
+    requirement.
+- Skills bumped: `loop` 1.17.0 → 1.18.0, `review-rules` 1.0.1 → 1.1.0,
+  `setup` 4.16.0 → 4.17.0
+- agents_version 3.6.0 → 3.6.1
+
 ## [6.11.0] — 2026-11-20
 
 Every skill, agent definition and doc now states each rule once, as written fresh. Rules that patched, softened or excepted an earlier rule were rewritten in place; fix history and denials of things nothing asked for were deleted; restatements of a FRAMEWORK contract became pointers. The repo-root `AGENTS.md` makes this the rule for every file an agent reads.

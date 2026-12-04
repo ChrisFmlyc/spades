@@ -324,7 +324,7 @@ logic inside a SPADES skill.
 | Start new work on a branch and worktree | `/repo:newbranch` — owns naming, clean/current default-branch preparation and worktree creation. |
 | Explicitly request post-merge cleanup | `/repo:sync` — separate from starting or completing work. |
 | Refuse to commit on `main` / `master` | `/repo:branch` enforces this absolutely — no overrides. |
-| Drive a PR to zero review-bot findings | `/codereview:loop` — waits for each review, hands findings to `/codereview:fix`, pushes, re-checks. GitLab merge requests need `codereview` 1.4.0 or later. |
+| Drive a PR to zero review-bot findings | `/codereview:loop` — waits for each review, hands findings to `/codereview:fix`, pushes, re-checks. `/spades:loop`'s pre-flight names the `codereview` version GitLab merge requests need. |
 | Fix a block of review findings, one or many | `/codereview:fix` — one subagent per finding. Never pushes. |
 
 Deliver, Quick and Close call `/repo:newbranch`; established delivery

@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configures SPADES in a repository by choosing the backend, SCM (local git, GitHub or GitLab), review format and active project, writing .spades/config, and scaffolding agent rules and project documents. Checks that the `repo` plugin and the chosen SCM's CLI (`gh` or `glab`) are installed and authenticated, and with the Linear backend can register the Linear MCP server. Use for initial setup, reconfiguration or a scaffolding refresh, including "set up SPADES", "configure SPADES", "initialise SPADES", or "I want to use SPADES in this repo". Preserves existing content on re-runs.
-version: 4.16.0
+version: 4.17.0
 ---
 
 # /spades:setup
@@ -268,7 +268,7 @@ gitlab:                    # scm: gitlab
   project: acme/app         # the project path on that host
   review_bots:              # empty list when the project has none
     - username: acme-coderabbit
-      kind: coderabbit      # or: greptile, duo, generic
+      kind: coderabbit      # or: greptile, duo, wiz, generic
 ```
 
 With `backend: linear`, `project:`, `linear.team_id` and

@@ -190,11 +190,11 @@ works differently, the driver does this:
 |---|---|---|
 | Choosing the repository | `gh` picks its own; commands pass `-R` with the repository read from `github.remote`'s URL | `glab` picks its own; commands name `gitlab.host` and `gitlab.project`, recorded at setup |
 | Review bots | `[bot]` accounts | No bot flag on notes; only `gitlab.review_bots` count, matched by user ID, with an adapter per bot kind for "review finished" |
-| A finished review | A review object | Notes only; CodeRabbit's commit status, Greptile's summary naming the head commit, or the newest discussion settling |
+| A finished review | A review object | Notes only; CodeRabbit's commit status, Greptile's summary naming the head commit, Wiz Code's scanner statuses, or the newest discussion settling |
 | Changes requested | A review state | A reviewer state; on Premium and above it blocks merging until approved, removed or bypassed |
 | Merge SHA | `mergeCommit.oid` | `merge_commit_sha`, `squash_commit_sha` or `sha` by merge method; checked to be on the default branch |
 | Merging | `gh pr merge --squash` | `--auto-merge=false --sha`; a project that forbids squashing pauses; a merge train is joined with auto-merge and polled |
-| CI | Check runs | Pipelines and commit statuses; a bot's `external` pipeline doesn't count; a zero-job failure is linted for its errors |
+| CI | Check runs, each reported on its own | Pipelines and commit statuses; a bot's `external` pipeline doesn't count; a bot's failed status on a pipeline whose jobs passed pauses for the human's choice; a zero-job failure is linted for its errors |
 | Draft | Bots skip drafts by default; `gh pr create` opens a ready PR | Bots skip draft MRs, and a `Draft:` title makes one; Ship never opens one |
 | Push rejections | Rulesets, push protection (`GH013`, `GH009`) | Push rules (`remote: GitLab: …`), which can name commits older than the change |
 | SAML SSO | The credential is authorised per organisation | Enforced on git and not the API: `glab` works while pushes fail, until the human signs in through SSO |

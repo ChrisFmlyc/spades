@@ -357,7 +357,7 @@ SPADES does not own PR review triage either. The `codereview` plugin
 
 | When you need to… | Use |
 |-------------------|-----|
-| Drive a PR to zero outstanding review-bot findings | `/codereview:loop` — waits for each review, hands findings to `/codereview:fix`, pushes, re-checks. GitLab merge requests need `codereview` 1.4.0 or later. |
+| Drive a PR to zero outstanding review-bot findings | `/codereview:loop` — waits for each review, hands findings to `/codereview:fix`, pushes, re-checks. `/spades:loop`'s pre-flight names the `codereview` version GitLab merge requests need. |
 | Fix a block of review findings, one or many | `/codereview:fix` — one subagent per finding; fixes in code or answers on GitHub or GitLab. Never pushes. |
 
 `/spades:loop` Stage 7 invokes `/codereview:loop` rather than

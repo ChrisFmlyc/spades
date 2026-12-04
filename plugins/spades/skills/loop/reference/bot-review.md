@@ -4,9 +4,10 @@
 run it again against the bookkeeping PR.
 
 `/codereview:loop` handles the findings of every review bot (CodeRabbit,
-Greptile, or any other coding agent), including `CHANGES_REQUESTED`
+Greptile, Wiz Code, or any other), including `CHANGES_REQUESTED`
 reviews, on a GitHub pull request or a GitLab merge request (MR). This
-flow checks for human threads and runs the final sweep before merge.
+flow records the false positives marked for a bot, checks for human
+threads and runs the final sweep before merge.
 
 ## Contents
 
@@ -28,9 +29,10 @@ project and whose threads it may answer:
 /codereview:loop <mr-url> --bots <username>:<kind>,<username>:<kind>
 ```
 
-The entries come from `gitlab.review_bots`, in order. With
-`review_bots: []` the project has no review bots, so there is nothing
-for `/codereview:loop` to do: go to § 3.
+The entries come from `gitlab.review_bots`, in order, each with the
+`kind` recorded there (`docs/FRAMEWORK.md § .spades/config schema`).
+With `review_bots: []` the project has no review bots, so there is
+nothing for `/codereview:loop` to do: go to § 3.
 
 It returns when the bots are clean. It owns the whole contract:
 waiting for each review, pulling the open threads, handing them to
@@ -38,6 +40,21 @@ waiting for each review, pulling the open threads, handing them to
 pushing, re-checking, and its own cycle cap. It reports one line at
 the end — cycles run, findings found, how many fixed in code versus
 answered and closed. Resume this flow when `/codereview:loop` returns.
+
+Its report also lists each false positive that `/codereview:fix`
+marked in the repository's `.wiz`, Wiz's exceptions file, with the
+rule, the file the finding is in and the commit. For each one, print
+a status line and append an audit line to the Plan:
+
+```
+○ Bot false positive marked in .wiz — <rule> on <path> (<short-sha>)
+```
+
+```markdown
+- YYYY-MM-DD: Loop — bot false positive marked in .wiz: <rule> on <path> (<short-sha>).
+```
+
+Print each WARNING in its report as it stands.
 
 When `/codereview:loop` stops short — cycle cap, a guardrail refusal,
 or a PR closed mid-flight — it says why. Surface that reason verbatim

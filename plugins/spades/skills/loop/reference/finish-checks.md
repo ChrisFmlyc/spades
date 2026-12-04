@@ -168,7 +168,8 @@ glab api --hostname <host> "projects/<project>" | jq -c '{squash_option, merge_m
   - `success`, `skipped` or `manual` → green.
   - `created`, `waiting_for_resource`, `preparing`, `waiting_for_callback`,
     `pending`, `running`, `scheduled`, `canceling` → poll.
-  - `failed` or `canceled` → pause with § Failed pipeline's evidence.
+  - `failed` or `canceled` → the pause § Failed pipeline gives for
+    its cause.
   - none → no CI ran for this commit. That passes unless
     `detailed_merge_status` says otherwise (`ci_must_pass`): then
     `.gitlab-ci.yml`'s `rules` or `workflow:rules` added no job, and
@@ -197,10 +198,64 @@ glab api --paginate --hostname <host> "projects/<project>/pipelines/<pipeline-id
   | jq -s '(if length == 0 then error("no response from glab") else add end) | [.[] | {name, stage, status, failure_reason, web_url}]'
 ```
 
-Failed jobs → name them with their `web_url`. A pipeline that failed
-with no jobs at all, or with `yaml_errors` set, never started: the CI
-configuration is invalid. Lint it at the head commit for the whole
-error list and the jobs it would create:
+The jobs query lists the pipeline's CI jobs. GitLab also counts each
+commit status set on the head towards that pipeline, so a review bot's
+failed status fails a pipeline whose CI jobs all passed; Wiz Code sets
+one status per scanner (`Wiz IaC Scanner`, for one). The listed review
+bots' failed statuses on the head, taking the newest of each name:
+
+<!-- scm-test: gitlab-failed-bot-status -->
+```bash
+set -o pipefail
+glab api --paginate --hostname <host> "projects/<project>/repository/commits/<sha>/statuses" \
+  | jq -sc --argjson bots '<bot-ids>' '(if length == 0 then error("no response from glab") else add end)
+      | [.[] | select(.author.id | IN($bots[]))] | group_by(.name) | map(max_by([.pipeline_id, .id]))
+      | [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
+             | {name, status, description, target_url}]'
+```
+
+A status is a bot's when its `author.id` is one of `<bot-ids>`, as for
+a thread: anyone who can set commit statuses chooses a status's name.
+The newest of a name is the one on the newest pipeline, by
+`pipeline_id`, and within a pipeline the one created last, by `id`.
+
+Take the first row that holds:
+
+| The queries show | The cause | The pause |
+|---|---|---|
+| A failed or canceled job | A CI job failed. | Pause 9, naming each job with its `web_url`. |
+| No such job, no `yaml_errors`, and a failed bot status | A review bot's status failed the pipeline, and every CI job passed. | Pause 28, as **A review bot's failed status** sets out. |
+| No such job and no such status, or `yaml_errors` set | The pipeline never started: the CI configuration is invalid. | Pause 9, with the lint result under **A pipeline that never started**. |
+
+**A review bot's failed status.** The pause block names each failed
+status with its `description` and `target_url`, says that every CI
+job passed, and gives the human three ways forward:
+
+1. **Fix the finding.**
+2. **Mark it as a false positive.**
+3. **Merge over it.**
+
+For the first two, hand the status and the human's choice to
+`/codereview:fix` as one finding, push its commit, and return to
+Stage 7; a false positive is its `.wiz` entry to write
+([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). For the third,
+append the approval and count the pipeline as green:
+
+```markdown
+- YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status names> (<short-head>).
+```
+
+The approval covers those statuses on that head: the pipeline counts
+as green while the head is `<short-head>` and every failed bot status
+on it is one the line names, and any other head or status is Pause 28
+again.
+
+Where `detailed_merge_status` reads `ci_must_pass`, the project
+requires a passing pipeline and GitLab refuses the merge, so the block
+gives the first two ways and names that setting.
+
+**A pipeline that never started.** Lint the CI configuration at the
+head commit for the whole error list and the jobs it would create:
 
 <!-- scm-test: gitlab-ci-lint -->
 ```bash

@@ -111,7 +111,8 @@ person, whose threads pause `/spades:loop`.
 
 Ask, multi-select: *"Which review bots post on `<project>`'s merge requests?"*
 — **CodeRabbit**, **Greptile**, **GitLab Duo**, **None**. A bot typed under
-*Other* uses the `generic` adapter. GitLab Duo always posts as `GitLabDuo`.
+*Other* is recorded by its name: Wiz Code uses the `wiz` adapter and any
+other bot the `generic` one. GitLab Duo always posts as `GitLabDuo`.
 Ask in conversation for each other chosen bot's GitLab username — the
 account its notes appear under on a reviewed MR, which the installer chose
 (often `CodeRabbit`, or a project or group bot user named
@@ -130,7 +131,8 @@ glab api --hostname <host> "users?username=<username>" | jq 'length'
 | CodeRabbit | `{username: <answer>, kind: coderabbit}` |
 | Greptile | `{username: <answer>, kind: greptile}` |
 | GitLab Duo | `{username: GitLabDuo, kind: duo}` |
-| Other | `{username: <answer>, kind: generic}` |
+| Other, naming Wiz Code | `{username: <answer>, kind: wiz}` |
+| Other, naming any other bot | `{username: <answer>, kind: generic}` |
 | None | `review_bots: []` |
 
 Return `host`, `project` and `review_bots` to Step 7.
