@@ -202,21 +202,22 @@ The jobs query lists the pipeline's CI jobs. GitLab also counts each
 commit status set on the head towards that pipeline, so a review bot's
 failed status fails a pipeline whose CI jobs all passed; Wiz Code sets
 one status per scanner (`Wiz IaC Scanner`, for one). The listed review
-bots' failed statuses on the head, taking the newest of each name:
+bots' failed statuses on the head, taking each bot's newest of each
+name:
 
 <!-- scm-test: gitlab-failed-bot-status -->
 ```bash
 set -o pipefail
 glab api --paginate --hostname <host> "projects/<project>/repository/commits/<sha>/statuses" \
   | jq -sc --argjson bots '<bot-ids>' '(if length == 0 then error("no response from glab") else add end)
-      | [.[] | select(.author.id | IN($bots[]))] | group_by(.name) | map(max_by([.pipeline_id, .id]))
+      | [.[] | select(.author.id | IN($bots[]))] | group_by([.author.id, .name]) | map(max_by([.pipeline_id, .id]))
       | [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
              | {name, status, description, target_url}]'
 ```
 
 A status is a bot's when its `author.id` is one of `<bot-ids>`, as for
 a thread: anyone who can set commit statuses chooses a status's name.
-The newest of a name is the one on the newest pipeline, by
+A bot's newest of a name is the one on the newest pipeline, by
 `pipeline_id`, and within a pipeline the one created last, by `id`.
 
 Take the first row that holds:
