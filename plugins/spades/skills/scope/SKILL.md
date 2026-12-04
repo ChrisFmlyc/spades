@@ -1,7 +1,7 @@
 ---
 name: scope
 description: Creates or edits a SPADES Scope in the current documentation session and records its intended delivery branch for later execution. Use when a human asks for a change too large for /spades:quick ("add X", "we need a Y"), when starting new work, when someone says "scope X", "create a scope", "edit a scope", or when work needs a written outcome and acceptance criteria. Fuzzy-matches existing scopes by slug or title to avoid duplicates; argument is the scope description.
-version: 4.2.3
+version: 4.2.4
 ---
 
 # /spades:scope
@@ -196,8 +196,8 @@ when nothing supports a fix.
 ## Step 6 — Confirm and write the Scope
 
 Present the whole draft once and confirm it with one call. In CLI mode,
-present the draft in the CLI review pane on that call (paged per section
-when long) and write once the human approves it. In HTML mode, write the
+present the draft in the CLI review pane, with question 1 of that call
+as its closing decision, and write once the human approves it. In HTML mode, write the
 draft once Step 5 is complete and ask the call once Step 7 has opened the
 rendered page, which carries the review.
 

@@ -56,9 +56,42 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
     later when `gitlab.review_bots` lists a bot of kind `wiz`, and
     1.4.0 or later otherwise. `AGENTS.md` and `docs/FRAMEWORK.md`
     point to that requirement.
-- Skills bumped: `loop` 1.17.0 → 1.18.0, `review-rules` 1.0.1 → 1.1.0,
+- Skills bumped: `loop` 1.17.0 → 1.18.0, `review-rules` 1.0.2 → 1.1.0,
   `setup` 4.16.0 → 4.17.0
 - agents_version 3.6.0 → 3.6.1
+## [6.11.1] — 2026-11-30
+
+- **Patch**: The CLI review pane stays inside what Claude Code draws.
+  Claude Code shows a notice in place of a preview longer than 2,000
+  characters and cuts off one taller than the window, so
+  `docs/FRAMEWORK.md § CLI review pane` sets a page of 32 lines of at
+  most 60 characters, with a table row counted as two lines.
+  - Content over one page is paged in section-by-section flows as well
+    as whole-artefact reviews, split at heading, paragraph or bullet
+    boundaries. A paragraph, bullet, table or code block too long for
+    one page carries on to the next. The human confirms every page.
+  - A code line longer than the page's width is split with a `↵` mark,
+    and its characters stay as written.
+  - A paged question's header and the pane's heading end with the
+    page number and total (`Success 1/2`); one page carries no number.
+  - The question's wording is at most two short sentences and each
+    option description one sentence.
+  - A pane the human could not read is presented again at half the
+    page size. If that cannot be read either, the question carries a
+    short summary, marked as one, with any part available in full.
+  - A typed answer on a question with a preview arrives as a note
+    (`n`); § Asking in each harness names it beside *Other*.
+  - The facilitator skills draft each section to fit one page where
+    the content allows.
+  - Descriptions of `anti-patterns`, `architecture`, `intent`,
+    `patterns`, `review` and `review-rules` use brackets and commas in
+    place of em dashes. `review` says that it saves its report under
+    `.spades/reviews/` and stamps a reviewed Plan's frontmatter.
+- Skills bumped: `anti-patterns` 1.5.6 → 1.5.7, `approve` 3.4.3 → 3.4.4,
+  `architecture` 1.4.5 → 1.4.6, `evaluate` 3.12.0 → 3.12.1, `intent`
+  4.4.5 → 4.4.6, `patterns` 1.4.5 → 1.4.6, `plan` 3.8.2 → 3.8.3,
+  `review` 3.9.7 → 3.9.8, `review-rules` 1.0.1 → 1.0.2, `scope` 4.2.3 →
+  4.2.4
 
 ## [6.11.0] — 2026-11-20
 

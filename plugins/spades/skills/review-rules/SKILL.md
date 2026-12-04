@@ -1,6 +1,6 @@
 ---
 name: review-rules
-description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change — what counts as an Important finding, the nit cap, paths to skip, how findings cite file and line, re-review limits, and which paths need a person's sign-off. Starts from SPADES defaults the human tunes. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", "stop the review bot nitpicking", "skip these paths in code review", or when REVIEW.md is missing or flagged stale. Requires the human's confirmation before recording each section. A second opinion on a Scope or Plan is /spades:review.
+description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, how findings cite file and line, re-review limits, and which paths need a person's sign-off). Starts from SPADES defaults the human tunes. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", "stop the review bot nitpicking", "skip these paths in code review", or when REVIEW.md is missing or flagged stale. Requires the human's confirmation before recording each section. A second opinion on a Scope or Plan is /spades:review.
 version: 1.1.0
 ---
 
@@ -25,10 +25,10 @@ before running.
   `.spades/.tmp/review-rules.html` opened as the review surface for
   the assembled document. The per-section conversation stays in the
   terminal.
-- **CLI mode** — each section's draft is presented in the CLI review
-  pane (`docs/FRAMEWORK.md § CLI review pane`) on its confirmation
-  question; the brief prints the write confirmation and the `Next:`
-  line.
+- **CLI mode** — each section is drafted to fit one page of the CLI
+  review pane (`docs/FRAMEWORK.md § CLI review pane`) where the
+  content allows, and presented there on its confirmation question;
+  the brief prints the write confirmation and the `Next:` line.
 
 A committed root document; no backend mirror.
 
