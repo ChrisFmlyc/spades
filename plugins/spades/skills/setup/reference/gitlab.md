@@ -2,9 +2,10 @@
 
 `/spades:setup` reads this file when the human chooses GitLab: §§ 1–4
 at Step 3, for `host` and `project`, and § 5 at Steps 4 and 5, for the
-account of each tool the human chose. Together they fill Step 9's
-`gitlab:` block. A failed check stops with a remediation the human
-runs, and every check below runs again on the next `/spades:setup`.
+account of each tool the human chose and each account the config already
+lists. Together they fill Step 9's `gitlab:` block. A failed check stops
+with a remediation the human runs, and every check below runs again on
+the next `/spades:setup`.
 
 Skills read the block verbatim. A GitLab project can live on gitlab.com or a
 self-managed instance, in nested groups (`group/sub/project`), and the host
@@ -134,5 +135,16 @@ glab api --hostname <host> "users?username=<username>" | jq 'length'
 | Wiz Code | `{username: <answer>, kind: wiz}` |
 | A bot or scanner typed under *Other* | `{username: <answer>, kind: generic}` |
 
-Return the entry to Step 9. With `none` chosen at both steps the list is
-`review_bots: []`.
+On a re-run the config can already list accounts. An entry with a chosen
+tool's username gives way to that tool's entry. For every other one, once
+Step 5 has its pick, ask a question of its own: *"`<username>` (`<kind>`)
+is listed as a bot on `<project>` and is the account of no tool chosen
+here. Keep it as a bot?"*
+
+- **Keep it** *(Recommended)* — `/codereview:loop` goes on waiting for its
+  review and answering its threads.
+- **Remove it** — it counts as a person, so its threads pause
+  `/spades:loop`.
+
+Return to Step 9 the chosen tools' entries followed by the kept ones. A
+list with no entry is `review_bots: []`.

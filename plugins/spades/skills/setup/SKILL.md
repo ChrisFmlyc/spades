@@ -97,9 +97,14 @@ capture `current_backend`, `current_scm`, `current_project`,
 `current_linear_team` / `current_linear_project`,
 `current_github_remote` / `current_gitlab_remote`, the `gitlab:` block's
 `host`, `project` and `review_bots`,
-`current_review_format` (default `cli`), `current_review_tool` and
-`current_security_tool` (default `none`), and `current_leads` (default
-`on`).
+`current_review_format` (default `cli`), `current_review_tool`,
+`current_security_tool`, and `current_leads` (default `on`).
+
+Where the config has no `review_tool:` field, the current review tool
+is every `gitlab.review_bots` entry of a kind other than `wiz`; where
+it has no `security_tool:` field, the current security tool is every
+`wiz` entry. Each entry shows as `<username> (<kind>)`, and a tool
+with no entry is `none`.
 
 ## Step 1 — Backend
 
@@ -224,9 +229,10 @@ scanner checks this repository's pull requests?*
 With `scm: local-git` there is no review request for a scanner to
 check: record `none` without asking, and say so in one line.
 
-With `scm: gitlab` and a scanner chosen, follow
-[`reference/gitlab.md`](reference/gitlab.md) § 5 for its account. It
-returns the scanner's `gitlab.review_bots` entry for Step 9.
+With `scm: gitlab`, follow
+[`reference/gitlab.md`](reference/gitlab.md) § 5 for a chosen
+scanner's account and for each account the config already lists. It
+returns the `gitlab.review_bots` list for Step 9.
 
 ## Step 6 — Active project
 
@@ -296,7 +302,10 @@ List only fields present in either config. With
 (new project, created after config is written)`, and with
 `create_linear_project` the Linear project line reads
 `<current_linear_project> → (new Linear Project, created once the
-changes are applied)`.
+changes are applied)`. Each account the human removed at
+`reference/gitlab.md § 5` has a line of its own below `Bot accounts:`,
+reading `Removing bot:   <username> (<kind>) — /spades:loop pauses on
+its threads`.
 Ask: **Apply changes** (→ Step 8 when the backend
 changed, else Step 9) / **Cancel — exit without writes**.
 
@@ -327,7 +336,7 @@ gitlab:                    # scm: gitlab
   remote: origin
   host: gitlab.com          # the remote's host
   project: acme/app         # the project path on that host
-  review_bots:              # the review tool's and security tool's accounts; empty when both are none
+  review_bots:              # the list reference/gitlab.md § 5 returns; [] when it has no entry
     - username: acme-coderabbit
       kind: coderabbit      # or: greptile, duo, generic
     - username: acme-wiz
