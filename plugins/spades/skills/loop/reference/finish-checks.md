@@ -248,12 +248,12 @@ glab api --paginate --hostname <host> "projects/<project>/repository/commits/<sh
                 bot: (.author.id | IN($bots[]))}]'
 ```
 
-The API lists each CI job as a status too. Every status it returns
-for a pipeline counts towards that pipeline's result, so the query
-keeps each failed one. `author` and `author_id` are the `username` and
-`id` of the account that set a status, and `bot` marks one whose
-`author.id` is one of `<bot-ids>`, as for a thread: anyone who can set
-commit statuses chooses a status's name.
+The API lists each CI job as a status too. Every status its default
+listing returns for a pipeline counts towards that pipeline's result,
+so the query keeps each failed one. `author` and `author_id` are the
+`username` and `id` of the account that set a status, and `bot` marks
+one whose `author.id` is one of `<bot-ids>`, as for a thread: anyone
+who can set commit statuses chooses a status's name.
 
 Take the first row that holds:
 
@@ -466,12 +466,14 @@ glab api --paginate --hostname <host> "projects/<project>/pipelines?sha=<merge-s
           pending: ([.[] | select(.status | IN("created","waiting_for_resource","preparing",
                       "waiting_for_callback","pending","running","scheduled","canceling"))] | length),
           failed:  ([.[] | select(.status | IN("failed","canceled"))] | length) }'
-glab api --paginate --hostname <host> "projects/<project>/repository/commits/<merge-sha>/statuses" \
+glab api --paginate --hostname <host> "projects/<project>/repository/commits/<merge-sha>/statuses?all=true" \
   | jq -sc --argjson bots '<bot-ids>' --argjson approved '<approved-statuses>' '(if length == 0 then error("no response from glab") else add end)
-      | [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
+      | [([.[] | select(.author.id | IN($bots[]))] | group_by([.author.id, .name])[] | max_by([.pipeline_id, .id])),
+         (group_by([.pipeline_id, .name])[] | max_by(.id) | select(.author.id | IN($bots[]) | not))] as $current
+      | [$current[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
              | {name, author: .author.username,
                 approved: ((.author.id | IN($bots[])) and ([.author.id, .name] | IN($approved[])))}] as $failed
-      | { pending:  [.[] | select(.status | IN("created","waiting_for_resource","preparing","pending","running","scheduled")) | .name],
+      | { pending:  [$current[] | select(.status | IN("created","waiting_for_resource","preparing","pending","running","scheduled")) | .name],
           failed:   [$failed[] | select(.approved | not) | {name, author}],
           approved: [$failed[] | select(.approved) | {name, author}] }'
 ```
@@ -484,9 +486,17 @@ commit makes a new one, which replaces the one before it. A pipeline
 reading `success`, `skipped` or `manual` is green. For one counted
 under `failed`, § Failed pipeline's queries, run with `id` as
 `<pipeline-id>` and `<merge-sha>` as `<sha>`, show whether the
-approval covers it. A status under `failed` counts as failed, a name
-under `pending` as pending, and a status under `approved` — approved
-as § Failed pipeline defines — as green.
+approval covers it.
+
+The second command reads every status on the merge commit
+(`all=true`) and sorts the current ones. A listed bot's current
+status of a name is that bot's newest, as § Merge readiness defines
+it for the head. Any other account's is the newest of its name on
+its pipeline — the highest `id`, whoever set the others, which
+GitLab has retired — so a retried CI job is read by its last run.
+A status under `failed` counts as failed, a name under `pending` as
+pending, and a status under `approved` — approved as § Failed
+pipeline defines — as green.
 
 - A pipeline counted under `failed` that the approval does not cover,
   `failed > 0` on GitHub, or a status under `failed` → not finished;
