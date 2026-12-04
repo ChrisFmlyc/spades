@@ -1089,9 +1089,10 @@ answer arrives; the skill resumes from that answer.
 | Other harnesses | Its question tool, when it has one | The question text | Without one, put the question and its numbered options in the final message and end the turn; the human's next message is the answer. |
 
 - **One question, four options.** A question offers at most four
-  options. The human can always type an answer instead of choosing one
-  (*Other* in Claude Code); skills that take a change "through *Other*"
-  take that typed answer.
+  options. The human can always type an answer, with or instead of
+  choosing one: in Claude Code through *Other*, or through a note (`n`)
+  on a question that shows a preview. Skills that take a change
+  "through *Other*" take that typed answer.
 - **The turn ends after the answer.** The final message ends the turn,
   and in Codex it also closes a pending question. While a question is
   pending, the agent waits for its answer; the final message comes when
@@ -1738,36 +1739,87 @@ content in CLI mode follows this contract:
 
 - **The decision question carries the content.** The question that
   would otherwise follow a paste (confirm / tweak / rewrite; approve /
-  reject; write / cancel) holds the content in its pane. The question
-  wording and option labels stay short and conversational.
-- **Every option shows the full content.** Claude Code shows the
-  focused option's preview, so each option carries the same complete
-  content, headed by one line naming that option's effect (`Confirm as
-  drafted`, `Confirm with tweaks — say what changes in Other`). Moving
-  between options never empties or truncates the pane. Where the pane
-  is the question text, the content appears once, above the options.
-  Probes for the human go at the foot of the content under a `---`
-  rule.
-- **Nothing is cut off.** The pane must show the whole content. A
-  section-by-section flow (Intent, Architecture, Patterns,
-  Anti-Patterns, Learn) presents one section per question and that
-  section always fits. A whole-artefact review (Scope, Plan, Project,
-  Objective, review digest, the approve / ship / close
-  presentations) presents the artefact in pages when it exceeds about
-  sixty lines: one question per top-level section in the artefact's
-  own order, each pane holding that section complete, with a final
-  question whose pane holds the frontmatter and the list of sections
-  reviewed and asks the closing decision. Paging changes only how the
-  content is shown; the decisions and their order are the same as in
-  HTML mode.
+  reject; write / cancel) holds the content in its pane. The
+  question's own wording is at most two short sentences, each option
+  label a few words, and each option description one sentence.
+- **Every option shows the same content.** Claude Code shows the
+  focused option's preview, so each option carries the same content,
+  under one line naming that option's effect (`Confirm as drafted`,
+  `Confirm with tweaks — press n to say what changes`). Where the pane
+  is the question text, the content appears once, above the options. Probes for the human go at the foot of the content
+  under a `---` rule.
+- **A pane holds one page.** A page is at most 32 lines of at most 60
+  characters each. Every line in the pane counts: the option's effect
+  line, the heading, blank lines, the `---` rule and the probes. A
+  table row counts as two lines, because the harness draws a rule
+  under each row. Claude Code shows a notice in place of a preview
+  longer than 2,000 characters, and cuts off a preview taller than the
+  window less about 18 rows for the question itself. A full page comes
+  to 1,951 characters and fits a 50-row window.
+- **Longer content is paged.** Content that runs past one page is
+  split into pages in the artefact's own order. A page ends at the
+  boundary of a block (a heading, paragraph, bullet, table or fenced
+  code block), or, inside a block too long for one page, at the end
+  of one of its lines in the pane: a wrapped line of a paragraph or
+  bullet, a row of a table, a line of a fenced code block. The next
+  page carries on from the line after it. Each page that holds part
+  of a fenced code block puts that part between the block's own
+  opening and closing fence lines, and each page that holds part of
+  a table puts those rows under the table's header and delimiter
+  rows. Each page is one question, and pages of the same content
+  share a call, up to four questions. The human confirms every page:
+
+  | Flow | Pages | The decision |
+  |------|-------|--------------|
+  | Section by section (Intent, Architecture, Patterns, Anti-Patterns, Review Rules) | Each page before a section's last asks `Reviewed — continue` / `Change something`. | The section's last page asks it. |
+  | Whole artefact (Scope, Plan, Project, Objective, learning, review digest, the approve / ship / close presentations) | Every page asks `Reviewed — continue` / `Change something`. | A final question asks it; its pane holds the frontmatter and the list of sections reviewed. |
+
+  Content that fits one page goes on the decision question itself. A
+  change is followed by the pages it altered, presented again.
+  Paging changes only how the content is shown: together the pages
+  hold the whole text under decision, and the decisions and their
+  order are the same as in HTML mode.
+- **A pane the human could not read is presented again, smaller.**
+  The first time in a session that the human says a pane was cut off
+  or showed a notice in place of the content, present the same
+  content again in pages of half as many lines and keep that page
+  size for the rest of the session, provided every such page has
+  room for a line of the content beside its own lines: the effect
+  line, the heading, the `---` rule and the probes, and the fence
+  lines or the header and delimiter rows of a block it holds part
+  of. When the human says so again, or a page of half as many lines
+  has no such room, the decision question itself carries a summary
+  of the content on one page of half as many lines as the session's
+  pages. The line under the pane's heading reads
+  `Summary — ask for any part in full`, and a part the human asks
+  for is presented in full. A summary changes only what the pane
+  shows; the decision is about the full text.
 - **Single-select only.** The pane belongs to a single-select
   question. When the decision is genuinely multi-select, present the
   content on a preceding single-select question (`Reviewed — continue`
   / `Change something first`) and then ask the multi-select.
-- **Markdown as written.** The pane holds the artefact's Markdown as
-  it will be written (or already stands in the file), with a first
-  line `## <Section>  (draft)` or `# <Artefact id>` so the human knows
-  what they are looking at. No HTML, no colour codes, no line numbers.
+- **Markdown as written.** Content shown in full is the artefact's
+  Markdown as it will be written (or already stands in the file),
+  word for word, with prose re-wrapped to the page's line length. A
+  table whose rows run past that length is shown as a list, one item
+  per row, with every cell kept. A fenced code line that runs past it
+  is split across consecutive lines within that length, each but the
+  last ending in `↵`; joined without those marks, the lines are the
+  code line character for character. No HTML, no colour codes, no
+  line numbers.
+- **The title says what the human is looking at.** The question's
+  header, where the harness has one, and the pane's heading name the
+  section or artefact. Both end with the page number and total when,
+  and only when, the content runs over several pages. A header is
+  shortened to fit the harness's limit.
+
+  | Content | Header | Pane heading |
+  |---------|--------|--------------|
+  | A section on one page | `Success` | `## Success  (draft)` |
+  | A section over several pages | `Success 1/2`, then `Success 2/2` | `## Success 1/2  (draft)` |
+  | An artefact on one page | `Plan` | `# <Artefact id>` |
+  | An artefact over several pages | `Plan 1/4` | `# <Artefact id> 1/4` |
+
 - **Once presented, not repeated.** After the human approves content
   from the pane, the confirmation brief prints the write line and the
   `Next:` pointer; it does not paste the assembled document again.

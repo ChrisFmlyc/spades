@@ -1,7 +1,7 @@
 ---
 name: plan
 description: Generates a structured SPADES Plan from a Scope. A Plan is a unit of executable work with an ID like `P-<description-slug>-<4-char-suffix>[-<dep-suffix>…]`. Plans can depend on prior plans within the same scope. Use when a Scope exists and the human wants to move to planning, when someone says "plan this", "break this down", "generate a plan", or when a scope is in status `scoped`/`planning`.
-version: 3.8.2
+version: 3.8.3
 ---
 
 # /spades:plan
@@ -24,8 +24,9 @@ running.
   `worker-html-plan` and auto-opened. The page is the review surface:
   Step 5 writes the working draft, the human reviews in the browser,
   and iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — Step 4 presents the draft in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`), paged per section, and
-  iterates there before Step 5 writes it.
+- **CLI mode** — Step 4 presents the draft in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) and iterates there before
+  Step 5 writes it.
 
 ## Pre-Flight
 
@@ -137,11 +138,10 @@ it:
    *(Recommended)*.
 3. **Dependencies** — only when Step 3 left them open.
 
-**CLI mode.** Present the draft in the CLI review pane on that call,
-one question per top-level section when the Plan exceeds about sixty
-lines. A change re-presents the revised sections and asks the Plan
-question again; a changed dependency re-derives the ID and filename.
-Then write in Step 5.
+**CLI mode.** Present the draft in the CLI review pane, with the Plan
+question as its closing decision. A change re-presents the revised
+pages and asks the Plan question again; a changed dependency
+re-derives the ID and filename. Then write in Step 5.
 
 **HTML mode.** State the shape in one line (task count, headline
 approach) and go straight to Step 5. The call comes once the page is

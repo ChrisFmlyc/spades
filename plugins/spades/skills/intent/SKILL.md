@@ -1,7 +1,7 @@
 ---
 name: intent
-description: Creates or maintains INTENT.md, the project's durable statement of intent — the problem it solves, who it serves, what it does, what success looks like, and its non-goals. Use when someone says "set up INTENT.md", "capture our project intent", "what is this project for", "update the intent doc", "review our non-goals", or when INTENT.md is missing, still an unfilled template, or flagged stale. Helps the human express the intent and requires their confirmation before recording each section.
-version: 4.4.5
+description: Creates or maintains INTENT.md, the project's durable statement of intent (the problem it solves, who it serves, what it does, what success looks like, and its non-goals). Use when someone says "set up INTENT.md", "capture our project intent", "what is this project for", "update the intent doc", "review our non-goals", or when INTENT.md is missing, still an unfilled template, or flagged stale. Helps the human express the intent and requires their confirmation before recording each section.
+version: 4.4.6
 ---
 
 # /spades:intent
@@ -28,9 +28,10 @@ Read `docs/FRAMEWORK.md` § Hierarchy → Two layers of intent,
   for the assembled document during the walk. The per-section
   conversation stays in the terminal; the assembled document is
   reviewed on the page.
-- **CLI mode** — each section's draft is presented in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on its
-  confirmation question; the brief prints the write confirmation
-  and the `Next:` line.
+- **CLI mode** — each section is drafted to fit one page of the CLI
+  review pane (`docs/FRAMEWORK.md § CLI review pane`) where the
+  content allows, and presented there on its confirmation question;
+  the brief prints the write confirmation and the `Next:` line.
 
 `INTENT.md` is a committed root document, so there is no backend
 mirror.

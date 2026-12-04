@@ -1,7 +1,7 @@
 ---
 name: evaluate
 description: Checks delivered output against the Scope's acceptance criteria. Returns PASS / PARTIAL / FAIL. Use after `/spades:deliver` has completed delivery, when someone says "evaluate this plan", "evaluate P-…" or "check this against the acceptance criteria", or when a Plan is in status `evaluating`. Quick-path items (`/spades:quick`) skip the full evaluation and validate the PR directly.
-version: 3.12.0
+version: 3.12.1
 ---
 
 # /spades:evaluate
@@ -153,8 +153,7 @@ Append the agreed plan:
 ## Step 3 — Present the locked plan
 
 **CLI mode** — carry the Step 2 table in the CLI review pane of the
-Step 4 approve / edit / reject question (the full table, on every option),
-and print one anchor:
+Step 4 approve / edit / reject question, and print one anchor:
 
 ```
 ○ Verification plan locked — approve, edit, or reject at the prompt next.
@@ -349,8 +348,7 @@ Overall: PARTIAL — C4 needs a follow-up.
 ```
 
 **CLI mode** — carry the results table in the CLI review pane of the
-Step 7 verdict confirmation question (the full table, on every option),
-and print one anchor:
+Step 7 verdict confirmation question, and print one anchor:
 
 ```
 ○ Verdict (proposed): <PASS|PARTIAL|FAIL>. Confirm or override below.
