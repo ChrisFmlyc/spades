@@ -198,35 +198,36 @@ glab api --paginate --hostname <host> "projects/<project>/pipelines/<pipeline-id
   | jq -s '(if length == 0 then error("no response from glab") else add end) | [.[] | {name, stage, status, failure_reason, web_url}]'
 ```
 
-The jobs query lists the pipeline's CI jobs. GitLab also counts each
-commit status set on the head towards that pipeline, so a review bot's
-failed status fails a pipeline whose CI jobs all passed; Wiz Code sets
-one status per scanner (`Wiz IaC Scanner`, for one). The listed review
-bots' failed statuses on the head, taking each bot's newest of each
-name:
+The jobs query lists the pipeline's CI jobs. GitLab adds each commit
+status set on the head to one of the head's pipelines and counts it
+towards that pipeline's result, so a review bot's failed status fails
+a pipeline whose CI jobs all passed; Wiz Code sets one status per
+scanner (`Wiz IaC Scanner`, for one). The failed statuses that count
+towards `<pipeline-id>`, whoever set them:
 
 <!-- scm-test: gitlab-failed-bot-status -->
 ```bash
 set -o pipefail
 glab api --paginate --hostname <host> "projects/<project>/repository/commits/<sha>/statuses" \
-  | jq -sc --argjson bots '<bot-ids>' '(if length == 0 then error("no response from glab") else add end)
-      | [.[] | select(.author.id | IN($bots[]))] | group_by([.author.id, .name]) | map(max_by([.pipeline_id, .id]))
-      | [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
-             | {name, status, description, target_url}]'
+  | jq -sc --argjson bots '<bot-ids>' --argjson pipeline '<pipeline-id>' '(if length == 0 then error("no response from glab") else add end)
+      | [.[] | select(.pipeline_id == $pipeline and (.status | IN("failed","canceled")) and (.allow_failure | not))
+             | {name, status, description, target_url, bot: (.author.id | IN($bots[]))}]'
 ```
 
-A status is a bot's when its `author.id` is one of `<bot-ids>`, as for
-a thread: anyone who can set commit statuses chooses a status's name.
-A bot's newest of a name is the one on the newest pipeline, by
-`pipeline_id`, and within a pipeline the one created last, by `id`.
+The API lists each CI job as a status too. Every status it returns
+for a pipeline counts towards that pipeline's result, so the query
+keeps each failed one. `bot` marks a status whose `author.id` is one
+of `<bot-ids>`, as for a thread: anyone who can set commit statuses
+chooses a status's name.
 
 Take the first row that holds:
 
 | The queries show | The cause | The pause |
 |---|---|---|
 | A failed or canceled job | A CI job failed. | Pause 9, naming each job with its `web_url`. |
-| No such job, no `yaml_errors`, and a failed bot status | A review bot's status failed the pipeline, and every CI job passed. | Pause 28, as **A review bot's failed status** sets out. |
-| No such job and no such status, or `yaml_errors` set | The pipeline never started: the CI configuration is invalid. | Pause 9, with the lint result under **A pipeline that never started**. |
+| `yaml_errors` set, or no failed status | The pipeline never started: the CI configuration is invalid. | Pause 9, with the lint result under **A pipeline that never started**. |
+| A failed status with `bot: false` | A status from an account outside the review bots failed the pipeline. | Pause 9, naming each such status with its `description` and `target_url`. |
+| Failed statuses, each with `bot: true` | A review bot's status failed the pipeline, and every CI job passed. | Pause 28, as **A review bot's failed status** sets out. |
 
 **A review bot's failed status.** The pause block names each failed
 status with its `description` and `target_url`, says that every CI
@@ -247,9 +248,9 @@ append the approval and count the pipeline as green:
 ```
 
 The approval covers those statuses on that head: the pipeline counts
-as green while the head is `<short-head>` and every failed bot status
-on it is one the line names, and any other head or status is Pause 28
-again.
+as green while the head is `<short-head>` and every failed status in
+it is a bot's that the line names. Any other head or status goes
+through the table again.
 
 Where `detailed_merge_status` reads `ci_must_pass`, the project
 requires a passing pipeline and GitLab refuses the merge, so the block

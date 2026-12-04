@@ -1,1 +1,1 @@
-[{"name": "Wiz IaC Scanner", "status": "failed", "description": "1 High finding", "target_url": "https://app.wiz.io/scans/512"}]
+[{"name": "Wiz IaC Scanner", "status": "failed", "description": "1 High finding", "target_url": "https://app.wiz.io/scans/512", "bot": true}, {"name": "manual-gate", "status": "failed", "description": "Rejected", "target_url": null, "bot": false}]
