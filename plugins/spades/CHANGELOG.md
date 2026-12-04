@@ -41,8 +41,11 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
     to `.wiz`. `QH` covers it where `REVIEW.md § Human Sign-off` lists
     it, and the `REVIEW.md` template lists scanner exception files
     there by default.
-  - On GitLab, a pipeline that failed on a review bot's status while
-    every CI job passed is Pause 28. The human chooses a fix, a
+  - On GitLab, a listed review bot's failed status is Pause 28 where
+    it failed the MR's pipeline while every CI job passed, and where
+    it is the newest that bot set under its name on any pipeline of
+    the head: Stage 8 reads the head's statuses across all its
+    pipelines before merging. The human chooses a fix, a
     false-positive mark, or merging over it; the approval is recorded
     as `Loop — merge over failed bot status approved by human:
     <status> by <bot>; … (<short-head>).` and covers each status it

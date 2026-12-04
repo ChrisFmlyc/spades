@@ -1,0 +1,4 @@
+host=gitlab.example.com
+project=acme%2Fapp
+bot-ids=[101,303]
+sha=head111

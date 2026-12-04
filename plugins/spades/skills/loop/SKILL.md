@@ -736,7 +736,7 @@ resuming re-enters at the derived stage.
 | 25 | Ship PR closed without merging; the pause points to `/spades:close P-<id> --reject "reason"`, because the loop never rejects a Plan itself | 7, 8 |
 | 26 | Bookkeeping branch already exists; the pause surfaces close's message | 11 |
 | 27 | A FINISHED assertion is unmet; the pause names it and its evidence | 15 |
-| 28 | On GitLab, a review bot's failed status failed the MR's pipeline while every CI job passed; the human chooses a fix, a false-positive mark, or merging over it (`reference/finish-checks.md § Failed pipeline`) | 8, 13 |
+| 28 | On GitLab, a listed review bot's failed status that no approval covers: one that failed the MR's pipeline while every CI job passed, or the bot's newest of its name on any pipeline of the head; the human chooses a fix, a false-positive mark, or merging over it (`reference/finish-checks.md § Failed pipeline`) | 8, 13 |
 
 A child skill's refusal is surfaced verbatim. For a refused command, the
 pause block names the command and the two ways forward: the human allows

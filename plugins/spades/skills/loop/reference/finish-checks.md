@@ -174,6 +174,33 @@ glab api --hostname <host> "projects/<project>" | jq -c '{squash_option, merge_m
     `detailed_merge_status` says otherwise (`ci_must_pass`): then
     `.gitlab-ci.yml`'s `rules` or `workflow:rules` added no job, and
     the pause shows § Failed pipeline's lint result.
+- **The review bots' statuses on the head** — the newest status each
+  listed bot set under each name, read across every pipeline of the
+  head. The query returns the ones that failed:
+
+  <!-- scm-test: gitlab-head-bot-statuses -->
+  ```bash
+  set -o pipefail
+  glab api --paginate --hostname <host> "projects/<project>/repository/commits/<sha>/statuses?all=true" \
+    | jq -sc --argjson bots '<bot-ids>' '(if length == 0 then error("no response from glab") else add end)
+        | [.[] | select(.author.id | IN($bots[]))]
+        | group_by([.author.id, .name]) | map(max_by([.pipeline_id, .id]))
+        | [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
+               | {name, status, description, target_url, author: .author.username, author_id: .author.id, pipeline_id}]'
+  ```
+
+  A bot's status can sit on any of the head's pipelines — one older
+  than the MR's CI pipeline, or an `external` one — so the query reads
+  the statuses on all of them. A bot's newest status of a name is the
+  one with the highest `pipeline_id`, then the highest `id`, among
+  those whose `author.id` is that bot's. `all=true` lists every
+  status: within a pipeline GitLab retires each older status of a name
+  when a new one arrives, whoever set it, and the default listing
+  leaves the retired ones out. Reading them all lets only a bot's own
+  later status replace its failed one.
+  - none, or each one approved as § Failed pipeline defines → green.
+  - any other → Pause 28, as § Failed pipeline's **A review bot's
+    failed status** sets out.
 - The reviewers query returns no `human`. A human requesting changes
   is a pause, and only they or a person with merge rights clears it —
   by approving, removing the request, or bypassing it. A listed review
@@ -238,8 +265,11 @@ Take the first row that holds:
 | Failed statuses, each with `bot: true` | A review bot's status failed the pipeline, and every CI job passed. | Pause 28, as **A review bot's failed status** sets out. |
 
 **A review bot's failed status.** The pause block names each failed
-status with its `author`, `description` and `target_url`, says that
-every CI job passed, and gives the human three ways forward:
+status with its `author`, `description` and `target_url`. From the
+table's last row it says that every CI job passed; from § Merge
+readiness's check of the bots' statuses on the head it says which
+pipeline each status is on (`pipeline_id`). It gives the human three
+ways forward:
 
 1. **Fix the finding.**
 2. **Mark it as a false positive.**
@@ -249,7 +279,7 @@ For the first two, hand the status and the human's choice to
 `/codereview:fix` as one finding, push its commit, and return to
 Stage 7; a false positive is its `.wiz` entry to write
 ([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). For the third,
-append the approval and count the pipeline as green:
+append the approval:
 
 ```markdown
 - YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
@@ -268,8 +298,9 @@ starts with `<short-head>`. On either commit, a failed status is
 approved when one of the line's pairs names it, and the approval
 covers a pipeline, which then counts as green, while the queries put
 it in the table's last row and every failed status in it is approved.
-Before the merge, any other head, row or status goes through the table
-again; on the merge commit, any other row or status fails § FINISHED
+Before the merge, any other head, row or status goes through the
+table, or § Merge readiness's check of the bots' statuses, again; on
+the merge commit, any other row or status fails § FINISHED
 assertion 2.
 
 Where `detailed_merge_status` reads `ci_must_pass`, the project
