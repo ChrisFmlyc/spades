@@ -1,2 +1,2 @@
-[{"name": "deploy-prod", "status": "failed", "allow_failure": false}, {"name": "lint", "status": "failed", "allow_failure": true}]
-[{"name": "CodeRabbit", "status": "success", "allow_failure": false}, {"name": "vercel", "status": "running", "allow_failure": false}]
+[{"name": "deploy-prod", "status": "failed", "allow_failure": false, "author": {"id": 7, "username": "dev"}}, {"name": "lint", "status": "failed", "allow_failure": true, "author": {"id": 7, "username": "dev"}}, {"name": "Wiz IaC Scanner", "status": "failed", "allow_failure": false, "author": {"id": 7, "username": "dev"}}]
+[{"name": "CodeRabbit", "status": "success", "allow_failure": false, "author": {"id": 101, "username": "acme-coderabbit"}}, {"name": "vercel", "status": "running", "allow_failure": false, "author": {"id": 55, "username": "acme-vercel"}}, {"name": "Wiz Secrets Scanner", "status": "failed", "allow_failure": false, "author": {"id": 303, "username": "acme-wiz"}}]

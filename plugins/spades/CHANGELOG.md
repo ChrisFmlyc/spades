@@ -30,7 +30,10 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
     every CI job passed is Pause 28. The human chooses a fix, a
     false-positive mark, or merging over it; the approval is recorded
     as `Loop — merge over failed bot status approved by human: <status
-    names> (<short-head>).` and covers that head.
+    names> (<short-head>).` and covers those statuses, set by a listed
+    review bot, on that head and on the commit its merge produces. The
+    finished gate counts them as green there, and the FINISHED block
+    names them.
   - With `scm: gitlab`, pre-flight requires `codereview` 1.6.0 or
     later when `gitlab.review_bots` lists a bot of kind `wiz`, and
     1.4.0 or later otherwise. `AGENTS.md` and `docs/FRAMEWORK.md`

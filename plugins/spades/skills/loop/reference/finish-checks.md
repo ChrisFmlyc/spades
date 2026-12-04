@@ -253,11 +253,17 @@ append the approval and count the pipeline as green:
 - YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status names> (<short-head>).
 ```
 
-The approval covers those statuses on that head: the pipeline counts
-as green while the head is `<short-head>`, the jobs queries return no
-job, and every failed status in it is a bot's that the line names. A
-job they return, or any other head or status, goes through the table
-again.
+The approval covers those statuses on two commits, which the pause
+block names beside the third way: the head `<short-head>`, and the
+commit that head's merge leaves on the target branch — `merge_sha`,
+once `review_state` reads `MERGED` with a `head_sha` that starts with
+`<short-head>`. On either commit, a failed status is approved when the
+line names it and its `author.id` is one of `<bot-ids>`, and the
+approval covers a pipeline, which then counts as green, while the
+queries put it in the table's last row and every failed status in it
+is approved. Before the merge, any other head, row or status goes
+through the table again; on the merge commit, any other row or status
+fails § FINISHED assertion 2.
 
 Where `detailed_merge_status` reads `ci_must_pass`, the project
 requires a passing pipeline and GitLab refuses the merge, so the block
@@ -405,7 +411,10 @@ gh api --hostname <gh-host> "repos/<owner>/<repo>/commits/<merge-sha>/check-runs
 ```
 
 GitLab — the merge commit's pipelines, plus the statuses external
-services set on it:
+services set on it. `<bot-ids>` is the bot-ID array from § Thread
+sweep, and `<approved-statuses>` is a JSON array of the status names
+from every approval line in the Scope's Plans that covers this merge
+commit (§ Failed pipeline), `[]` when none does:
 
 <!-- scm-test: gitlab-finished-checks -->
 ```bash
@@ -413,13 +422,17 @@ set -eo pipefail
 glab api --paginate --hostname <host> "projects/<project>/pipelines?sha=<merge-sha>&ref=<default-branch>" \
   | jq -s '(if length == 0 then error("no response from glab") else add end)
         | [.[] | select(.source != "external")] | [max_by(.id) // empty]
-        | { pending: ([.[] | select(.status | IN("created","waiting_for_resource","preparing",
+        | { id: .[0].id,
+          pending: ([.[] | select(.status | IN("created","waiting_for_resource","preparing",
                       "waiting_for_callback","pending","running","scheduled","canceling"))] | length),
           failed:  ([.[] | select(.status | IN("failed","canceled"))] | length) }'
 glab api --paginate --hostname <host> "projects/<project>/repository/commits/<merge-sha>/statuses" \
-  | jq -sc '(if length == 0 then error("no response from glab") else add end)
-      | { pending: [.[] | select(.status | IN("created","waiting_for_resource","preparing","pending","running","scheduled")) | .name],
-          failed:  [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not)) | .name] }'
+  | jq -sc --argjson bots '<bot-ids>' --argjson names '<approved-statuses>' '(if length == 0 then error("no response from glab") else add end)
+      | [.[] | select((.status | IN("failed","canceled")) and (.allow_failure | not))
+             | {name, approved: ((.author.id | IN($bots[])) and (.name | IN($names[])))}] as $failed
+      | { pending:  [.[] | select(.status | IN("created","waiting_for_resource","preparing","pending","running","scheduled")) | .name],
+          failed:   [$failed[] | select(.approved | not) | .name],
+          approved: [$failed[] | select(.approved) | .name] }'
 ```
 
 The pipelines are the default branch's on the merge commit; when GitLab
@@ -427,15 +440,25 @@ merged without a new commit, older MR pipelines on the same SHA don't
 count. Of those, the newest — the highest `id` — decides, as it does
 for GitLab's own commit status: running a pipeline again on the same
 commit makes a new one, which replaces the one before it. A pipeline
-reading `success`, `skipped` or `manual` is green. A status name under
-`failed` counts as failed, and one under `pending` as pending.
+reading `success`, `skipped` or `manual` is green. For one counted
+under `failed`, § Failed pipeline's queries, run with `id` as
+`<pipeline-id>` and `<merge-sha>` as `<sha>`, show whether the
+approval covers it. A status name under `failed` counts as failed, one
+under `pending` as pending, and one under `approved` — approved as
+§ Failed pipeline defines — as green.
 
-- `failed > 0`, or a status under `failed` → not finished; pause with
-  the failing checks.
+- A pipeline counted under `failed` that the approval does not cover,
+  `failed > 0` on GitHub, or a status under `failed` → not finished;
+  pause with the failing checks.
 - `pending > 0`, or a status under `pending` → not yet knowable; poll at
   60–90 seconds. Post-merge
   runs on `main` routinely trail the merge by a minute or two.
-- both `0` → green.
+- Neither → green.
+
+Statuses under `approved` are shown as approved with the result: in
+the FINISHED block
+([`../SKILL.md § The finished gate`](../SKILL.md#the-finished-gate)),
+and beside the failing checks in a pause.
 
 **Every linked issue closed.**
 

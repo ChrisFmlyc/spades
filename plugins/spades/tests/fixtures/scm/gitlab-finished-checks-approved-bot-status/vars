@@ -1,0 +1,8 @@
+host=gitlab.example.com
+project=acme%2Fapp
+repo-url=https://gitlab.example.com/acme/app
+iid=7
+merge-sha=mmm222
+default-branch=main
+bot-ids=[101,303]
+approved-statuses=["Wiz IaC Scanner","Wiz Secrets Scanner"]

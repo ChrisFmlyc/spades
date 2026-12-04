@@ -663,7 +663,7 @@ Assert all four against the SCM host, never from memory of the run.
 | # | Must be true |
 |---|---|
 | 1 | Ship PR squash-merged — `state: MERGED` with a merge SHA |
-| 2 | Nothing open on the host — every PR or MR named by a `PR opened:` or `MR opened:` line in the Scope's Plans, rejected Plans included, reads `MERGED` or `CLOSED`; zero unresolved threads on the ship and bookkeeping PRs; every check green on the merge commit; every linked issue closed |
+| 2 | Nothing open on the host — every PR or MR named by a `PR opened:` or `MR opened:` line in the Scope's Plans, rejected Plans included, reads `MERGED` or `CLOSED`; zero unresolved threads on the ship and bookkeeping PRs; every check on the merge commit green, or a failed bot status that the human's Pause 28 approval covers; every linked issue closed |
 | 3 | Deploy successful, or `not configured`, shown as such |
 | 4 | Close bookkeeping PR squash-merged — `state: MERGED` with a merge SHA |
 
@@ -694,7 +694,10 @@ hold → append `Loop — FINISHED.` and print:
 ```
 
 On GitLab the block reads `Ship MR` and `Close MR` with `!<iid>`
-references, and `GitLab` in place of `GitHub`.
+references, and `GitLab` in place of `GitHub`. Where assertion 2
+counted approved bot statuses as green, the `GitLab` line ends `checks
+green except <status names> (failed bot status you approved merging
+over)`.
 
 ## Pauses
 
