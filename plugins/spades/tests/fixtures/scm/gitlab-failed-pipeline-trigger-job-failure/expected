@@ -1,0 +1,3 @@
+{"status": "failed", "yaml_errors": null}
+[]
+[{"name": "deploy-infra", "stage": "deploy", "status": "failed", "web_url": "https://gitlab.example.com/acme/app/-/jobs/311", "downstream_pipeline": "https://gitlab.example.com/acme/infra/-/pipelines/44"}, {"name": "publish-docs", "stage": "deploy", "status": "canceled", "web_url": "https://gitlab.example.com/acme/app/-/jobs/312", "downstream_pipeline": null}]

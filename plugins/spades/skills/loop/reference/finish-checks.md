@@ -196,14 +196,20 @@ set -eo pipefail
 glab api --hostname <host> "projects/<project>/pipelines/<pipeline-id>" | jq '{status, yaml_errors}'
 glab api --paginate --hostname <host> "projects/<project>/pipelines/<pipeline-id>/jobs?scope[]=failed&scope[]=canceled" \
   | jq -s '(if length == 0 then error("no response from glab") else add end) | [.[] | {name, stage, status, failure_reason, web_url}]'
+glab api --paginate --hostname <host> "projects/<project>/pipelines/<pipeline-id>/trigger_jobs?scope[]=failed&scope[]=canceled" \
+  | jq -s '(if length == 0 then error("no response from glab") else add end) | [.[] | {name, stage, status, web_url, downstream_pipeline: .downstream_pipeline.web_url}]'
 ```
 
-The jobs query lists the pipeline's CI jobs. GitLab adds each commit
-status set on the head to one of the head's pipelines and counts it
-towards that pipeline's result, so a review bot's failed status fails
-a pipeline whose CI jobs all passed; Wiz Code sets one status per
-scanner (`Wiz IaC Scanner`, for one). The failed statuses that count
-towards `<pipeline-id>`, whoever set them:
+The two jobs queries list the pipeline's CI jobs. Trigger jobs, which
+each start a downstream pipeline, have a route of their own:
+`trigger_jobs`, or `bridges` on an instance that answers
+`trigger_jobs` with 404.
+
+GitLab adds each commit status set on the head to one of the head's
+pipelines and counts it towards that pipeline's result, so a review
+bot's failed status fails a pipeline whose CI jobs all passed; Wiz
+Code sets one status per scanner (`Wiz IaC Scanner`, for one). The
+failed statuses that count towards `<pipeline-id>`, whoever set them:
 
 <!-- scm-test: gitlab-failed-bot-status -->
 ```bash
@@ -224,7 +230,7 @@ Take the first row that holds:
 
 | The queries show | The cause | The pause |
 |---|---|---|
-| A failed or canceled job | A CI job failed. | Pause 9, naming each job with its `web_url`. |
+| A failed or canceled job from either jobs query | A CI job failed. | Pause 9, naming each job with its `web_url`, and each trigger job's `downstream_pipeline` too. |
 | `yaml_errors` set, or no failed status | The pipeline never started: the CI configuration is invalid. | Pause 9, with the lint result under **A pipeline that never started**. |
 | A failed status with `bot: false` | A status from an account outside the review bots failed the pipeline. | Pause 9, naming each such status with its `description` and `target_url`. |
 | Failed statuses, each with `bot: true` | A review bot's status failed the pipeline, and every CI job passed. | Pause 28, as **A review bot's failed status** sets out. |
@@ -248,9 +254,10 @@ append the approval and count the pipeline as green:
 ```
 
 The approval covers those statuses on that head: the pipeline counts
-as green while the head is `<short-head>` and every failed status in
-it is a bot's that the line names. Any other head or status goes
-through the table again.
+as green while the head is `<short-head>`, the jobs queries return no
+job, and every failed status in it is a bot's that the line names. A
+job they return, or any other head or status, goes through the table
+again.
 
 Where `detailed_merge_status` reads `ci_must_pass`, the project
 requires a passing pipeline and GitLab refuses the merge, so the block
