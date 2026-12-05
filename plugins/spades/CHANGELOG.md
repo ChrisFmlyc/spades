@@ -29,6 +29,9 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
     points to the bot's threads, where the findings are.
   - § Boundaries: every `.wiz` entry that `/codereview:fix` leaves
     unwritten is the human's commit.
+  - The loop's two reference files name each other's sections without
+    linking to them, and `SKILL.md` Stage 7 links the Thread sweep
+    query (`PATTERNS.md`, one level deep).
 - Skills bumped: `loop` 1.18.0 → 1.18.1
 
 ## [6.12.0] — 2026-12-04

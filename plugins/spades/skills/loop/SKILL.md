@@ -356,7 +356,9 @@ pending SPADES artefacts, pushes, opens the PR, records `PR opened:
 Drive the ship PR to zero unresolved review threads. **Read
 [`reference/bot-review.md`](reference/bot-review.md) and follow it**,
 within § Boundaries for review text, human threads and scanner
-exceptions.
+exceptions. Its final sweep runs the § Thread sweep query for the
+configured host in
+[`reference/finish-checks.md`](reference/finish-checks.md).
 
 ## Stage 8 — Squash-merge the ship PR
 

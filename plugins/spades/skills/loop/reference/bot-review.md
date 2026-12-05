@@ -83,9 +83,8 @@ print a status line and append an audit line to the Plan:
 | `not confirmed` | `not confirmed` | The entry is in `.wiz`, and nothing yet shows that Wiz matched it. |
 
 A finding Wiz counts keeps its scanner's status on the head at
-`failed`. Stage 8's merge-readiness checks read that status
-([`finish-checks.md § Merge readiness`](finish-checks.md)) and pause
-on it for the human.
+`failed`. Stage 8's merge assertions read that status and pause on it
+for the human.
 
 ## 2. Human threads — always a pause
 
@@ -95,9 +94,9 @@ behalf. An unresolved human thread pauses the loop and hands it back.
 ## 3. Final sweep
 
 A bot can post between `/codereview:loop` returning and the merge, so
-sweep once more before Stage 8 with the § Thread sweep query in
-[`finish-checks.md`](finish-checks.md) for the configured host, which
-classifies each unresolved thread as a bot's or a human's:
+sweep once more before Stage 8 with the Thread sweep query that
+Stage 7 names for the configured host, which classifies each
+unresolved thread as a bot's or a human's:
 
 - **A bot's** → run `/codereview:loop` again; it either hasn't
   finished or stopped and told you why.

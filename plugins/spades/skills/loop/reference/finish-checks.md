@@ -276,7 +276,7 @@ three ways forward:
 | The human's choice | What follows |
 |---|---|
 | **Fix the finding.** | The human names the finding. Hand it to `/codereview:fix` as one finding, with its file and the bot's text from its thread where it has one, push the commit, and return to Stage 7. |
-| **Mark it as a false positive.** | The human commits the entry to the scanner's exceptions file, `.wiz` for Wiz Code, and pushes it to the MR's branch; the loop returns to Stage 7 on the new head. `/codereview:fix` writes an entry only for a finding on an open thread that its own check finds wrong, which Stage 7 covers ([`bot-review.md § 1`](bot-review.md)), so a false positive that reaches this pause is the human's to mark ([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). |
+| **Mark it as a false positive.** | The human commits the entry to the scanner's exceptions file, `.wiz` for Wiz Code, and pushes it to the MR's branch; the loop returns to Stage 7 on the new head. `/codereview:fix` writes an entry only for a finding on an open thread that its own check finds wrong, which Stage 7 covers, so a false positive that reaches this pause is the human's to mark ([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). |
 | **Merge over it.** | Append the approval below. |
 
 The approval:
