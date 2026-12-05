@@ -12,7 +12,7 @@ threads and runs the final sweep before merge.
 
 ## Contents
 
-- 1. Review bots → `/codereview:loop`
+- 1. Review bots → `/codereview:loop` (Wiz Code false positives)
 - 2. Human threads — always a pause
 - 3. Final sweep
 
@@ -39,27 +39,53 @@ It returns when the bots are clean. It owns the whole contract:
 waiting for each review, pulling the open threads, handing them to
 `/codereview:fix`, closing threads a fix didn't auto-resolve,
 pushing, re-checking, and its own cycle cap. It reports one line at
-the end — cycles run, findings found, how many fixed in code versus
-answered and closed. Resume this flow when `/codereview:loop` returns.
-
-Its report also lists each false positive that `/codereview:fix`
-marked in the repository's `.wiz`, Wiz's exceptions file, with the
-rule, the file the finding is in and the commit. For each one, print
-a status line and append an audit line to the Plan:
-
-```
-○ Bot false positive marked in .wiz — <rule> on <path> (<short-sha>)
-```
-
-```markdown
-- YYYY-MM-DD: Loop — bot false positive marked in .wiz: <rule> on <path> (<short-sha>).
-```
+the end — cycles run, findings found, and how many ended each way.
+Resume this flow when `/codereview:loop` returns.
 
 Print each WARNING in its report as it stands.
 
 When `/codereview:loop` stops short — cycle cap, a guardrail refusal,
 or a PR closed mid-flight — it says why. Surface that reason verbatim
 and pause.
+
+### Wiz Code false positives
+
+`/codereview:fix` fixes a Wiz Code finding in code or answers it on
+its thread, as it does any bot's. On a GitLab MR it also records a
+false positive in the repository's `.wiz`, Wiz's exceptions file, as a
+`FALSE_POSITIVE` entry in a commit of its own, when all three hold:
+
+- A `wiz` account in `gitlab.review_bots` opened the finding's thread.
+- The finding is a SAST one.
+- `/codereview:fix`'s own check finds it wrong about the code.
+
+Every other Wiz finding it leaves unfixed, a false positive on a
+GitHub PR among them, is answered on its thread and has no entry. Wiz
+counts it for as long as it finds it.
+
+`/codereview:loop` reads what Wiz made of each entry on the pushes
+that carry it, and its report lists the entries under `.wiz entries
+added:`, each with its rule ID, file, commit and result. For each one,
+print a status line and append an audit line to the Plan:
+
+```
+○ Bot false positive marked in .wiz — <rule> on <path> (<short-sha>): <result>
+```
+
+```markdown
+- YYYY-MM-DD: Loop — bot false positive marked in .wiz: <rule> on <path> (<short-sha>), <result>.
+```
+
+| The report says | `<result>` | Where it leaves the finding |
+|---|---|---|
+| `matched` | `matched` | Wiz has stopped counting it. |
+| `no effect, removed again in <commit>` | `no effect, entry removed in <short-sha>` | The entry is out of `.wiz`, and the finding is answered on its thread. |
+| `not confirmed` | `not confirmed` | The entry is in `.wiz`, and nothing yet shows that Wiz matched it. |
+
+A finding Wiz counts keeps its scanner's status on the head at
+`failed`. Stage 8's merge-readiness checks read that status
+([`finish-checks.md § Merge readiness`](finish-checks.md)) and pause
+on it for the human.
 
 ## 2. Human threads — always a pause
 
