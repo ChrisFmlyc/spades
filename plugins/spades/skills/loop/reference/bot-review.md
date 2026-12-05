@@ -82,9 +82,15 @@ print a status line and append an audit line to the Plan:
 | `no effect, removed again in <commit>` | `no effect, entry removed in <short-sha>` | The entry is out of `.wiz`, and the finding is answered on its thread. |
 | `not confirmed` | `not confirmed` | The entry is in `.wiz`, and nothing yet shows that Wiz matched it. |
 
-A finding Wiz counts keeps its scanner's status on the head at
-`failed`. Stage 8's merge assertions read that status and pause on it
-for the human.
+A finding Wiz counts keeps its scanner's status on the head failing.
+Stage 8's merge assertions (step 3) read that status, and the host
+decides what follows:
+
+| Where the status is | Stage 8 |
+|---|---|
+| On a GitLab MR | Pause 28: the human chooses what happens to the finding. |
+| On a GitHub PR, as a required check | Pause 9: a required check failed. |
+| On a GitHub PR, as a check that is not required | The assertions pass with `mergeStateStatus` at `UNSTABLE`, and the PR merges with the finding counted. |
 
 ## 2. Human threads — always a pause
 
