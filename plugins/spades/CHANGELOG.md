@@ -8,6 +8,32 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.12.1] — 2026-12-05
+
+- **Patch**: `/spades:loop` matches what `codereview` 1.6.0 does with a
+  Wiz Code false positive.
+  - `reference/bot-review.md § 1` says when `/codereview:fix` records
+    one in `.wiz`: on a GitLab MR, for a SAST finding on a thread the
+    `wiz` account opened, which its own check finds wrong about the
+    code. Every other Wiz finding it leaves unfixed, a false positive
+    on a GitHub PR among them, is answered on its thread and has no
+    entry.
+  - The status line and the `Loop — bot false positive marked in .wiz`
+    audit line carry the result `/codereview:loop` reports for the
+    entry: `matched`, `no effect, entry removed in <short-sha>`, or
+    `not confirmed`.
+  - Pause 28's "mark it as a false positive" is the human's commit to
+    the scanner's exceptions file, since `/codereview:fix` writes no
+    entry from a failed status. "Fix the finding" hands
+    `/codereview:fix` the finding the human names, and the pause block
+    points to the bot's threads, where the findings are.
+  - § Boundaries: every `.wiz` entry that `/codereview:fix` leaves
+    unwritten is the human's commit.
+  - The loop's two reference files name each other's sections without
+    linking to them, and `SKILL.md` Stage 7 links the Thread sweep
+    query (`PATTERNS.md`, one level deep).
+- Skills bumped: `loop` 1.18.0 → 1.18.1
+
 ## [6.12.0] — 2026-12-04
 
 - **Minor**: `/spades:setup` asks for an optional review tool and an

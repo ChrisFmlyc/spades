@@ -612,7 +612,7 @@ and an audit-trail marker, and each terminates:
 | Failed post-evaluation re-check at merge → `/codereview:fix` → bot review | Shares the 2-rework count above | `Loop — rework <n>/2 after post-evaluation re-check: …` |
 | Base moved before merge → forward merge → checks and bot review | 2 per PR, counted from the PR branch's history (`/spades:loop` Stage 8 step 1); each further forward merge waits for the human | `Loop — base merged into PR: …` |
 | Bot review cycle → push → re-review | Owned and capped entirely by `/codereview:loop`, at the version `skills/loop/SKILL.md § Pre-flight` requires; `/spades:loop` runs no review cycle of its own | `Loop — bot review clean on <url>` |
-| A review bot's failed status at merge on GitLab → the human's choice of a fix or a false-positive mark → `/codereview:fix` → bot review | One per human decision at the pause (`/spades:loop` Pause 28) | `Loop — paused at stage <k>: …` |
+| A review bot's failed status at merge on GitLab → a fix the human chooses, through `/codereview:fix`, or their own commit to the scanner's exceptions file → bot review | One per human decision at the pause (`/spades:loop` Pause 28) | `Loop — paused at stage <k>: …` |
 
 Every other edge is forward-only.
 

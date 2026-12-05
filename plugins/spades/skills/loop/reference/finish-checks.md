@@ -268,18 +268,18 @@ Take the first row that holds:
 status with its `author`, `description` and `target_url`. From the
 table's last row it says that every CI job passed; from § Merge
 readiness's check of the bots' statuses on the head it says which
-pipeline each status is on (`pipeline_id`). It gives the human three
-ways forward:
+pipeline each status is on (`pipeline_id`). A status counts its
+bot's findings and names none, so the block points the human to that
+bot's threads on the MR, where each finding is. It gives the human
+three ways forward:
 
-1. **Fix the finding.**
-2. **Mark it as a false positive.**
-3. **Merge over it.**
+| The human's choice | What follows |
+|---|---|
+| **Fix the finding.** | The human names the finding. Hand it to `/codereview:fix` as one finding, with its file and the bot's text from its thread where it has one, push the commit, and return to Stage 7. |
+| **Mark it as a false positive.** | The human commits the entry to the scanner's exceptions file, `.wiz` for Wiz Code, and pushes it to the MR's branch; the loop returns to Stage 7 on the new head. `/codereview:fix` writes an entry only for a finding on an open thread that its own check finds wrong, which Stage 7 covers, so a false positive that reaches this pause is the human's to mark ([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). |
+| **Merge over it.** | Append the approval below. |
 
-For the first two, hand the status and the human's choice to
-`/codereview:fix` as one finding, push its commit, and return to
-Stage 7; a false positive is its `.wiz` entry to write
-([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). For the third,
-append the approval:
+The approval:
 
 ```markdown
 - YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
