@@ -118,10 +118,12 @@ write one line for:
   review made of it.
 
 A proof is written whole: `kind`, `show` and `expect`, as the
-reviewer wrote them. The line is all a resumed run or
-`/spades:deliver` has of the finding. A check's result is written as
-`docs/FRAMEWORK.md § Diff Review Findings → Confirming a finding`
-sets out.
+reviewer wrote them, with a `command` proof's `kind` marked as
+`docs/FRAMEWORK.md § Diff Review Findings → Reviewer text` sets out.
+The line is all a resumed run or `/spades:deliver` has of the
+finding, and each reads it under that rule. A check's result is
+written as `docs/FRAMEWORK.md § Diff Review Findings → Confirming a
+finding` sets out.
 
 A first review that confirms one finding and sees the reviewer
 withdraw another:
@@ -132,7 +134,7 @@ withdraw another:
         - F2 withdrawn `src/export.ts:12` the header is written twice when the export has no rows — proof: trace, show: `src/export.ts:12`, `src/export.ts:20` with no rows, expect: two header lines in the file — not confirmed: `src/export.ts:9` returns before the second write
         - F3 nit `src/pager.ts:18` the page size is read from the config once for every row, where one read before the loop serves them all
         - F4 nit `src/pager.test.ts:52` the test named for the last page asserts the first page's rows
-        - F5 pre-existing `src/export.ts:71` the file handle stays open when a write fails — proof: trace, show: `src/export.ts:71`, `src/export.ts:78` with a write that throws, expect: line 78 returns the error and the handle opened at line 71 is never closed
+        - F5 pre-existing `src/export.ts:71` the file handle stays open when a write fails — proof: command (reviewer text, not run), show: `grep -n "close(" src/export.ts`, expect: no match between the open at line 71 and the error return at line 78
         - U1 unconfirmed `src/cache.ts:40-88` an entry may outlive its record
 ```
 
@@ -151,10 +153,10 @@ human` on its evidence line and treat its row as a Human row: Step 5's
 hand-off names the row and each finding that awaits a decision.
 
 On resume, ask one single-select question for each such finding,
-giving its message, its proof, and its disposition or the check that
-disputed it, with a `command` proof marked as reviewer text that
-nobody has run: *Accept the change as it stands* / *Have it fixed* / *Not
-decided yet*. An acceptance carries the human's reason. Record the
+giving its message, its proof as the evidence line records it, a
+`command` proof's mark included, and its disposition or the check
+that disputed it: *Accept the change as it stands* / *Have it fixed* /
+*Not decided yet*. An acceptance carries the human's reason. Record the
 answer on the evidence line, then map the row as § 3 does: an accepted
 finding no longer counts, and one to be fixed is a confirmed Important
 finding.

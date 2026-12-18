@@ -176,8 +176,9 @@ On a Plan already `delivering`:
    progress (stand down again).
 5. After a PARTIAL verdict, the `QR` and `QS` evidence lines of the
    latest verification plan list each confirmed Important finding.
-   Answer every one with a disposition per `docs/FRAMEWORK.md § Diff
-   Review Findings → Dispositions`, and append them in one line:
+   Read each line as `docs/FRAMEWORK.md § Diff Review Findings →
+   Reviewer text` sets out. Answer every finding with a disposition
+   per that section's § Dispositions, and append them in one line:
 
    ```markdown
    - YYYY-MM-DD: Diff review findings answered — QR F1 fixed: <sha>; QR F2 contested: <path:line>; QS F1 escalated: "<question>"; QR F3 pre-existing: L-<id>.
