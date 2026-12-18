@@ -8,6 +8,16 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.14.1] — 2026-12-18
+
+- **Patch**: Record the verified shipment of the context budget lint and
+  trims: mark P-context-budget-lint-and-trims-zthj shipped and
+  S-skill-and-rules-context-budgets done, retain the loop's review,
+  re-check, merge and deploy audit, and add the learning about what a
+  byte-for-byte comparison misses and the two Leads raised after the
+  merge.
+- Skills bumped: none.
+
 ## [6.14.0] — 2026-12-18
 
 - **Minor**: context budgets, checked by lint. A new lint,

@@ -4,7 +4,7 @@ id_suffix: zthj
 scope: S-skill-and-rules-context-budgets
 title: "Context budget lint and trims"
 depends_on: []
-status: shipping
+status: shipped
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -192,3 +192,13 @@ the scan results for both revisions and both eval results.
 - 2026-12-18: Loop — evaluate sign-off: AI (all 11 rows AI-verified).
 - 2026-12-18: Leads checked — source: evaluate; result: L-manifest-descriptions-stale-inventory-gN5R. For the PASS verdict at 66a6d01: the re-review's one pre-existing finding is already recorded under its observation key, so no sighting was added; the six Leads from the PARTIAL check are unchanged and issues #136 and #142 to #146 read back open.
 - 2026-12-18: Ship phase started — deliverable_type: code.
+- 2026-12-18: PR opened: https://github.com/ChrisFmlyc/spades/pull/147.
+- 2026-12-18: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/147 (3 rounds).
+- 2026-12-18: Loop — post-evaluation re-check at 98723a1: 4 commit(s) since 66a6d01; C1 to C4 PASS (the lint's ten planted trees behave, the two for fenced and commented links included), C5 PASS (the limit values appear in `lint-context-budgets.sh:15-17` only), C6 PASS (`loop` 472 lines, `setup` 456, block 6,097 bytes), C7 PASS (`setup`: 101 of 103 blocks byte for byte, the config template's `review_bots` comment now naming Step 5), C8 PASS (`setup` scanned again at e26dd61: 8/100 static and with the LLM pass, the one finding `main` has), C9 PASS (`setup` already at 4.17.1 in this PR), Q PASS (7 of 7 checks and 52 SCM snippet cases; evals not run again, since no case exercises `setup` and no other skill, agent or eval file changed), QR PASS (`review-diff`, subagent-dispatch, 66a6d01..98723a1: 0 important, 2 nit, 1 pre-existing; nits: the link parser reads inline code spans as prose, and its fragment, title and angle-bracket branches have no planted case).
+- 2026-12-18: Loop — paused at stage 8: the squash-merge of PR #147 at 98723a1 waits for the human; every pre-merge assertion holds.
+- 2026-12-18: Loop — ship PR squash-merged: cb88aa09b3fd87445344e7461b74b477a929902a (the human ran the merge).
+- 2026-12-18: Loop — deploy: not configured.
+- 2026-12-18: Loop — learning captured: plugins/spades/.spades/learnings/2026-12-18-byte-comparison-misses-conditions-and-pointers.md.
+- 2026-12-18: Leads checked — source: learn; result: L-no-lint-for-nested-reference-pointers-NCAV, L-budget-lint-link-parser-reads-code-spans-tIen. Two new Leads: no lint checks that a reference file names no other (#148), and the two nits the last diff review left on the budget lint's link parser (#149); both issues read back open.
+- 2026-12-18: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/147. Merge: cb88aa09b3fd87445344e7461b74b477a929902a. Merged by: ChrisFmlyc.
+- 2026-12-18: Loop — FINISHED.
