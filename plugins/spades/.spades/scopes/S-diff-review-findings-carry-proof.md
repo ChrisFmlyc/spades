@@ -2,7 +2,7 @@
 id: S-diff-review-findings-carry-proof
 title: "Diff-review findings carry proof"
 project: spades-framework
-status: shipping
+status: done
 branch: feat/diff-review-findings-carry-proof
 base_commit: bead77c5d2d7652773f3e77473ca802e5ff0e3de
 type: feature
@@ -75,3 +75,4 @@ Mostly AI-delivered.
 - 2026-12-18: Plan drafted — P-diff-review-proof-and-dispositions-j2Bl.
 - 2026-12-18: Plan P-diff-review-proof-and-dispositions-j2Bl approved by AI (/spades:loop) — routing: ai.
 - 2026-12-18: Delivery established — branch: feat/diff-review-findings-carry-proof, base: bead77c5d2d7652773f3e77473ca802e5ff0e3de.
+- 2026-12-18: All plans shipped. Scope done. Outcome: none.

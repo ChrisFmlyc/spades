@@ -8,6 +8,18 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.15.1] — 2026-12-18
+
+- **Patch**: Record the verified shipment of proof and dispositions for
+  diff-review findings: mark P-diff-review-proof-and-dispositions-j2Bl
+  shipped and S-diff-review-findings-carry-proof done, and retain the
+  loop's re-check, rework, merge and deploy audit, including the
+  re-review finding the human accepted as it stands. Add the learning
+  that text one agent writes for others to read needs its trust rule
+  planned for every reader, and a second sighting on
+  L-quick-scope-reason-line-one-sided-7FXW.
+- Skills bumped: none.
+
 ## [6.15.0] — 2026-12-18
 
 - **Minor**: diff-review findings carry proof and end with a recorded
