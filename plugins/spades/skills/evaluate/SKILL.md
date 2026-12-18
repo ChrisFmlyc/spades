@@ -119,7 +119,9 @@ that never saw the delivery. What the diff touches can add two more:
 `QR` and `QS` are AI rows in every routing, because an independent
 reviewer is the check itself, and become Human rows while they hold a
 diff-review finding the human decides. `QH` is a Human row in every
-routing. A Human row among them makes an AI routing hybrid.
+routing. A Human row among them makes an AI routing hybrid: write
+`evaluation: hybrid` to the Plan frontmatter when the row becomes a
+Human row, `QH` at Step 2 and a `QR` or `QS` row at Step 5.
 
 The range under review ends at `HEAD` and starts where the latest
 `QR` evidence among the Scope's Plans ended, or at the Scope's
@@ -241,16 +243,17 @@ other AI rows so the review sees the final delivered state. **Read
 it**: it dispatches the reviewer, confirms each Important finding
 before the row can go PARTIAL, maps the result onto the row and
 records the evidence. A row it leaves `pending` holds a finding the
-human decides and joins the Human rows.
+human decides and joins the Human rows (§ Diff review rows).
 
 Then:
 
-- **`evaluation: ai`** → Step 6.
-- **`hybrid`** → append `- YYYY-MM-DD: AI verification phase
-  complete. Awaiting human report on C2, C4.` and exit with the Plan
-  at `evaluating`.
-- **`human`** → append `- YYYY-MM-DD: Verification plan written,
-  awaiting human execution.` and exit likewise.
+- **Every row has a result** → Step 6.
+- **A Human row is `pending`** → append the routing's line and exit
+  with the Plan at `evaluating`:
+  - `hybrid` — `- YYYY-MM-DD: AI verification phase complete.
+    Awaiting human report on C2, C4, QR.`
+  - `human` — `- YYYY-MM-DD: Verification plan written, awaiting
+    human execution.`
 
 The hand-off for a paused run:
 
