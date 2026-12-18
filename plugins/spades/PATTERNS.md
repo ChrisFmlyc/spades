@@ -19,8 +19,9 @@ get human approval before deviating.
 - **Markdown workflow.** Skill behaviour lives in prose and uses
   the harness's tools. The framework has no helper binaries on PATH
   or `bin/` directory. The plugin tree also contains JSON manifests,
-  HTML templates, configuration, and `scripts/lint/` CI helpers
-  (Bash and TypeScript on Node built-ins, without a build step).
+  HTML templates, configuration, `scripts/lint/` CI helpers
+  (Bash and TypeScript on Node built-ins, without a build step), and
+  `evals/` cases with the Bash scripts that build their fixture.
 - **Templates live inside the producing skill's directory.** Scope
   and Plan body shapes, INTENT.md / ARCHITECTURE.md / PATTERNS.md /
   ANTI-PATTERNS.md scaffolding, and the AGENTS.md marker block all
@@ -148,6 +149,7 @@ spades/                                       # repo root (this repo)
 | Backend       | Linear (via Linear MCP), local filesystem | n/a | Two drivers in-tree; others via `docs/EXTENDING-BACKENDS.md` |
 | CI lints      | TypeScript on Node 22.18+ (built-ins only) + bash | n/a | Lives in `scripts/lint/` only; never ships at runtime. Run directly via native type-stripping — no build step, no `package.json` |
 | CI runner     | GitHub Actions          | n/a     | For lint validation on every PR |
+| Behavioural evals | `claude plugin eval` (Claude Code) + bash + git | n/a | Cases and fixture live in `evals/` only; a maintainer runs them by hand, and no skill or agent reads them |
 
 No npm / pip / cargo / go modules. No compiled code in the plugin
 tree.
