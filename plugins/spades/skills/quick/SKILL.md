@@ -115,15 +115,20 @@ Then review the diff in a fresh context before anything is published:
 3. Check each `important` finding per `docs/FRAMEWORK.md § Diff
    Review Findings → Confirming a finding`. Fold the fixes for every
    confirmed one, and for the `nit` findings worth taking, into the
-   item's single commit. When a fix was made or the check did not
-   confirm a finding, dispatch the reviewer once more on the amended
-   diff, as a new range, with every Important finding supplied:
-   `fixed` with that commit, or `contested` with the lines the check
-   read and what they showed. A finding the reviewer withdraws joins
-   the unconfirmed count. One it keeps, or a confirmed one that calls
-   for `contested` or `escalated` in place of a fix, is something a
-   reviewer would want to discuss, so the item takes the full loop:
-   stop and invoke `/spades:scope` as for a failed gate criterion.
+   item's single commit. When a fix was made or the check disputed a
+   finding, dispatch the reviewer once more with every Important
+   finding supplied, and the highest `id` among them: `fixed` with
+   that commit, or `contested` with the lines the check read and what
+   they showed. The amended diff
+   goes as a new range when a fix was made; otherwise the same diff
+   goes as the range the findings came from. A disputed finding that
+   the reviewer's complete answer leaves out joins the unconfirmed
+   count. The item takes the full loop, stopping to invoke
+   `/spades:scope` as for a failed gate criterion, when:
+   - the second review returns an Important finding, kept or new;
+   - the second review returns no complete answer; or
+   - a confirmed finding calls for `contested` or `escalated` in
+     place of a fix.
 4. Hand `pre-existing` findings to the Leads worker per
    `docs/FRAMEWORK.md § Leads handoff` as out-of-scope discoveries.
 

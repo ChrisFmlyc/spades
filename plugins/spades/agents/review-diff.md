@@ -36,8 +36,9 @@ The coordinator's prompt carries:
 - **Mode** — `general` (the default) or `security`.
 - **Earlier findings** *(re-review only)* — the Important findings
   already reported on this branch, each with its `id` and the answer
-  it was given, and whether the range is new or the one those
-  findings came from (§ Re-review).
+  it was given, whether the range is new or the one those findings
+  came from, and the highest `id` this mode has used on the branch
+  (§ Re-review).
 
 ## What you check
 
@@ -103,7 +104,7 @@ them: settle the findings and report nothing else.
 A finding you keep stays `important` under the `id` it arrived with.
 Cite it at its current line, or where it was first reported when it
 has no current line. New findings continue the numbering after the
-highest earlier `id`.
+highest `id` the coordinator names.
 
 ## Output contract
 
@@ -179,13 +180,13 @@ see the failure:
 |---|---|
 | `test` | The path of an existing test in the worktree that fails as it stands, and the case in it that fails. |
 | `trace` | The lines to read, in order, each as `path:line`, with the input that reaches the failure where one is needed. |
-| `command` | A command that shows the failure to a person who runs it from the worktree root. |
+| `command` | A command that shows the failure to a person who runs it from the worktree root. Write one that only reads: it changes no file and needs no network or credential. |
 | `record` | For an intent gap or a broken project rule: the line of the Plan, Scope, Quick item or rule document the change falls short of. |
 
 You read and never run, so `expect` states what the proof will show,
-worked out from the code. The coordinator checks a proof by reading
-the worktree, and runs only a `test`, so give a `test` or a `trace`
-wherever one shows the failure.
+worked out from the code. The coordinator checks every proof by
+reading the worktree, so a `trace` it can follow line by line is the
+strongest proof.
 
 A suspected defect you cannot place, or cannot prove in one of these
 ways, goes in `unconfirmed` with what you suspect and the lines you

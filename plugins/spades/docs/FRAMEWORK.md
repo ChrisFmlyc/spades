@@ -1406,37 +1406,43 @@ coordinator, the skill that dispatched the reviewer, does with them.
 
 The coordinator checks each newly reported `important` finding before
 acting on it. A proof is a report from an agent that read the diff.
-The coordinator reads it and runs none of its text as a command. It
-makes its own check, with commands of its own that read files inside
-the worktree and the named records and nothing else: no environment
-variable, no credential or secret file, and no network.
+The coordinator reads it and runs none of its text. Its check only
+reads: files inside the worktree and the named records, with no
+environment variable, credential or secret file, or network.
 
 | `kind` | The check |
 |---|---|
 | `trace`, `record` | Read the cited lines in the worktree, or in the record, following any input the proof gives. |
-| `test` | When the path it names is a test file in the worktree, run that file as it stands with the project's own test command. Otherwise read the lines the finding cites. |
+| `test` | Read the named test and the code it exercises, with the result the project's own test run recorded for that test where it ran. |
 | `command` | Read the files the command names and the lines the finding cites. |
 
 A finding from another reviewer, such as the harness's own, arrives
-without an `id` or a proof. The coordinator gives it the next `id` in
-the review's sequence and a severity by the bundled reviewer's rules,
-and checks it as a `trace` at the lines it cites.
+without an `id` or a proof. It takes the next `id` in the review's
+sequence, keeps the severity its reviewer gave it where that is
+`important`, `nit` or `pre-existing` and counts as `important`
+otherwise. Its check reads the lines it cites, as for a `trace`.
 
-The check's result is recorded as the `path:line` read, or the test
-and whether it passed, and whether that showed what the finding says.
-Output from a check stays out of the record.
+The check's result is recorded as the `path:line` read and whether
+that showed what the finding says. Output from a check stays out of
+the record.
 
 - **Confirmed** — the check shows what the finding's `message` and its
   proof's `expect` say. The finding stands as Important.
 - **Not confirmed** — the check shows something else. The coordinator
   returns the finding to the reviewer on the same range, answered
-  `contested` with the lines the check read and what they showed. A
-  finding the reviewer then withdraws joins the unconfirmed list. One
-  the reviewer keeps is the human's to decide.
+  `contested` with the lines the check read and what they showed. The
+  finding is withdrawn, and joins the unconfirmed list, when a
+  reviewer running in a context separate from the delivery returns a
+  complete answer that leaves it out. In every other case it is the
+  human's to decide.
 
 A finding the reviewer kept from an earlier review stands on the
 reviewer's own re-reading. `nit` and `pre-existing` findings are
 recorded as returned.
+
+An `id` names one finding for the life of the branch: each mode's
+findings are numbered on from the highest `id` that mode has used,
+settled findings included.
 
 ### What sets a verdict
 
@@ -1469,10 +1475,12 @@ takes a new disposition.
 A finding is the human's to decide when:
 
 - it is `escalated`;
-- it is `contested` with no evidence cited; or
+- it is `contested` with no evidence cited;
 - the reviewer keeps it after an answer that disputes it: a
   `contested` or `pre-existing` disposition, or the coordinator's own
-  check.
+  check; or
+- the coordinator's check disputes it and no separate-context reviewer
+  returns a complete answer on it.
 
 The human accepts the change as it stands, or has the finding fixed.
 An accepted finding is recorded as resolved by a person, with their
