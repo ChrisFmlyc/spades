@@ -105,14 +105,22 @@ context is the reviewer's `spades-diff-review` block from a
 Write the row's line with the dispatch mode, the reviewed range and
 the highest `id` the mode has used, whatever that finding's severity.
 The range's end revision is where the next review starts. Beneath it,
-write one line for each Important finding with its `message`, its
-proof whole (`kind`, `show` and `expect`, as the reviewer wrote them)
-and the check's result, one for each `nit` and `pre-existing` finding
-with its `id`, its place and its `message`, one for each unconfirmed
-entry, and on a re-review one for each earlier finding with its
-answer and what the review made of it. The line is all a resumed run
-or `/spades:deliver` has of the finding. A check's result is written
-as `docs/FRAMEWORK.md § Diff Review Findings → Confirming a finding`
+write one line for:
+
+- each Important finding, with its `id`, its place, its `message`,
+  its proof and the check's result;
+- each `pre-existing` finding, with its `id`, its place, its
+  `message` and its proof, which the Leads worker reads to check the
+  finding;
+- each `nit` finding, with its `id`, its place and its `message`;
+- each unconfirmed entry;
+- on a re-review, each earlier finding, with its answer and what the
+  review made of it.
+
+A proof is written whole: `kind`, `show` and `expect`, as the
+reviewer wrote them. The line is all a resumed run or
+`/spades:deliver` has of the finding. A check's result is written as
+`docs/FRAMEWORK.md § Diff Review Findings → Confirming a finding`
 sets out.
 
 A first review that confirms one finding and sees the reviewer
@@ -124,7 +132,7 @@ withdraw another:
         - F2 withdrawn `src/export.ts:12` the header is written twice when the export has no rows — proof: trace, show: `src/export.ts:12`, `src/export.ts:20` with no rows, expect: two header lines in the file — not confirmed: `src/export.ts:9` returns before the second write
         - F3 nit `src/pager.ts:18` the page size is read from the config once for every row, where one read before the loop serves them all
         - F4 nit `src/pager.test.ts:52` the test named for the last page asserts the first page's rows
-        - F5 pre-existing `src/export.ts:71` the file handle stays open when a write fails
+        - F5 pre-existing `src/export.ts:71` the file handle stays open when a write fails — proof: trace, show: `src/export.ts:71`, `src/export.ts:78` with a write that throws, expect: line 78 returns the error and the handle opened at line 71 is never closed
         - U1 unconfirmed `src/cache.ts:40-88` an entry may outlive its record
 ```
 
