@@ -1,0 +1,4 @@
+# SPADES config for the eval fixture.
+backend: local
+scm: local-git
+project: greeter
