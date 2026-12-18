@@ -677,9 +677,12 @@ runtime dependency or pattern, an edit to `ARCHITECTURE.md`,
 Otherwise the AI executes Approve (the six checks are walked; a clean
 sweep self-approves). The **Evaluate sign-off fires only when the
 evaluation needed a human.** Evaluate's verdict is derived from the
-rows. If every row was AI-verified, the loop confirms the verdict
-itself and carries on; if one or more rows could only be run by a
-human, the human runs them and confirms the verdict.
+rows. The evaluation needed a human when a row could only be run by a
+human, or when a diff-review finding is the human's to decide
+(§ Diff Review Findings → Findings the human decides). The human then
+runs those rows, decides those findings and confirms the verdict. In
+every other evaluation each row was AI-verified, and the loop confirms
+the verdict itself and carries on.
 
 Assign a `human` row only when no agent can run the check, whatever it
 covers (auth, secrets, schema migrations and data deletion included), per
@@ -1387,6 +1390,71 @@ what to do.
 A task may declare mixed posture (e.g. `discover-first on the venue
 options; specify-first on the run-sheet`, or `discover-first on the
 existing module; specify-first on the new behaviour`).
+
+---
+
+## Diff Review Findings
+
+`/spades:evaluate` and `/spades:quick` have the bundled `review-diff`
+agent review a delivered diff in a fresh context.
+`agents/review-diff.md § Output contract` owns what the reviewer
+returns: findings, each with an `id`, a place and a `proof`, and an
+`unconfirmed` list of suspected defects. This section owns what the
+coordinator, the skill that dispatched the reviewer, does with them.
+
+### Confirming a finding
+
+The coordinator confirms each `important` finding before acting on it.
+A proof is a report from an agent that read the diff, so the
+coordinator reads it first, then checks it by its `kind`:
+
+| `kind` | The check |
+|---|---|
+| `trace`, `record` | Read the cited lines in the worktree, or in the record. |
+| `test` | Run the named test with the project's own test runner, when the test exists in the worktree. |
+| `command` | Run it from the worktree root when it only reads: it changes no file, in the worktree or outside it, and needs no network or credential. |
+
+A `test` that is absent from the worktree, or a `command` outside
+those limits, is checked by reading the lines the finding cites.
+
+- **Confirmed** — the check shows what the finding's `message` and its
+  proof's `expect` say. The finding stands as Important.
+- **Not confirmed** — the check shows something else. The finding
+  joins the unconfirmed list with what the coordinator saw.
+
+`nit` and `pre-existing` findings are recorded as returned.
+
+### What sets a verdict
+
+Only a confirmed Important finding sends work back. The unconfirmed
+list holds the reviewer's own entries and the findings moved there. It
+is recorded with the review's result and never sets a verdict.
+
+### Dispositions
+
+Every confirmed Important finding ends with one disposition. The skill
+that answers the finding writes it where the review's result is
+recorded, and supplies it to the next review of the branch:
+`/spades:deliver` when it resumes a Plan after a PARTIAL verdict,
+`/spades:quick` in its own review step.
+
+| Disposition | Carries | Used when |
+|---|---|---|
+| `fixed` | The commit that fixes it | The defect is fixed on the branch. |
+| `contested` | Evidence the reviewer can read: a `path:line` in the worktree, or a line of the Plan, Scope, Quick item or a project rule document | The finding is wrong, or the behaviour is what the record asks for. |
+| `escalated` | The question the human must answer | Neither a fix nor a contest settles it. |
+| `pre-existing` | Its Lead ID | The defect exists without the change. The Leads worker records it (§ Leads handoff). |
+
+`agents/review-diff.md § Re-review` says how the next review treats
+each. A finding that review keeps is Important again and takes a new
+disposition.
+
+### Findings the human decides
+
+A finding that is `escalated`, or `contested` with no evidence cited,
+is the human's to decide: accept the change as it stands, or have the
+finding fixed. An accepted finding is recorded as resolved by a
+person, with their reason, and later reviews leave it out.
 
 ---
 
