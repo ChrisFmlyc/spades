@@ -1,0 +1,44 @@
+# Confirmation — the block Step 16 prints
+
+`/spades:setup` Step 16 prints this once every earlier step has run.
+
+---
+
+## Step 16 — Confirm
+
+`→` for re-run transitions, `(unchanged)` where nothing moved, `✓`
+done, `○` skipped, `✗` failed. Fresh installs show chosen values
+without transitions.
+
+```
+✓ Backend:        local → linear   (team: <name>, project: <name>)
+✓ Review format:  html
+✓ SCM:            github           (unchanged)
+✓ Review tool:    coderabbit
+✓ Security tool:  wiz
+✓ Active project: spades-framework (unchanged)
+✓ Migrated:       1 project, 3 scopes, 11 plans → Linear      # Step 8 walked
+                  (4 learnings stayed local by design)
+✓ Config:         .spades/config
+✓ Version:        plugin <plugin-version>, rules <agents-version>
+✓ Updated:        AGENTS.md (marker block re-stamped v2.0.0 → v<agents-version>)
+✓ Created:        ARCHITECTURE.md, PATTERNS.md, ANTI-PATTERNS.md, REVIEW.md  (templates)
+○ Skipped:        INTENT.md (run /spades:intent to scaffold)
+
+Next steps:
+  /spades:intent           — fill INTENT.md with real content
+  /spades:architecture     — fill ARCHITECTURE.md
+  /spades:patterns         — fill PATTERNS.md
+  /spades:anti-patterns    — fill ANTI-PATTERNS.md
+  /spades:review-rules     — tune REVIEW.md's default review rules
+  /spades:scope <title>    — start a new Scope
+```
+
+A skipped migration reads `○ Migration: skipped — local artefacts
+stay on disk; new Linear-side work starts empty.`
+
+When Step 10 leaves the chosen project inactive, its line names the
+project the config keeps (`none`, or the prior one marked
+`(unchanged)`) and, in brackets, the chosen project's state and Step
+10's retry: `✗ Active project: none   (<slug> created, Linear binding
+failed — re-run /spades:setup and choose <slug>)`.

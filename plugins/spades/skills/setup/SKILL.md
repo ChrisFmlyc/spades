@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configures SPADES in a repository by choosing the backend, review format, SCM (local git, GitHub or GitLab), an optional review tool and security tool, and the active project, writing .spades/config, and scaffolding agent rules and project documents. Checks that the `repo` plugin and the chosen SCM's CLI (`gh` or `glab`) are installed and authenticated, and with the Linear backend can register the Linear MCP server. Works in a branch worktree from /repo:newbranch, and in a directory that is not a git repo first runs /repo:init, which creates one and can push it to a remote. With the Linear backend it creates or binds a Linear Project and, on a backend switch, can copy projects, Scopes and Plans between local files and Linear. Use for initial setup, reconfiguration or a scaffolding refresh, including "set up SPADES", "configure SPADES", "initialise SPADES", or "I want to use SPADES in this repo". Preserves existing content on re-runs.
-version: 4.17.0
+version: 4.17.1
 ---
 
 # /spades:setup
@@ -321,47 +321,9 @@ returns to Step 1.
 
 ## Step 9 — Write `.spades/config`
 
-```yaml
-backend: linear            # or: local
-project: <project-slug>
-review_format: html        # or: cli
-scm: github                # or: gitlab, local-git
-review_tool: coderabbit    # or: greptile, duo, other, none
-security_tool: wiz         # or: other, none
-leads: on                  # or: off — a kill switch; Leads mirror to Linear per backend: and to GitHub or GitLab issues per scm:
-linear:                    # backend: linear
-  team_id: <uuid>
-  project_id: <uuid>
-github:                    # scm: github
-  remote: origin
-gitlab:                    # scm: gitlab
-  remote: origin
-  host: gitlab.com          # the remote's host
-  project: acme/app         # the project path on that host
-  review_bots:              # the list reference/gitlab.md § 5 returns; [] when it has no entry
-    - username: acme-coderabbit
-      kind: coderabbit      # or: greptile, duo, generic
-    - username: acme-wiz
-      kind: wiz             # or: generic
-```
-
-With `backend: linear`, `project:`, `linear.team_id` and
-`linear.project_id` are written together, once the project's Linear
-binding is in place: the active project, its Linear Project, and a
-team that Linear Project is on. `team_id` stands alone only in a
-config with no `project_id`.
-
-An existing project is written here when it is ready: with `backend:
-local`, its slug; with `backend: linear`, a record with a
-`linear_project_id`, as its slug, the recorded `team_id` and the
-recorded `project_id`. Step 10 writes a new project
-(`create_new_project`) once it exists and, with `backend: linear`, an
-existing record without `linear_project_id` once it is bound. Until
-then a **fresh install** and a **switch to `backend: linear`** write
-`project:` unset (and, for Linear, Step 1's `team_id` alone), and any
-other **re-run** keeps the existing `project:`, `linear.team_id` and
-`linear.project_id`, writing Step 1's `team_id` only when there is no
-`project_id` to keep.
+**Read [`reference/config-file.md`](reference/config-file.md) and
+write the file as it sets out**: the key for each choice from Steps 1
+to 6, and when `project:` and the Linear IDs are written.
 
 ## Step 10 — Create or bind the project
 
@@ -482,42 +444,9 @@ runs them; Step 16 lists them as next steps.
 
 ## Step 16 — Confirm
 
-`→` for re-run transitions, `(unchanged)` where nothing moved, `✓`
-done, `○` skipped, `✗` failed. Fresh installs show chosen values
-without transitions.
-
-```
-✓ Backend:        local → linear   (team: <name>, project: <name>)
-✓ Review format:  html
-✓ SCM:            github           (unchanged)
-✓ Review tool:    coderabbit
-✓ Security tool:  wiz
-✓ Active project: spades-framework (unchanged)
-✓ Migrated:       1 project, 3 scopes, 11 plans → Linear      # Step 8 walked
-                  (4 learnings stayed local by design)
-✓ Config:         .spades/config
-✓ Version:        plugin <plugin-version>, rules <agents-version>
-✓ Updated:        AGENTS.md (marker block re-stamped v2.0.0 → v<agents-version>)
-✓ Created:        ARCHITECTURE.md, PATTERNS.md, ANTI-PATTERNS.md, REVIEW.md  (templates)
-○ Skipped:        INTENT.md (run /spades:intent to scaffold)
-
-Next steps:
-  /spades:intent           — fill INTENT.md with real content
-  /spades:architecture     — fill ARCHITECTURE.md
-  /spades:patterns         — fill PATTERNS.md
-  /spades:anti-patterns    — fill ANTI-PATTERNS.md
-  /spades:review-rules     — tune REVIEW.md's default review rules
-  /spades:scope <title>    — start a new Scope
-```
-
-A skipped migration reads `○ Migration: skipped — local artefacts
-stay on disk; new Linear-side work starts empty.`
-
-When Step 10 leaves the chosen project inactive, its line names the
-project the config keeps (`none`, or the prior one marked
-`(unchanged)`) and, in brackets, the chosen project's state and Step
-10's retry: `✗ Active project: none   (<slug> created, Linear binding
-failed — re-run /spades:setup and choose <slug>)`.
+**Read [`reference/confirmation.md`](reference/confirmation.md) and
+print its block**: one line for each thing this run chose, wrote,
+skipped or failed, then the next steps.
 
 ## Why `AGENTS.md`
 
