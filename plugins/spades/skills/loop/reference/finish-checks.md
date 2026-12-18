@@ -1,9 +1,10 @@
 # Finish checks — merge readiness, deploy gate and the FINISHED assertions
 
-The probe mechanics for `/spades:loop` Stage 8 (GitLab merge readiness),
-Stage 9 (deploy gate) and Stage 15 (FINISHED), on GitHub (`gh`) and
-GitLab (`glab`). The stages own what must be true; this file owns how
-you find out.
+The probe mechanics for `/spades:loop` Stage 8 (GitLab merge readiness)
+and Stage 9 (deploy gate), and the whole of Stage 15's finished gate,
+on GitHub (`gh`) and GitLab (`glab`). Stages 8 and 9 own what must be
+true and this file owns how you find out; for the finished gate it
+holds both.
 
 GitHub probes name the repository behind `github.remote`, as
 `docs/FRAMEWORK.md § SCM Drivers` sets out: `<gh-host>`, `<owner>` and
@@ -32,7 +33,8 @@ state and merging use `review_state` and `merge_review` from
 - Thread sweep — the canonical unresolved-threads query
 - Merge readiness — Stage 8's assertions
 - Deploy gate — is deployment configured, did it succeed
-- FINISHED — the four assertions and the probe for each
+- FINISHED — the finished gate, its FINISHED block, and the probe for
+  each of its four assertions
 
 ---
 
@@ -113,8 +115,8 @@ than `<self-id>` — and one opened by an unlisted account, including a
 
 ## Merge readiness (Stage 8)
 
-**GitHub:** Stage 8 step 3 in [`../SKILL.md`](../SKILL.md) runs the
-assertions inline.
+**GitHub:** Stage 8 step 3 in [`merge.md`](merge.md) holds the
+assertions.
 
 **GitLab:**
 
@@ -411,7 +413,49 @@ unfinished one → poll.
 
 ## FINISHED (Stage 15)
 
-Four assertions, each verified against the SCM host.
+### The finished gate
+
+Assert all four against the SCM host, never from memory of the run.
+The probe for each follows the FINISHED block.
+
+| # | Must be true |
+|---|---|
+| 1 | Ship PR squash-merged — `state: MERGED` with a merge SHA |
+| 2 | Nothing open on the host — every PR or MR named by a `PR opened:` or `MR opened:` line in the Scope's Plans, rejected Plans included, reads `MERGED` or `CLOSED`; zero unresolved threads on the ship and bookkeeping PRs; every check on the merge commit green, or a failed bot status that the human's Pause 28 approval covers; every linked issue closed |
+| 3 | Deploy successful, or `not configured`, shown as such |
+| 4 | Close bookkeeping PR squash-merged — `state: MERGED` with a merge SHA |
+
+A Scope whose shipped Plans are all artefact or action Plans has no
+ship PR, deploy or bookkeeping PR. Assertions 1, 3 and 4 read `n/a`
+with the deliverable types it shipped — `n/a (artefact)`,
+`n/a (action)` or `n/a (artefact, action)`. Assertion 2 then checks
+only that no PR or MR is left open, and reads `n/a` the same way when
+no Plan in the Scope opened one.
+
+An unmet assertion is Pause 27. All four
+hold → append `Loop — FINISHED.` and print:
+
+```
+════════════════════════════════════════════════════════
+  ✅  FINISHED — S-<scope-slug>
+════════════════════════════════════════════════════════
+
+  Ship PR       #<n> merged        <short-sha>
+  GitHub        clean — 0 open threads, checks green
+  Deploy        success <url>   |  not configured
+  Close PR      #<m> merged        <short-sha>
+  Scope         done — <n> plan(s) shipped
+  Working tree  retained at <worktree-path>
+
+  Nothing outstanding. This Scope is closed.
+════════════════════════════════════════════════════════
+```
+
+On GitLab the block reads `Ship MR` and `Close MR` with `!<iid>`
+references, and `GitLab` in place of `GitHub`. Where assertion 2
+counted approved bot statuses as green, the `GitLab` line ends `checks
+green except <status> by <bot>; … (failed bot status you approved
+merging over)`.
 
 ### 1. Ship PR squash-merged
 
@@ -426,9 +470,7 @@ with `review_state`; Plans that shared a ship PR record the same URL.
 PR or MR and the Plans that recorded it.
 
 Then three things, on the ship PR and the bookkeeping PR where the
-Scope opened them, as
-[`../SKILL.md § The finished gate`](../SKILL.md#the-finished-gate)
-sets out:
+Scope opened them, as § The finished gate sets out:
 
 **Zero unresolved review threads** — the § Thread sweep query on
 each PR, counting every outstanding thread regardless of author.
@@ -507,9 +549,8 @@ pipeline defines — as green.
 - Neither → green.
 
 Statuses under `approved` are shown as approved with the result: in
-the FINISHED block
-([`../SKILL.md § The finished gate`](../SKILL.md#the-finished-gate)),
-and beside the failing checks in a pause. A status under `failed` or
+the FINISHED block (§ The finished gate), and beside the failing
+checks in a pause. A status under `failed` or
 `approved` is shown as its `name` by its `author`.
 
 **Every linked issue closed.**
