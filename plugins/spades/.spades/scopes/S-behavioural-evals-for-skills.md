@@ -2,7 +2,7 @@
 id: S-behavioural-evals-for-skills
 title: "Behavioural evals for skills"
 project: spades-framework
-status: delivering
+status: evaluating
 branch: chore/behavioural-evals-for-skills
 base_commit: 10365ecb3c0c9b6bca08b59a308d330969e29d9a
 type: chore

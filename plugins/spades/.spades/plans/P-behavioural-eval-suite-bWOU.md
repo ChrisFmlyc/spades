@@ -4,9 +4,9 @@ id_suffix: bWOU
 scope: S-behavioural-evals-for-skills
 title: "Behavioural eval suite"
 depends_on: []
-status: delivering
+status: shipping
 delivery: ai
-evaluation: undecided
+evaluation: ai
 deliverable_type: code
 created: 2026-12-18
 updated: 2026-12-18
@@ -120,3 +120,44 @@ workflow on the PR covers the frontmatter and example lints.
 - 2026-12-18: Task 1 spike result (Claude Code 2.1.352): a scaffold script runs in the agent's working directory, must sit inside its case directory, sees its real path through `BASH_SOURCE`, and receives no frontmatter `env`; plugin agents dispatch (`spades:review-diff` answered); a fixture `AGENTS.md`, a fixture `CLAUDE.md` and a `context.add_dirs` `CLAUDE.md` are all absent from the agent's context; `append_system_prompt` is the only mechanism that put the rules there.
 - 2026-12-18: Loop — paused at stage 3: the Plan's stop condition is met — only `append_system_prompt` loads the consumer rules, which is not the route a consumer repo uses; the human decides how the Scope proceeds.
 - 2026-12-18: Plan revised after the human chose skills-only evals at the Deliver pause: the control case and the rules-dependent routing cases are replaced by four skill gate cases, and the fixture carries no consumer block. Re-approved by AI (/spades:loop) — 6/6 checks clean; the architecture change is the one the human accepted. Routing: ai.
+- 2026-12-18: Deviation — Task 5 found a defect in `/spades:quick`: on a failed gate it handed to `/spades:scope` without the reason reaching the human in two runs of three. Fixed in this Scope as a wording change (quick 2.8.1); no Lead raised and no case left out of the documented command.
+- 2026-12-18: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 35a8382, 4bead91, 9254e3a.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Deviation — the fixture carries no `.spades/version` (Task 2 listed one): no case reads it, and a pinned version would need a bump with every release. Its scripts sit under `src/`, since `ARCHITECTURE.md` rules out a `bin/` directory in the plugin tree.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (`claude plugin eval plugins/spades --scaffold --no-publish --ablation none` from the repo root) — PASS (exit 0 at 9254e3a; 15/15 runs, 67 s, $3.30; HEAD 4e7f0ae differs only in `evals/README.md`)
+    - C2: AI (list the case directories and read each `prompt.md` description against the five rules) — PASS (five case directories, one per rule named in the criterion)
+    - C3: AI (read `evals/README.md` § What the suite covers) — PASS (`evals/README.md` § What the suite covers)
+    - C4: AI (read every grader's `type:` and each `llm` grader's `focus:`) — PASS (each case has a `regex` or `tool_used` grader; all five `llm` graders set `focus: trace`)
+    - C5: AI (per-run scores in the C1 run's JSON result) — PASS (every run scored 1 in the C1 result; the `quick` defect the case exposed is fixed in 4bead91)
+    - C6: AI (`git check-ignore` on `evals/results/`; read `evals/README.md` for the command, cost and by-hand statement) — PASS (`.gitignore:57` matches `evals/results/`; README gives the command, $3.33 / 66 s, and "runs by hand")
+    - C7: AI (read repo-root `AGENTS.md` § Behavioural evals) — PASS (repo-root `AGENTS.md` § Behavioural evals)
+    - C8: AI (the four plugin version values, the `quick` skill version, `agents_version`, the CHANGELOG entry) — PASS (6.13.0 in all four places; quick 2.8.0 → 2.8.1; agents_version unchanged at 3.6.1; CHANGELOG `[6.13.0]`)
+    - Q1: AI (`scripts/lint/run-all.sh` in a `node:22` container, worktree mounted read-only) — PASS ("All 6 lint checks passed"; scm-snippets 52/52)
+    - Q2: AI (`skillspector scan` on `skills/quick/`, static against main and with the LLM analysers) — PASS (static findings identical to main; with LLM analysers 0/100, no security issues)
+    - QR: AI (`review-diff`, subagent-dispatch, 10365ec..4e7f0ae) — PARTIAL (1 important, 3 nit, 1 pre-existing — important: repo-root `AGENTS.md:65` adds a duty to write a new eval case, beyond criterion 7 and Task 6)
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Evaluation — verdict: PARTIAL. Evaluated revision: 4e7f0ae4ea5c12066ee8a737000146b7d81fb599. Notes: all eight acceptance criteria, the lints and the skill scan pass; the diff review found one sentence in repo-root `AGENTS.md` that goes beyond the approved intent, plus three nits (the quick-to-scope hand-off is declared on quick's side only; `README.md` restates the maintainer rule; `PATTERNS.md` records the eval tooling only in its tree).
+- 2026-12-18: Loop — rework 1/2 after PARTIAL: repo-root `AGENTS.md` § Behavioural evals carries an unapproved duty to add cases.
+- 2026-12-18: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 4e7f0ae, c2c83df.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (`claude plugin eval plugins/spades --scaffold --no-publish --ablation none` from the repo root) — PASS (exit 0 at 9254e3a; 15/15 runs, 67 s, $3.30; no file under `evals/` but its README, and no skill or agent, changed up to c2c83df)
+    - C2: AI (list the case directories and read each `prompt.md` description against the five rules) — PASS (five case directories, one per rule named in the criterion)
+    - C3: AI (read `evals/README.md` § What the suite covers) — PASS (`evals/README.md` § What the suite covers)
+    - C4: AI (read every grader's `type:` and each `llm` grader's `focus:`) — PASS (each case has a `regex` or `tool_used` grader; all five `llm` graders set `focus: trace`)
+    - C5: AI (per-run scores in the C1 run's JSON result) — PASS (every run scored 1 in the C1 result)
+    - C6: AI (`git check-ignore` on `evals/results/`; read `evals/README.md` for the command, cost and by-hand statement) — PASS (`.gitignore:57` matches `evals/results/`; README gives the command, $3.33 / 66 s, and "runs by hand")
+    - C7: AI (read repo-root `AGENTS.md` § Behavioural evals) — PASS (repo-root `AGENTS.md:58-65` asks for the affected cases before and after, and nothing more)
+    - C8: AI (the four plugin version values, the `quick` skill version, `agents_version`, the CHANGELOG entry) — PASS (6.13.0 in all four places; quick 2.8.0 → 2.8.1; agents_version unchanged at 3.6.1; CHANGELOG `[6.13.0]`)
+    - Q1: AI (`scripts/lint/run-all.sh` in a `node:22` container, worktree mounted read-only) — PASS ("All 6 lint checks passed" at c2c83df)
+    - Q2: AI (`skillspector scan` on `skills/quick/`, static against main and with the LLM analysers) — PASS (static findings identical to main; with LLM analysers 0/100, no security issues; `skills/quick/` unchanged since the scan)
+    - QR: AI (`review-diff`, subagent-dispatch, 4e7f0ae..c2c83df) — PASS (0 important, 1 nit, 1 pre-existing; the earlier important finding is verified fixed. Nit: the quick-to-scope reason line is declared in `skills/quick/SKILL.md` only)
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Leads checked — source: evaluate; result: L-manifest-descriptions-stale-inventory-gN5R. For the PARTIAL verdict at 4e7f0ae: the diff review's pre-existing finding (stale skill and agent counts in the plugin and marketplace descriptions) captured as a new Lead, observation key `evaluate:P-behavioural-eval-suite-bWOU:4e7f0ae:QR:stale-manifest-descriptions`, mirrored to GitHub issue #136 (verified); the record is uncommitted in the delivery worktree for the next commit.
+- 2026-12-18: Evaluation — verdict: PASS. Evaluated revision: c2c83df79c5a9f9d84721cb7ad226d6d88ad1919. Notes: all eight acceptance criteria hold, the suite passes 15 runs of 15, the lints pass and the re-review verified the rework with no important finding. One nit stays open for the human: the reason line `/spades:quick` passes to `/spades:scope` is declared on quick's side only.
+- 2026-12-18: Loop — evaluate sign-off: AI (all 11 rows AI-verified).
+- 2026-12-18: Leads checked — source: evaluate; result: L-manifest-descriptions-stale-inventory-gN5R. For the PASS verdict at c2c83df: the same pre-existing finding, already recorded under its original observation key; no sighting added, issue #136 read back open, nothing pending but this record's commit.
+- 2026-12-18: Ship phase started — deliverable_type: code.
