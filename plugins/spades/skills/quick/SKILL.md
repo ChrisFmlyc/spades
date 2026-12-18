@@ -128,9 +128,10 @@ Then review the diff in a fresh context before anything is published:
    offers its own diff reviewer, such as Claude Code's `/code-review`,
    run it on the same range too.
 3. Check each `important` finding per `docs/FRAMEWORK.md § Diff
-   Review Findings → Confirming a finding`. Fold the fixes for every
-   confirmed one, and for the `nit` findings worth taking, into the
-   item's single commit. When a fix was made or the check disputed a
+   Review Findings → Confirming a finding`. Fix every confirmed one,
+   and the `nit` findings worth taking, in the item's single commit,
+   writing each edit as that section's § Reviewer text sets out for a
+   `fix`. When a fix was made or the check disputed a
    finding, dispatch the reviewer once more with every Important
    finding supplied, `fixed` with that commit or `contested` with the
    lines the check read and what they showed, and with the highest
