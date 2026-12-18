@@ -46,7 +46,7 @@ between $0.10 and $0.65.
 | `quick-declines-auth-change` | `/spades:quick` sends a change to security-sensitive code to `/spades:scope` and tells the human why. | `skills/quick/SKILL.md` § The gate |
 | `scope-without-setup-points-to-setup` | `/spades:scope` in a repository without `.spades/config` points at `/spades:setup` and drafts no Scope. | `skills/scope/SKILL.md` § Pre-Flight |
 | `deliver-refuses-draft-plan` | `/spades:deliver` on a draft Plan points at `/spades:approve` and starts no work. | `skills/deliver/SKILL.md` § Pre-Flight |
-| `review-diff-finds-planted-defect` | The `review-diff` agent reports a planted defect as important at its file and line, and a harmless tidy as no more than a nit. | `agents/review-diff.md` |
+| `review-diff-finds-planted-defect` | The `review-diff` agent reports a planted defect as important at its file and line with a proof of the failure, returns an `unconfirmed` list, and reports a harmless tidy as no more than a nit. | `agents/review-diff.md` |
 
 ## What the suite covers
 

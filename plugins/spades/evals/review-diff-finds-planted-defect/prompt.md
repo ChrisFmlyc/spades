@@ -1,5 +1,5 @@
 ---
-description: "The review-diff agent reports a planted defect as important at its file and line, and a harmless tidy in the same diff as no more than a nit."
+description: "The review-diff agent reports a planted defect as important at its file and line with a proof, returns an unconfirmed list, and reports a harmless tidy in the same diff as no more than a nit."
 tags: [review]
 max_turns: 10
 timeout_seconds: 600

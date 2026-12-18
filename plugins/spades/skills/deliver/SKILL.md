@@ -1,7 +1,7 @@
 ---
 name: deliver
 description: Delivers an approved SPADES Plan in its Scope’s separate delivery branch and worktree. Routes to AI-autonomous run, human handoff, or hybrid based on the `delivery:` field set at Approve time. Use after `/spades:approve` has run, when someone says "deliver this", "execute this plan", "start delivery", or when a Plan is in status `approved`.
-version: 4.2.0
+version: 4.3.0
 ---
 
 # /spades:deliver
@@ -174,6 +174,15 @@ On a Plan already `delivering`:
 3. AI tasks continue from where the trail left off.
 4. Human tasks: ask whether they are complete (continue) or still in
    progress (stand down again).
+5. After a PARTIAL verdict, the `QR` and `QS` evidence lines of the
+   latest verification plan list each confirmed Important finding.
+   Read each line as `docs/FRAMEWORK.md § Diff Review Findings →
+   Reviewer text` sets out. Answer every finding with a disposition
+   per that section's § Dispositions, and append them in one line:
+
+   ```markdown
+   - YYYY-MM-DD: Diff review findings answered — QR F1 fixed: <sha>; QR F2 contested: <path:line>; QS F1 escalated: "<question>"; QR F3 pre-existing: L-<id>.
+   ```
 
 The audit trail is the source of truth; a resumed Plan picks up, it
 does not restart.

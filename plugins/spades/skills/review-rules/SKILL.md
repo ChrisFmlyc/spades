@@ -1,7 +1,7 @@
 ---
 name: review-rules
-description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, how findings cite file and line, re-review limits, and the paths a person signs off). Starts from SPADES defaults the human tunes, and requires their confirmation before recording each section. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
-version: 1.1.1
+description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, how findings cite their place and proof, re-review limits, and the paths a person signs off). Starts from SPADES defaults the human tunes, and requires their confirmation before recording each section. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
+version: 1.2.0
 ---
 
 # /spades:review-rules
@@ -92,7 +92,9 @@ review, by review bots, and by people.
 
 ## Writing Findings
 
-- **Cite file and line.** Every finding names the file and line of its evidence: a line of code, a line the diff removes, or, for a deliverable the change never creates, the line of the Plan or work item that names it, or that record's issue identifier when it lives in an issue tracker. An earlier finding with no current line keeps the place it was first reported. A finding with nothing to place is speculative and left out.
+- **Cite file and line.** Every finding names the file and line of its evidence: a line of code, a line the diff removes, or, for a deliverable the change never creates, the line of the Plan or work item that names it, or that record's issue identifier when it lives in an issue tracker. An earlier finding with no current line keeps the place it was first reported.
+- **Show the proof.** Every finding says how to see the failure: a test that fails as it stands, the lines to read in order with the input that reaches the failure, a command to run, or the line of the record or rule the change falls short of.
+- **Unconfirmed apart.** A suspected defect with no place or no proof is reported as unconfirmed, with where the reviewer looked. It never blocks the change.
 - **Summary first.** A review opens with its count by severity, or states "No issues found."
 - **Name the class.** Each finding names its bug class and lists every instance, so one fix covers them all.
 - **Label pre-existing.** A defect that exists without the change is labelled pre-existing and never blocks the change. A defect the change causes is introduced, including one that surfaces in unchanged code such as a caller.
@@ -100,8 +102,9 @@ review, by review bots, and by people.
 ## Re-review
 
 - **New commits only.** After the first round, a review covers only the commits since the last review.
-- **No repeats.** An earlier finding is not reported again once a review verifies its fix or a person resolves it.
-- **Open Important findings stay.** An earlier Important finding, answered or not, stays in the result as Important until a review verifies its fix or a person resolves it.
+- **Every Important finding gets an answer.** Fixed, with the commit; contested, with evidence the reviewer can read; escalated to a person; or pre-existing, with where it is tracked.
+- **No repeats.** An earlier finding is not reported again once a review verifies its fix or accepts the evidence against it, or a person resolves it.
+- **Open Important findings stay.** An earlier Important finding, answered or not, stays in the result as Important until a review settles it or a person resolves it.
 - **Rethink after three rounds.** When Important findings remain after three rounds, the reviewer recommends reconsidering the approach rather than another patch.
 
 ## Human Sign-off
@@ -168,10 +171,12 @@ A locked schema.
 2. **Nits** — what non-blocking findings look like and how many a
    review carries.
 3. **Skip** — paths and file kinds a reviewer leaves alone.
-4. **Writing Findings** — the shape of every finding and of the
-   review's opening line.
-5. **Re-review** — how later rounds narrow to new commits, avoid
-   repeats, carry open Important findings, and end.
+4. **Writing Findings** — the shape of every finding, the proof it
+   carries, what is reported as unconfirmed, and the review's opening
+   line.
+5. **Re-review** — how later rounds narrow to new commits, take an
+   answer for each Important finding, avoid repeats, carry open
+   Important findings, and end.
 6. **Human Sign-off** — paths whose changes a person approves.
    `/spades:evaluate` adds a Human row for any changed path listed
    here.

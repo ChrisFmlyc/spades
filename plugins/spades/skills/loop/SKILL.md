@@ -1,7 +1,7 @@
 ---
 name: loop
 description: Drives one existing Scope from Plan to closed-out — plan, approve, deliver, evaluate, ship, bot review, squash-merge, deploy, close — answering for the human at every step the AI can answer. On GitHub or GitLab it commits and pushes the Scope's branch, then opens and squash-merges its pull or merge request and the bookkeeping one into the default branch without a separate confirmation. Runs only on direct user invocation or delegation from a user-created goal or driver.
-version: 1.18.2
+version: 1.19.0
 ---
 
 # /spades:loop
@@ -82,6 +82,7 @@ one-line reason beside each `human` row.
 | `/spades:deliver` — a dependency is not ready per § Scope Worktrees | *Wait*; deliver and evaluate the dependency first. |
 | `/spades:evaluate` — approve the verification plan | Stage 4. |
 | `/spades:evaluate` — Human row results | The human's, at Stage 5A. |
+| `/spades:evaluate` — a diff-review finding the human decides | The human's, at Stage 5A. |
 | `/spades:evaluate` — confirm the verdict | Stage 5 — yours in 5B, the human's in 5A. |
 | Existing commits on the Scope branch | Already part of its PR; proceed. |
 | Unknown uncommitted changes in the active worktree | Pause 21. |
@@ -271,10 +272,10 @@ Execute each AI row's method, capture the output, and record
 PASS / FAIL / PARTIAL with evidence. The `QR` and `QS` rows run through
 the bundled `review-diff` agent as the skill sets out.
 
-- **No Human rows** → the skill runs through to its verdict
+- **Every row AI-verified** → the skill runs through to its verdict
   confirmation; answer it at Stage 5B.
-- **Human rows** → the skill exits with its hand-off line; that is
-  Stage 5A.
+- **Human rows, or a diff-review finding the human decides** → the
+  skill exits with its hand-off line; that is Stage 5A.
 
 ## Stage 5 — Evaluate sign-off
 
@@ -362,7 +363,7 @@ resuming re-enters at the derived stage.
 
 | # | Condition | Stage |
 |---|---|---|
-| 1 | The evaluation carries Human rows — the designed gate | 5A |
+| 1 | The evaluation carries Human rows, or a diff-review finding the human decides — the designed gate | 5A |
 | 2 | An Approve check still fails after two revisions | 2 |
 | 3 | `delivery: human`, or a `hybrid` Plan reaching its first human task | 3 |
 | 4 | `/spades:deliver` finds the Plan is wrong mid-flight | 3 |

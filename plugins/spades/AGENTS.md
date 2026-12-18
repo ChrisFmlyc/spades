@@ -205,7 +205,9 @@ and the exemptions for closure and read-only views.
   - **FAIL** → fundamental issue, route back to Plan or Scope.
 - A code Plan's evaluation includes a fresh-context review of its diff
   by the bundled `review-diff` agent, before the PR opens. An Important
-  finding makes that check PARTIAL and returns the work to Deliver.
+  finding the evaluation confirms makes that check PARTIAL and returns
+  the work to Deliver, which answers it with a disposition
+  (`docs/FRAMEWORK.md § Diff Review Findings`).
 - AI may assist with evaluation but a human signs off the verdict.
 
 ### 6. Ship (Mixed)

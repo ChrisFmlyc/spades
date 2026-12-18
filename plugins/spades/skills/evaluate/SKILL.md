@@ -1,7 +1,7 @@
 ---
 name: evaluate
 description: Checks delivered output against the Scope's acceptance criteria. Returns PASS / PARTIAL / FAIL. Use after `/spades:deliver` has completed delivery, when someone says "evaluate this plan", "evaluate P-…" or "check this against the acceptance criteria", or when a Plan is in status `evaluating`. Quick-path items (`/spades:quick`) skip the full evaluation and validate the PR directly.
-version: 3.12.1
+version: 3.13.0
 ---
 
 # /spades:evaluate
@@ -117,8 +117,11 @@ that never saw the delivery. What the diff touches can add two more:
   that `REVIEW.md § Human Sign-off` reserves for a person.
 
 `QR` and `QS` are AI rows in every routing, because an independent
-reviewer is the check itself; `QH` is a Human row in every routing,
-and its presence makes an AI routing hybrid.
+reviewer is the check itself, and become Human rows while they hold a
+diff-review finding the human decides. `QH` is a Human row in every
+routing. A Human row among them makes an AI routing hybrid: write
+`evaluation: hybrid` to the Plan frontmatter when the row becomes a
+Human row, `QH` at Step 2 and a `QR` or `QS` row at Step 5.
 
 The range under review ends at `HEAD` and starts where the latest
 `QR` evidence among the Scope's Plans ended, or at the Scope's
@@ -235,53 +238,22 @@ excerpt) for passes. Update the agreed-plan lines in place:
 ```
 
 **Diff review rows.** Run `QR`, then `QS` when present, after the
-other AI rows so the review sees the final delivered state:
-
-1. **Write the diff.** `git -C <worktree> diff <from>..<to>` into
-   `.spades/.tmp/review-diff/<plan-id>-<to-short-sha>.diff`, with
-   `<to>` the current `HEAD` revision.
-2. **Dispatch the reviewer.** Spawn the bundled agent with the Agent
-   tool, `subagent_type: review-diff`, passing the working context
-   (absolute worktree path, branch, `<to>`), the diff path, the Plan's
-   tasks and the Scope's acceptance criteria inline (each record named
-   by its worktree path when it is a file there, or by its Linear issue
-   identifier when it lives in Linear), the project rule documents
-   (`AGENTS.md`, `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md`,
-   `REVIEW.md`), the mode (`general` for `QR`,
-   `security` for `QS`), and on a re-review the earlier findings with
-   how each was answered. Try `subagent-dispatch`, then
-   `sequential-inproc`. A `degraded` run reviews in this context,
-   which saw the delivery, so its evidence says so.
-3. **Add the harness's own reviewers.** Where the harness offers diff
-   review commands, such as Claude Code's `/code-review` and
-   `/security-review`, run them on the same range and fold their
-   findings into the row. The bundled agent's contract decides the
-   row.
-4. **Map the result onto the row.**
-   - An `important` finding within the Plan's scope makes the row
-     PARTIAL, and the findings are its evidence. The PARTIAL verdict
-     returns the Plan to Deliver, whose rework is reviewed in turn.
-   - A finding that shows the approach itself cannot work makes the
-     row FAIL, as for any other row.
-   - `nit` findings are recorded; with no `important` finding the row
-     is PASS.
-   - `pre-existing` findings are recorded and handed to the Leads
-     worker as out-of-scope discoveries.
-5. **Record the evidence** with the dispatch mode and the reviewed
-   range; its end revision is where the next review starts:
-
-```markdown
-    - QR: AI (`review-diff`, subagent-dispatch, a21fef5..1b3716e) — PASS (0 important, 2 nit, 1 pre-existing)
-```
+other AI rows so the review sees the final delivered state. **Read
+[`reference/diff-review.md`](reference/diff-review.md) and follow
+it**: it dispatches the reviewer, confirms each Important finding
+before the row can go PARTIAL, maps the result onto the row and
+records the evidence. A row it leaves `pending` holds a finding the
+human decides and joins the Human rows (§ Diff review rows).
 
 Then:
 
-- **`evaluation: ai`** → Step 6.
-- **`hybrid`** → append `- YYYY-MM-DD: AI verification phase
-  complete. Awaiting human report on C2, C4.` and exit with the Plan
-  at `evaluating`.
-- **`human`** → append `- YYYY-MM-DD: Verification plan written,
-  awaiting human execution.` and exit likewise.
+- **Every row has a result** → Step 6.
+- **A Human row is `pending`** → append the routing's line and exit
+  with the Plan at `evaluating`:
+  - `hybrid` — `- YYYY-MM-DD: AI verification phase complete.
+    Awaiting human report on C2, C4, QR.`
+  - `human` — `- YYYY-MM-DD: Verification plan written, awaiting
+    human execution.`
 
 The hand-off for a paused run:
 
@@ -290,6 +262,7 @@ The hand-off for a paused run:
 ○ Awaiting human verification on:
     - C2: Index updates within 5min — Manual against staging
     - C4: UI feels responsive — Local browser session
+    - QR: F2 `src/export.ts:12` header written twice — your decision: accept it or have it fixed
 
 When you've finished those, re-run:
   /spades:evaluate P-rag-pipeline-lookup-3HyD
@@ -319,6 +292,10 @@ result carries a one-line note, as an AI row's does: what was
 observed for a PASS, the cause for a PARTIAL or FAIL. Take each note
 from what the human has described or added under *Other*, and ask
 for any still missing in one short follow-up covering those rows.
+
+A pending `QR` or `QS` row is settled by the human's decision on
+each of its findings, asked and recorded as
+`reference/diff-review.md § 5` sets out.
 
 Record each verdict and note in place. Rows answered *Not checked
 yet* stay `pending`: print the hand-off for them and exit with the
