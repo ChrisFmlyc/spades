@@ -20,8 +20,11 @@ BLOCK_MAX_BYTES=6144         # bytes of the consumer AGENTS.md block
 #   1. every skills/*/SKILL.md is at most SKILL_MAX_LINES lines
 #   2. every skill's `description:` is at most DESCRIPTION_MAX_CHARS
 #      characters once runs of whitespace are collapsed to one space
-#   3. every file under skills/*/reference/, at any depth, is linked
-#      from that skill's SKILL.md as `](reference/<path>)`
+#   3. every file under skills/*/reference/, at any depth, is the
+#      destination of an inline link `[text](reference/<path>)` in
+#      that skill's SKILL.md. A link inside a fenced code block or an
+#      HTML comment reaches nothing and does not count. A leading
+#      `./`, a `#fragment` and a link title are read past.
 #   4. the block in skills/setup/reference/agents-md-block.md is at
 #      most BLOCK_MAX_BYTES bytes. The block is what /spades:setup
 #      Step 14 copies: the lines between the opening ```markdown
@@ -56,10 +59,67 @@ block_bytes() {
     wc -c < "$tmp/block" | tr -d '[:space:]'
 }
 
+# Print the destination of each inline link in the Markdown file $1,
+# one per line, as a path relative to the file: a leading `./`, a
+# `#fragment` and a link title are dropped. Text inside a fenced code
+# block or an HTML comment is example text, so its links are left out.
+link_destinations() {
+    awk '
+        # The run of backticks or tildes that opens a fence on line s,
+        # or "" when s opens none.
+        function fence_run(s) {
+            sub(/^ ? ? ?/, "", s)
+            if (!match(s, /^(```+|~~~+)/)) return ""
+            if (s ~ /^`/ && index(substr(s, RLENGTH + 1), "`")) return ""
+            return substr(s, 1, RLENGTH)
+        }
+        {
+            line = $0
+            if (fence != "") {
+                run = fence_run(line)
+                sub(/^ ? ? ?[`~]+[ \t]*/, "", line)
+                if (line == "" && index(run, fence) == 1) fence = ""
+                next
+            }
+            if (!comment && (fence = fence_run(line)) != "") next
+            text = ""
+            while (line != "") {
+                if (comment) {
+                    at = index(line, "-->")
+                    if (!at) break
+                    line = substr(line, at + 3)
+                    comment = 0
+                } else if (at = index(line, "<!--")) {
+                    text = text substr(line, 1, at - 1)
+                    line = substr(line, at + 4)
+                    comment = 1
+                } else {
+                    text = text line
+                    break
+                }
+            }
+            while (match(text, /\]\([^)]*\)/)) {
+                dest = substr(text, RSTART + 2, RLENGTH - 3)
+                text = substr(text, RSTART + RLENGTH)
+                sub(/^[ \t]+/, "", dest)
+                if (dest ~ /^</) {
+                    sub(/^</, "", dest)
+                    sub(/>.*$/, "", dest)
+                } else {
+                    sub(/[ \t].*$/, "", dest)
+                }
+                sub(/#.*$/, "", dest)
+                while (sub(/^\.\//, "", dest)) continue
+                if (dest != "") print dest
+            }
+        }
+    ' "$1"
+}
+
 # Check the plugin tree at $1. Print one line per failure, prefixed
 # with $2, and return the number of failures as the exit status.
 check_tree() {
-    local root="$1" indent="$2" bad=0 skill_md name lines desc chars ref block
+    local root="$1" indent="$2" bad=0 skill_md name lines desc chars links ref block
     for skill_md in "$root"/skills/*/SKILL.md; do
         [ -f "$skill_md" ] || continue
         name="$(basename "$(dirname "$skill_md")")"
@@ -83,9 +143,10 @@ check_tree() {
         fi
 
         if [ -d "$root/skills/$name/reference" ]; then
+            links=$(link_destinations "$skill_md")
             while IFS= read -r ref; do
                 ref="${ref#"$root/skills/$name/"}"
-                if ! grep -qF "]($ref)" "$skill_md"; then
+                if ! grep -qxF -- "$ref" <<< "$links"; then
                     echo "${indent}FAIL: skills/$name/$ref is not linked from skills/$name/SKILL.md"
                     bad=$((bad + 1))
                 fi
@@ -149,6 +210,8 @@ self_test long-skill fail "SKILL.md is 501 lines"
 self_test long-description fail "description is 501 characters"
 self_test unlinked-reference fail "reference/orphan.md is not linked"
 self_test nested-reference fail "reference/deep/orphan.md is not linked"
+self_test fenced-reference fail "reference/orphan.md is not linked"
+self_test commented-reference fail "reference/orphan.md is not linked"
 self_test big-block fail "block is 6145 bytes"
 self_test no-fence fail "has no fenced block"
 
