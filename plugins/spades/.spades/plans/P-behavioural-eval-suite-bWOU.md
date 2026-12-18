@@ -161,3 +161,4 @@ workflow on the PR covers the frontmatter and example lints.
 - 2026-12-18: Loop — evaluate sign-off: AI (all 11 rows AI-verified).
 - 2026-12-18: Leads checked — source: evaluate; result: L-manifest-descriptions-stale-inventory-gN5R. For the PASS verdict at c2c83df: the same pre-existing finding, already recorded under its original observation key; no sighting added, issue #136 read back open, nothing pending but this record's commit.
 - 2026-12-18: Ship phase started — deliverable_type: code.
+- 2026-12-18: PR opened: https://github.com/ChrisFmlyc/spades/pull/137.
