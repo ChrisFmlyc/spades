@@ -2,7 +2,7 @@
 id: S-behavioural-evals-for-skills
 title: "Behavioural evals for skills"
 project: spades-framework
-status: evaluating
+status: done
 branch: chore/behavioural-evals-for-skills
 base_commit: 10365ecb3c0c9b6bca08b59a308d330969e29d9a
 type: chore
@@ -82,3 +82,4 @@ Mostly AI-delivered.
 - 2026-12-18: Plan P-behavioural-eval-suite-bWOU approved by human — routing: ai.
 - 2026-12-18: Scope worktree established. Branch: chore/behavioural-evals-for-skills. Base: 10365ecb3c0c9b6bca08b59a308d330969e29d9a.
 - 2026-12-18: Scope edited — acceptance criteria 2 and 3, Out of Scope, Risk / Unknowns, Context. The human chose skills-only evals at the Deliver pause, after the Task 1 spike showed the harness loads no project instructions from a fixture.
+- 2026-12-18: All plans shipped. Scope done. Outcome: none.

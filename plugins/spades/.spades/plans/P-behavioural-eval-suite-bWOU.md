@@ -4,7 +4,7 @@ id_suffix: bWOU
 scope: S-behavioural-evals-for-skills
 title: "Behavioural eval suite"
 depends_on: []
-status: shipping
+status: shipped
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -162,3 +162,10 @@ workflow on the PR covers the frontmatter and example lints.
 - 2026-12-18: Leads checked — source: evaluate; result: L-manifest-descriptions-stale-inventory-gN5R. For the PASS verdict at c2c83df: the same pre-existing finding, already recorded under its original observation key; no sighting added, issue #136 read back open, nothing pending but this record's commit.
 - 2026-12-18: Ship phase started — deliverable_type: code.
 - 2026-12-18: PR opened: https://github.com/ChrisFmlyc/spades/pull/137.
+- 2026-12-18: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/137 (2 rounds).
+- 2026-12-18: Loop — post-evaluation re-check at c65c992: 5 commit(s) since c2c83df; C1 PASS (15/15 runs, exit 0, $2.82), C4 PASS (every case keeps a `regex` or `tool_used` grader; all five `llm` graders set `focus: trace`), C5 PASS (every run scored 1), C8 PASS (CHANGELOG `[6.13.0]` now carries `Skills bumped: quick 2.8.0 → 2.8.1`), Q1 PASS ("All 6 lint checks passed"), QR PASS (`review-diff`, subagent-dispatch, c2c83df..c65c992: 0 findings).
+- 2026-12-18: Loop — paused at stage 8: the permission check refused the squash-merge of PR #137 at c65c992; every pre-merge assertion holds.
+- 2026-12-18: Loop — ship PR squash-merged: 5ff3fc2f5e765b3d29c42bbfbb7c75d47d313910 (the human ran the merge).
+- 2026-12-18: Loop — deploy: not configured.
+- 2026-12-18: Loop — learning captured: plugins/spades/.spades/learnings/2026-12-18-eval-harness-loads-no-fixture-instructions.md.
+- 2026-12-18: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/137. Merge: 5ff3fc2f5e765b3d29c42bbfbb7c75d47d313910. Merged by: ChrisFmlyc.
