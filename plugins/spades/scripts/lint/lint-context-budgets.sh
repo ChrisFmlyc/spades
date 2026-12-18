@@ -20,8 +20,8 @@ BLOCK_MAX_BYTES=6144         # bytes of the consumer AGENTS.md block
 #   1. every skills/*/SKILL.md is at most SKILL_MAX_LINES lines
 #   2. every skill's `description:` is at most DESCRIPTION_MAX_CHARS
 #      characters once runs of whitespace are collapsed to one space
-#   3. every file under skills/*/reference/ is linked from that
-#      skill's SKILL.md as `](reference/<file>)`
+#   3. every file under skills/*/reference/, at any depth, is linked
+#      from that skill's SKILL.md as `](reference/<path>)`
 #   4. the block in skills/setup/reference/agents-md-block.md is at
 #      most BLOCK_MAX_BYTES bytes. The block is what /spades:setup
 #      Step 14 copies: the lines between the opening ```markdown
@@ -82,13 +82,15 @@ check_tree() {
             bad=$((bad + 1))
         fi
 
-        for ref in "$root/skills/$name"/reference/*; do
-            [ -f "$ref" ] || continue
-            if ! grep -qF "](reference/$(basename "$ref"))" "$skill_md"; then
-                echo "${indent}FAIL: skills/$name/reference/$(basename "$ref") is not linked from skills/$name/SKILL.md"
-                bad=$((bad + 1))
-            fi
-        done
+        if [ -d "$root/skills/$name/reference" ]; then
+            while IFS= read -r ref; do
+                ref="${ref#"$root/skills/$name/"}"
+                if ! grep -qF "]($ref)" "$skill_md"; then
+                    echo "${indent}FAIL: skills/$name/$ref is not linked from skills/$name/SKILL.md"
+                    bad=$((bad + 1))
+                fi
+            done < <(find "$root/skills/$name/reference" -type f | sort)
+        fi
     done
 
     block="$root/skills/setup/reference/agents-md-block.md"
@@ -146,6 +148,7 @@ self_test at-limit pass
 self_test long-skill fail "SKILL.md is 501 lines"
 self_test long-description fail "description is 501 characters"
 self_test unlinked-reference fail "reference/orphan.md is not linked"
+self_test nested-reference fail "reference/deep/orphan.md is not linked"
 self_test big-block fail "block is 6145 bytes"
 self_test no-fence fail "has no fenced block"
 

@@ -1,7 +1,8 @@
 # Close-out — from the merged ship PR to the completion check
 
-`/spades:loop` Stages 9 to 14, run in order once the ship PR is merged.
-Pause numbers are those of [`../SKILL.md § Pauses`](../SKILL.md#pauses).
+`/spades:loop` Stages 9 to 14. They run in order once the ship PR is
+merged; an artefact or action Plan, which has no PR, runs Stages 10 and
+14 alone. Pause numbers are those of [`../SKILL.md § Pauses`](../SKILL.md#pauses).
 
 ## Contents
 
@@ -15,8 +16,9 @@ Pause numbers are those of [`../SKILL.md § Pauses`](../SKILL.md#pauses).
 
 ## Stage 9 — Deploy gate
 
-The merge triggered whatever this repo deploys. **Read
-[`finish-checks.md`](finish-checks.md) § Deploy gate for the probes.**
+The merge triggered whatever this repo deploys. Read its state with
+the § Deploy gate probes that the Stages 9–14 pointer in `SKILL.md`
+names.
 
 - **No deployments configured** → record `Loop — deploy: not
   configured.` and continue. The FINISHED block shows it as such.

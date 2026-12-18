@@ -115,8 +115,7 @@ than `<self-id>` — and one opened by an unlisted account, including a
 
 ## Merge readiness (Stage 8)
 
-**GitHub:** Stage 8 step 3 in [`merge.md`](merge.md) holds the
-assertions.
+**GitHub:** Stage 8 step 3 holds the assertions.
 
 **GitLab:**
 

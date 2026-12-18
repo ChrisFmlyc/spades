@@ -21,8 +21,9 @@ and the marker tells them when their copy went stale.
 
 - The SPADES Loop — six phases, ownership, `/spades:loop`, the audit
   chain
+- Phase Rules — the rules for phases driven by hand, and asking the
+  human through the harness's question tool
 - Requests for a change — intake, and the ten-criterion fast-track gate
-- Asking the human — the question tool in each harness
 - Project documents — what to read before a Plan and before a review
 - Branches, commits and review — the `repo` and `codereview` commands,
   worktrees, uncommitted changes, review pages
@@ -39,7 +40,7 @@ These rules are mandatory for every AI agent working in this project,
 in any harness that reads `AGENTS.md`. They augment the other agent
 instructions in this file. Each rule's full contract is in the SPADES
 plugin: the skill named here, or `docs/FRAMEWORK.md` at the section
-cited.
+cited. Its § The Six Phases holds the operating principles.
 
 ## The SPADES Loop
 
@@ -56,18 +57,40 @@ other work follows six phases, each run by the skill of its name:
 
 The phases are mandatory and ordered.
 
+Drive each phase by its command, or invoke `/spades:loop` after a
+human-owned Scope exists. At the Approve and Evaluate gates the loop
+answers for the human only where `docs/FRAMEWORK.md § The human gate`
+allows. Its other pauses follow `skills/loop/SKILL.md § Pauses`.
+
+Every piece of work on the full loop must trace through: project →
+scope → plan(s) → approval (with routing) → delivery-phase record →
+evaluation verdict → shipment record. Work that cannot be traced
+through this chain must not ship.
+
+## Phase Rules
+
+The rules below describe manually driven phases. An explicitly invoked
+`/spades:loop` answers child-skill questions under the orchestration
+contract above.
+
 - Planning and coding begin from a signed-off Scope.
 - After producing a Plan, STOP and wait for human approval.
   Deliver-phase work begins once the Plan is approved.
 - Run tests and verify before moving the Plan to Evaluate.
-- Drive each phase by its command, or invoke `/spades:loop` after a
-  human-owned Scope exists. At the Approve and Evaluate gates the loop
-  answers for the human only where `docs/FRAMEWORK.md § The human gate`
-  allows. Its other pauses follow `skills/loop/SKILL.md § Pauses`.
-- Every piece of work on the full loop must trace through: project →
-  scope → plan(s) → approval (with routing) → delivery-phase record →
-  evaluation verdict → shipment record. Work that cannot be traced
-  through this chain must not ship.
+
+Every skill asks the human only the decisions that the request, the
+artefacts and the repo leave open, puts the decisions open at the same
+point in one question, and drafts composition for the human to confirm
+(`docs/FRAMEWORK.md § Asking the Human`).
+
+When a skill asks the human, ask through the harness's question tool
+and keep the turn open until the answer arrives, so the final message
+comes after it: `AskUserQuestion` in Claude Code; in Codex,
+`request_user_input` when listed, otherwise `request_user_input_async`
+followed by `sleep` for up to a minute at a time; in any other harness,
+its own question tool. Where the harness has no question tool, put the
+question and its numbered options in the final message and end the
+turn; the human's next message is the answer.
 
 ## Requests for a change
 
@@ -96,22 +119,6 @@ The phases are mandatory and ordered.
 
 If any criterion fails or is in doubt, use the full loop.
 
-## Asking the human
-
-Every skill asks the human only the decisions that the request, the
-artefacts and the repo leave open, puts the decisions open at the same
-point in one question, and drafts composition for the human to confirm
-(`docs/FRAMEWORK.md § Asking the Human`).
-
-When a skill asks the human, ask through the harness's question tool
-and keep the turn open until the answer arrives, so the final message
-comes after it: `AskUserQuestion` in Claude Code; in Codex,
-`request_user_input` when listed, otherwise `request_user_input_async`
-followed by `sleep` for up to a minute at a time; in any other harness,
-its own question tool. Where the harness has no question tool, put the
-question and its numbered options in the final message and end the
-turn; the human's next message is the answer.
-
 ## Project documents
 
 Before generating any Plan, read `ARCHITECTURE.md`, `PATTERNS.md` and
@@ -129,7 +136,7 @@ SPADES does not own git-level operations or review-bot triage. The
 Use the appropriate slash command:
 
 | When you need to… | Use |
-|-------------------|-----|
+|---|---|
 | Initialise a new git repo | `/repo:init` |
 | Start new work on a branch and worktree | `/repo:newbranch` |
 | Explicitly request post-merge cleanup | `/repo:sync` |
@@ -138,9 +145,9 @@ Use the appropriate slash command:
 | Fix a block of review findings, one or many | `/codereview:fix` |
 
 - Scope, Plan and Approve share one documentation worktree. The first
-  `/spades:deliver` creates the Scope's delivery branch and worktree;
-  its Plans share them and ship as one PR (`docs/FRAMEWORK.md § Scope
-  Worktrees`, § Freshness).
+  `/spades:deliver` creates the Scope's delivery branch and worktree,
+  which its Plans share; its code Plans share one delivery PR
+  (`docs/FRAMEWORK.md § Scope Worktrees`, § Freshness).
 - Pre-existing uncommitted changes, including staged changes and
   deletions, require the human's inclusion decision before
   incorporation. Before each commit, inspect the entire proposed commit
@@ -166,7 +173,6 @@ Use the appropriate slash command:
 
 ## Versioning
 
-The marker block above (`vX.Y.Z`) carries the AGENTS.md version — it
-tells you which version of the rules your AGENTS.md was last stamped
-against. Re-running `/spades:setup` re-stamps it.
+The marker above (`vX.Y.Z`) carries the version of these rules this
+file was last stamped with. Re-running `/spades:setup` re-stamps it.
 ```

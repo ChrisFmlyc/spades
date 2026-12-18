@@ -310,26 +310,31 @@ pending SPADES artefacts, pushes, opens the PR, records `PR opened:
 Drive the ship PR to zero unresolved review threads. **Read
 [`reference/bot-review.md`](reference/bot-review.md) and follow it**,
 within § Boundaries for review text, human threads and scanner
-exceptions.
+exceptions. **Read § Thread sweep in
+[`reference/finish-checks.md`](reference/finish-checks.md) with it**:
+that query is the sweep its final step runs.
 
 ## Stage 8 — Squash-merge the ship PR
 
 **Read [`reference/merge.md`](reference/merge.md) and run its four
 steps in order** from the PR's worktree: current with the base, the
-post-evaluation re-check, the merge assertions, and the merge. Its
-GitLab assertions are in
-[`reference/finish-checks.md`](reference/finish-checks.md) § Merge
-readiness.
+post-evaluation re-check, the merge assertions, and the merge. **On
+GitLab, read § Merge readiness in
+[`reference/finish-checks.md`](reference/finish-checks.md) before
+step 3**: it holds that step's GitLab assertions. Step 3's thread
+sweep is Stage 7's final sweep.
 
 ## Stages 9–14 — After the merge
 
 **Read [`reference/close-out.md`](reference/close-out.md) and follow
-it** once the ship PR is merged. It holds the deploy gate (9), the
-learning gate (10), close (11), the bookkeeping PR's review and merge
-(12–13) and the completion check (14). Stage 9 takes its probes from
-`reference/finish-checks.md` § Deploy gate; Stages 12–13 run
-`reference/bot-review.md` and `reference/merge.md` against the
-bookkeeping PR.
+it**: Stages 9 to 14 in order once the ship PR is merged, or Stages 10
+and 14 alone for an artefact or action Plan, which has no PR. It holds
+the deploy gate (9), the learning gate (10), close (11), the
+bookkeeping PR's review and merge (12–13) and the completion check
+(14). **For Stage 9, read § Deploy gate in
+[`reference/finish-checks.md`](reference/finish-checks.md)**: it holds
+the probes. Stages 12–13 run Stage 7 and Stage 8's steps 1, 3 and 4
+against the bookkeeping PR.
 
 ## Stage 15 — Next Plan, or FINISHED
 

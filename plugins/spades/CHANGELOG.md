@@ -17,18 +17,20 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   bytes, or a `reference/` file is not linked from its `SKILL.md`. The
   limits are stated once, at the top of the script; `PATTERNS.md` and
   the lint README point there.
-- `/spades:loop`: `SKILL.md` goes from 819 lines to 467. Stage 5 is in
+- `/spades:loop`: `SKILL.md` goes from 819 lines to 472. Stage 5 is in
   `reference/evaluate-signoff.md`, Stage 8 in `reference/merge.md`,
   Stages 9 to 14 in `reference/close-out.md`, and the finished gate
   with its FINISHED block in `reference/finish-checks.md § FINISHED`.
-  `SKILL.md` routes to each and keeps Pre-flight, Loop state, Pauses
-  and Boundaries.
+  `SKILL.md` routes to each, names every section a stage reads in
+  `finish-checks.md`, and keeps Pre-flight, Loop state, Pauses and
+  Boundaries. No reference file points at another.
 - `/spades:setup`: `SKILL.md` goes from 527 lines to 456. Step 9's
   config template is in `reference/config-file.md` and Step 16's
   confirmation block in `reference/confirmation.md`.
 - The block `/spades:setup` writes into a consumer `AGENTS.md` goes
-  from 16,669 bytes to 5,940. It holds the loop and its ownership,
-  intake and the fast-track gate, the question-tool rule, the project
+  from 16,669 bytes to 6,081. It holds the loop and its ownership,
+  the rules for phases driven by hand, the question-tool rule, intake
+  and the fast-track gate, the project
   documents to read, the `repo` and `codereview` commands and the 24
   skills by group, and cites the skill or `docs/FRAMEWORK.md` section
   that owns each fuller contract. Re-run `/spades:setup` in a consumer

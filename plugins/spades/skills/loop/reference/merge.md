@@ -152,8 +152,9 @@ its Pause 23 naming the PR's commits
 
 ### 3. Merge assertions
 
-**GitLab** — every assertion in [`finish-checks.md`](finish-checks.md)
-§ Merge readiness, then zero unresolved threads, as below.
+**GitLab** — every assertion under § Merge readiness, which the
+Stage 8 pointer in `SKILL.md` names, then zero unresolved threads, as
+below.
 
 **GitHub:**
 
@@ -189,8 +190,8 @@ its Pause 23 naming the PR's commits
   The PR-level `reviewDecision` mixes bots and humans and lags the
   thread sweep, so the per-reviewer query is the signal.
 
-**Both hosts** — zero unresolved threads: re-run the sweep from
-`bot-review.md`; a bot can post between sweep and merge.
+**Both hosts** — zero unresolved threads: re-run Stage 7's final
+sweep; a bot can post between sweep and merge.
 
 ### 4. Merge
 
