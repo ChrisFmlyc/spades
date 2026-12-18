@@ -24,7 +24,8 @@ Useful additions: `--case 'quick*'` runs the cases whose names match,
 time, and `--keep-temp` keeps each run's directory and trace for
 reading.
 
-The command exits 0 when every run of every case passes. The report
+The first run in a checkout asks you to confirm that you trust the
+plugin. The command exits 0 when every run of every case passes. The report
 and `aggregate-result.json` land in `evals/results/<timestamp>/`,
 which git ignores.
 
