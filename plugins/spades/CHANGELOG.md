@@ -28,7 +28,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   config template is in `reference/config-file.md` and Step 16's
   confirmation block in `reference/confirmation.md`.
 - The block `/spades:setup` writes into a consumer `AGENTS.md` goes
-  from 16,669 bytes to 6,081. It holds the loop and its ownership,
+  from 16,669 bytes to 6,098. It holds the loop and its ownership,
   the rules for phases driven by hand, the question-tool rule, intake
   and the fast-track gate, the project
   documents to read, the `repo` and `codereview` commands and the 24

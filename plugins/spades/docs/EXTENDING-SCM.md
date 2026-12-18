@@ -214,7 +214,7 @@ checked against the others in the same PR (the repo-root `AGENTS.md`,
 
 | Flow | Files | Per-driver part |
 |---|---|---|
-| Setup | `skills/setup/SKILL.md` Steps 3 to 5 and 9, `skills/setup/reference/config-file.md` | the option, probe, install guide and config block; which review and security tools the host is offered |
+| Setup | `skills/setup/SKILL.md` Steps 3 to 5 and 9, `skills/setup/reference/config-file.md`, `skills/setup/reference/gitlab.md` | the option, probe, install guide and config block; which review and security tools the host is offered |
 | Operation commands | `docs/FRAMEWORK.md § SCM Drivers` | a column per review host; local-git has none |
 | Ship | `skills/ship/SKILL.md` Step 3 A | `scm-local-git.md`, `scm-github.md`, `scm-gitlab.md` |
 | Quick | `skills/quick/SKILL.md` | a publish paragraph per driver |

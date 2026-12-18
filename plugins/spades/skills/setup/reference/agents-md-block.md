@@ -40,7 +40,8 @@ These rules are mandatory for every AI agent working in this project,
 in any harness that reads `AGENTS.md`. They augment the other agent
 instructions in this file. Each rule's full contract is in the SPADES
 plugin: the skill named here, or `docs/FRAMEWORK.md` at the section
-cited. Its § The Six Phases holds the operating principles.
+cited. `docs/FRAMEWORK.md § The Six Phases` holds the operating
+principles.
 
 ## The SPADES Loop
 
