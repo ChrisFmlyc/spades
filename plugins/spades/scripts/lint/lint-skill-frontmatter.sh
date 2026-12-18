@@ -4,9 +4,16 @@ set -euo pipefail
 # SPADES Framework — skill frontmatter lint
 #
 # Walks every skills/*/SKILL.md in the repo and asserts the
-# frontmatter parses cleanly and carries the required fields.
+# frontmatter parses cleanly and carries the required fields, and
+# that the file keeps its shell and awk snippets intact when invoked.
 #
 # Required per-skill fields: name, description, version.
+#
+# Positional parameters: Claude Code replaces $0, $1, $2 and so on in
+# a SKILL.md with the words of the invocation's arguments before the
+# agent reads it. A skill writes a shell positional parameter as ${1}
+# and an awk field as $(1), which reach the agent as written; a bare
+# $<digit> fails this lint.
 #
 # The version: field carries the skill's own semver (e.g. 2.0.0). It
 # bumps only when that skill's body or frontmatter changes — the
@@ -33,12 +40,21 @@ if [ ! -d "$SKILLS_DIR" ]; then
 fi
 
 SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+$'
+# $<digits> with no word character after them, as Claude Code matches it.
+POSITIONAL_RE='\$[0-9]+([^A-Za-z0-9_]|$)'
 fail=0
 checked=0
 for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
     [ -f "$skill_md" ] || continue
     checked=$((checked + 1))
     rel="${skill_md#"$REPO_ROOT"/}"
+    if positional=$(grep -nE "$POSITIONAL_RE" "$skill_md"); then
+        while IFS= read -r hit; do
+            echo "  FAIL: $rel:${hit%%:*} (bare \$<digit> is replaced by an invocation argument; write \${1} in shell, \$(1) in awk)"
+        done <<<"$positional"
+        fail=$((fail + 1))
+        continue
+    fi
     # name, description, version must all be present.
     if ! node "$PARSER" "$skill_md" --require name,description,version >/dev/null; then
         echo "  FAIL: $rel (missing required field)"

@@ -1,7 +1,7 @@
 ---
 name: loop
 description: Drives one existing Scope from Plan to closed-out — plan, approve, deliver, evaluate, ship, bot review, squash-merge, deploy, close — answering for the human at every step the AI can answer. On GitHub or GitLab it commits and pushes the Scope's branch, then opens and squash-merges its pull or merge request and the bookkeeping one into the default branch without a separate confirmation. Runs only on direct user invocation or delegation from a user-created goal or driver. See "Who may invoke this".
-version: 1.18.0
+version: 1.18.1
 ---
 
 # /spades:loop
@@ -521,7 +521,7 @@ readiness, then zero unresolved threads, as below.
           | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED"
                    or .state == "DISMISSED")
           | "\(.user.login) \(.state)"') &&
-  awk '{ last[$1] = $2 }
+  awk '{ last[$(1)] = $(2) }
        END { for (u in last) n += last[u] == "CHANGES_REQUESTED"; print n + 0 }' <<<"$reviews"
   ```
 
