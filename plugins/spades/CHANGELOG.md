@@ -38,8 +38,9 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   finding a person accepted as resolved by a person.
   A row takes a complete review: a `review-diff` dispatch that fails,
   or replies without a complete `spades-diff-review` block, is
-  dispatched again and then run in the next dispatch mode, and a row
-  passes only on a complete review. The evidence line records each
+  dispatched again and, only when that retry too returns no complete
+  review, run in the next dispatch mode, and a row passes only on a
+  complete review. The evidence line records each
   Important and `pre-existing` finding's proof whole. A row that
   becomes a Human row makes an AI routing hybrid, written to the Plan
   frontmatter as `evaluation: hybrid`.
