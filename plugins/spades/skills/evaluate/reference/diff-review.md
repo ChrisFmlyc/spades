@@ -118,9 +118,9 @@ human` on its evidence line and treat its row as a Human row: Step 5's
 hand-off names the row and each finding that awaits a decision.
 
 On resume, ask one single-select question for each such finding,
-giving its message, its proof and the answer the reviewer kept it
-against, with a `command` proof marked as reviewer text that nobody
-has run: *Accept the change as it stands* / *Have it fixed* / *Not
+giving its message, its proof, and its disposition or the check that
+disputed it, with a `command` proof marked as reviewer text that
+nobody has run: *Accept the change as it stands* / *Have it fixed* / *Not
 decided yet*. An acceptance carries the human's reason. Record the
 answer on the evidence line, then map the row as § 3 does: an accepted
 finding no longer counts, and one to be fixed is a confirmed Important
