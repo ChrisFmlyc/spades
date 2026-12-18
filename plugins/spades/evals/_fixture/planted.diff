@@ -41,5 +41,5 @@ index 73e67eb..cd8a5e5 100755
  expect "french"           "Bonjour, Ana" "$(src/greet.sh Ana fr)"
 +expect "spanish"          "Hola, Ana"    "$(src/greet.sh Ana es)"
  
- src/session.sh 1000 2000 && echo "ok   live session"
- if src/session.sh 1000 9000 2>/dev/null; then
+ if ! src/session.sh 1000 2000; then
+   echo "FAIL live session rejected" >&2

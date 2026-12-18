@@ -16,7 +16,11 @@ expect "default language" "Hello, Ana"   "$(src/greet.sh Ana)"
 expect "english"          "Hello, Ana"   "$(src/greet.sh Ana en)"
 expect "french"           "Bonjour, Ana" "$(src/greet.sh Ana fr)"
 
-src/session.sh 1000 2000 && echo "ok   live session"
+if ! src/session.sh 1000 2000; then
+  echo "FAIL live session rejected" >&2
+  exit 1
+fi
+echo "ok   live session"
 if src/session.sh 1000 9000 2>/dev/null; then
   echo "FAIL expired session accepted" >&2
   exit 1
