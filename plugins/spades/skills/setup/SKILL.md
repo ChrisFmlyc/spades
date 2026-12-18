@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Configures SPADES in a repository by choosing the backend, review format, SCM (local git, GitHub or GitLab), an optional review tool and security tool, and the active project, writing .spades/config, and scaffolding agent rules and project documents. Checks that the `repo` plugin and the chosen SCM's CLI (`gh` or `glab`) are installed and authenticated, and with the Linear backend can register the Linear MCP server. Works in a branch worktree from /repo:newbranch, and in a directory that is not a git repo first runs /repo:init, which creates one and can push it to a remote. With the Linear backend it creates or binds a Linear Project and, on a backend switch, can copy projects, Scopes and Plans between local files and Linear. Use for initial setup, reconfiguration or a scaffolding refresh, including "set up SPADES", "configure SPADES", "initialise SPADES", or "I want to use SPADES in this repo". Preserves existing content on re-runs.
+description: Configures SPADES in a repository. Records the backend, review format, SCM, review and security tools and active project in .spades/config, and scaffolds agent rules and project documents. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it to a remote. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES" or "configure SPADES".
 version: 4.17.1
 ---
 

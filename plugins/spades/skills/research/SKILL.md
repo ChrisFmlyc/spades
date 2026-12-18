@@ -1,7 +1,7 @@
 ---
 name: research
-description: Researches a topic through an isolated researcher subagent. Use when the human says "properly research this", "look into X", "check the prior art", "second opinion on the landscape", "what does the SOTA look like for X", or asks any open question that needs external fact-finding (libraries, frameworks, benchmarks, postmortems, comparisons). Returns a structured findings report; optionally posts to a Linear parent issue with explicit human consent. Callable any time — not tied to a SPADES phase. Also matches the explicit slash-command form `/spades:research`.
-version: 2.3.5
+description: Researches a topic through an isolated researcher subagent and returns a structured findings report; with explicit human consent it posts the report to a Linear parent issue. Use when the human says "properly research this", "look into X", "check the prior art", "what does the SOTA look like for X", or asks an open question that needs external fact-finding (libraries, frameworks, benchmarks, postmortems, comparisons). Callable at any point, inside or outside a SPADES phase.
+version: 2.3.6
 ---
 
 # /spades:research
