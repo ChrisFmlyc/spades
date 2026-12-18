@@ -52,3 +52,6 @@ node_modules/
 
 # Claude Code worktree isolation — keep subagent worktrees out of the repo
 .claude/worktrees/
+
+# Reports written by `claude plugin eval` (plugins/spades/evals/README.md).
+plugins/spades/evals/results/

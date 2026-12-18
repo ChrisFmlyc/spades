@@ -8,6 +8,28 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.13.0] — 2026-12-18
+
+- **Minor**: a behavioural eval suite under `evals/`, run by hand with
+  `claude plugin eval plugins/spades --scaffold`.
+  - Five cases, each running one skill or agent in a small fixture
+    repository and checking one rule of it: a plain question loads no
+    skill; `/spades:quick` sends a security-sensitive change to
+    `/spades:scope`; `/spades:scope` without `.spades/config` points at
+    `/spades:setup`; `/spades:deliver` on a draft Plan points at
+    `/spades:approve`; and the `review-diff` agent reports a planted
+    defect as important at its file and line.
+  - `evals/README.md` gives the command, the measured cost, what the
+    suite leaves untested (the consumer `AGENTS.md` block, which the
+    harness does not load from a fixture) and how to add a case.
+  - Repo-root `AGENTS.md` asks a PR that changes a skill or an agent
+    to report the affected cases before and after.
+- **Patch** (`/spades:quick` 2.8.1): when the gate fails, the skill
+  passes the reason to `/spades:scope` so it opens the next message
+  the human reads. The eval case found the reason missing from that
+  message in two runs of three.
+- Skills bumped: `quick` 2.8.0 → 2.8.1
+
 ## [6.12.0] — 2026-12-04
 
 - **Minor**: `/spades:setup` asks for an optional review tool and an

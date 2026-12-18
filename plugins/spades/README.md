@@ -476,6 +476,8 @@ Run the framework's own lint suite before pushing a PR:
 
 See `scripts/lint/README.md` for what each check does. The same lints run in CI on every PR (`.github/workflows/lint.yml`).
 
+Behavioural eval cases live under `evals/`; `evals/README.md` says how to run them, and the repo-root `AGENTS.md` § Behavioural evals says when.
+
 ---
 
 ## Licence

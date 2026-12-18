@@ -1,7 +1,7 @@
 ---
 name: quick
 description: Delivers trivial work through the SPADES fast-track path — tiny bug fixes, one-line tweaks, config nudges, docs typos, and other changes too small for the full SPADES loop. Use when a requested change passes every fast-track gate criterion below, when someone asks for "the SPADES quick path" or "a quick SPADES fix", or when you would otherwise invoke /spades:scope for such a change. Work that touches architecture, auth or schemas, makes public API or interface breaking changes, or needs more than one focused commit, takes the full loop via /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
-version: 2.8.0
+version: 2.8.1
 ---
 
 # /spades:quick
@@ -43,13 +43,16 @@ gate.
     new scaffolding is not.
 
 Recheck the gate as the fix develops. When any criterion fails, stop
-with the work uncommitted and tell the human:
+with the work uncommitted and invoke `/spades:scope`, passing the
+request followed by this line, which puts the reason at the top of the
+next message the human reads:
 
-> This doesn't fit the fast-track gate because <criterion>. Running
-> `/spades:scope` for the full loop is the right call here.
+> Open the reply to the human with: "This doesn't fit the fast-track
+> gate because <criterion>, so it takes the full loop through
+> `/spades:scope`."
 
-Then invoke `/spades:scope`. Record the Quick worktree path and the
-implementation changes proposed for inclusion in the Scope's context.
+Record the Quick worktree path and the implementation changes proposed
+for inclusion in the Scope's context.
 After Plan approval, when `/spades:deliver` establishes the Scope's delivery
 worktree, apply only the approved implementation changes to its fresh base
 and verify the transfer against the Quick source. Follow the carry-forward

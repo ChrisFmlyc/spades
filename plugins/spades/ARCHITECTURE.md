@@ -19,7 +19,8 @@ a package.
 - **Surface area** is a set of Markdown skill files
   (`plugins/spades/skills/<name>/SKILL.md`), six subagent definitions
   (`plugins/spades/agents/*.md`), framework reference docs under
-  `plugins/spades/docs/`, and CI-only lint scripts.
+  `plugins/spades/docs/`, CI-only lint scripts, and maintainer-run
+  behavioural eval cases under `plugins/spades/evals/`.
 - **Core loop** is six phases with explicit ownership:
   Scope (H) → Plan (AI) → Approve (gate) → Deliver (routed) →
   Evaluate (gate) → Ship (mixed). Gate ownership follows
@@ -132,8 +133,9 @@ later surfaces automatically on related Scopes.
 
 ## External Toolchain Policy
 
-CI lint uses TypeScript on Node and Bash under the conditions below. New toolchain
-additions require a new Scope.
+CI lint uses TypeScript on Node and Bash, and the eval fixture uses
+Bash, under the conditions below. New toolchain additions require a new
+Scope.
 
 ### TypeScript is allowed for CI lint only — never at runtime
 
@@ -161,6 +163,13 @@ interfaces, type aliases, generics, and `as` casts are fine; `enum`,
 
 If a future lint genuinely needs a real YAML parser, the correct
 response is to simplify the schema, not to add a `package.json`.
+
+### Bash under `evals/` builds test fixtures only
+
+`evals/_fixture/build.sh` and each case's `scaffold.sh` build the
+fixture repository a case runs in. `claude plugin eval --scaffold` is
+their only caller, on a maintainer's machine. No skill or agent reads
+or runs them, and they need `bash` and `git` alone.
 
 ### No bash in the runtime path
 
@@ -222,6 +231,10 @@ the directory layout and reference rules.
   `tests/fixtures/local-frontmatter/`.
 - **CI** runs these on every PR via `.github/workflows/lint.yml`. The
   set of lint jobs is enumerated in that workflow.
+- **Behavioural evals** under `evals/` run a skill or agent in a
+  fixture repository through `claude plugin eval` and check one rule
+  per case. A maintainer runs them by hand; `evals/README.md` gives
+  the command, the cost and what the suite leaves untested.
 - **Consumer projects** are responsible for their own test suites —
   SPADES does not mandate a testing approach, only that Plans declare
   one per task (via execution posture).
