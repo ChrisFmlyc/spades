@@ -6,12 +6,12 @@ type: bug
 area: plugins/spades/skills/loop/SKILL.md:524 (Stage 8 § 3. Merge assertions, human changes-requested check; scm-test github-human-changes-requested)
 effort: small
 confidence: high
-status: open
+status: closed
 created: 2026-12-18
 discovered_while: P-behavioural-eval-suite-bWOU
 sightings: 1
 promoted_to:
-closed_reason:
+closed_reason: done
 github_issue: https://github.com/ChrisFmlyc/spades/issues/139
 linear_issue_id:
 ---
@@ -30,3 +30,4 @@ Rewrite the snippet so the skill body carries no `$<digit>` (awk `$(1)` and `$(2
 
 ## History
 - 2026-12-18 — GitHub mirror created: issue #139 (https://github.com/ChrisFmlyc/spades/issues/139), labels spades:lead + bug (both already in the repo); result verified by read-back of title, OPEN state, labels and body (Lead ID and context key learn:bWOU:skill-arguments-replace-shell-positionals present, body identical to the one sent); find_issue before the create returned no issue and after it returns #139 alone; worker-leads completion check for Learn, mirror created by worker-github-lead, dispatch mode subagent-dispatch.
+- 2026-12-18 — Closed as done on branch fix/skill-bodies-keep-shell-positionals (plugin 6.13.2): skills/loop/SKILL.md writes the awk fields as `$(1)` and `$(2)` (loop 1.18.1), `scripts/lint/lint-skill-frontmatter.sh` fails on a bare `$<digit>` in any `skills/*/SKILL.md`, and repo-root AGENTS.md states the rule. The ai-skills side merged as ChrisFmlyc/ai-skills#35 (551d3c5). GitHub issue #139 closes as completed when the fix PR merges.

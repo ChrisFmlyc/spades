@@ -8,6 +8,17 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.13.2] — 2026-12-18
+
+- **Patch** (`/spades:loop` 1.18.1): the human changes-requested check
+  at the merge stage writes its awk fields as `$(1)` and `$(2)`. Claude
+  Code replaces a bare `$1` or `$2` in a skill with the words of the
+  invocation's arguments, so `/spades:loop` invoked with two or more
+  words handed the agent a rewritten awk program.
+  `lint-skill-frontmatter.sh` fails on a bare `$<digit>` in any
+  `SKILL.md`, and repo-root `AGENTS.md` states the rule.
+- Skills bumped: `loop` 1.18.0 → 1.18.1
+
 ## [6.13.1] — 2026-12-18
 
 - **Patch**: Record the verified shipment of the behavioural eval suite:

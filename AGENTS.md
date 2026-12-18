@@ -86,6 +86,13 @@ and READMEs.
 - After an edit, re-read the whole file, and every file that restates
   the same contract, for these faults.
 
+Claude Code replaces `$0`, `$1`, `$2` and so on in a `SKILL.md` with
+the words of the invocation's arguments before the agent reads it. A
+skill writes a shell positional parameter as `${1}` and an awk field
+as `$(1)`, which reach the agent as written.
+`plugins/spades/scripts/lint/lint-skill-frontmatter.sh` fails on the
+bare form.
+
 The `description` is the only text an agent sees before it decides
 to load a skill, so it says what the skill does and when to use it,
 in third person, key use case first.
