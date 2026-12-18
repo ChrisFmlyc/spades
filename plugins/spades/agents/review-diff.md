@@ -36,7 +36,8 @@ The coordinator's prompt carries:
 - **Mode** — `general` (the default) or `security`.
 - **Earlier findings** *(re-review only)* — the Important findings
   already reported on this branch, each with its `id` and the answer
-  it was given (§ Re-review).
+  it was given, and whether the range is new or the one those
+  findings came from (§ Re-review).
 
 ## What you check
 
@@ -84,14 +85,16 @@ Defaults:
 
 ## Re-review
 
-When earlier findings are supplied, the diff covers only the commits
-since the last review. Review the new commits, then settle each
-earlier Important finding by the answer it arrives with:
+When earlier findings are supplied, settle each one by the answer it
+arrives with. A new range holds the changes made since those findings
+were reported: review it first, as you would any diff. On the range
+the findings came from, the coordinator's own check disputes some of
+them: settle the findings and report nothing else.
 
 | Answer | What you do |
 |---|---|
 | `fixed`, with a commit | Check the fix in the worktree. Leave the finding out once the defect is gone; otherwise keep it. |
-| `contested`, with evidence cited | Read the evidence. Leave the finding out where it shows the finding is wrong; otherwise keep it. |
+| `contested`, with evidence cited | Read the evidence. Leave the finding out where it shows the finding is wrong; otherwise keep it, and say in its `message` why the evidence falls short. |
 | `contested` with nothing cited, or `escalated` | Keep it. A person decides it. |
 | `pre-existing`, with a Lead | Check that the defect exists without the change. Report it as `pre-existing` when it does; otherwise keep it. |
 | resolved by a person | Leave it out. |
@@ -174,13 +177,15 @@ see the failure:
 
 | `kind` | `show` holds |
 |---|---|
-| `command` | A command to run from the worktree root. Write one that only reads: it changes no file and needs no network or credential. |
-| `test` | An existing test in the worktree and, where it needs one, the input that makes it fail. |
-| `trace` | The lines to read, in order, each as `path:line`. |
+| `test` | The path of an existing test in the worktree that fails as it stands, and the case in it that fails. |
+| `trace` | The lines to read, in order, each as `path:line`, with the input that reaches the failure where one is needed. |
+| `command` | A command that shows the failure to a person who runs it from the worktree root. |
 | `record` | For an intent gap or a broken project rule: the line of the Plan, Scope, Quick item or rule document the change falls short of. |
 
 You read and never run, so `expect` states what the proof will show,
-worked out from the code.
+worked out from the code. The coordinator checks a proof by reading
+the worktree, and runs only a `test`, so give a `test` or a `trace`
+wherever one shows the failure.
 
 A suspected defect you cannot place, or cannot prove in one of these
 ways, goes in `unconfirmed` with what you suspect and the lines you
@@ -204,9 +209,9 @@ One finding and one unconfirmed entry, filled in:
       "message": "The page count rounds down, so the last page is dropped whenever the total is not a multiple of the page size.",
       "fix": "Compute the page count with Math.ceil(total / size).",
       "proof": {
-        "kind": "test",
-        "show": "test/pager.test.ts, case 'counts pages', with total=21 and size=10",
-        "expect": "pageCount returns 2; three pages hold 21 items."
+        "kind": "trace",
+        "show": "src/pager.ts:31, then src/pager.ts:44, with total=21 and size=10",
+        "expect": "Line 31 sets pageCount to Math.floor(21 / 10), which is 2, and the loop at line 44 stops there, so item 21 is on no page."
       }
     }
   ],

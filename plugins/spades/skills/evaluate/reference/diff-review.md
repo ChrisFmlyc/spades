@@ -17,34 +17,51 @@ confirmed and answered; this file applies it to a verification row.
 1. **Write the diff.** `git -C <worktree> diff <from>..<to>` into
    `.spades/.tmp/review-diff/<plan-id>-<to-short-sha>.diff`, with
    `<to>` the current `HEAD` revision.
-2. **Dispatch the reviewer.** Spawn the bundled agent with the Agent
+2. **Gather the earlier findings.** On a re-review, read the `QR` and
+   `QS` evidence lines and the `Diff review findings answered` lines
+   of every Plan in the Scope. An Important finding is settled once
+   an evidence line records its fix as verified, the reviewer's
+   withdrawal of it, or its report as `pre-existing`. Each other
+   Important finding of this row's mode goes to the reviewer with its
+   `id` and its answer:
+   - `resolved by a person`, when an evidence line records the
+     human's acceptance of it;
+   - otherwise its disposition from the latest
+     `Diff review findings answered` line that names it;
+   - otherwise `none`.
+3. **Dispatch the reviewer.** Spawn the bundled agent with the Agent
    tool, `subagent_type: review-diff`, passing the working context
    (absolute worktree path, branch, `<to>`), the diff path, the Plan's
    tasks and the Scope's acceptance criteria inline (each record named
    by its worktree path when it is a file there, or by its Linear issue
    identifier when it lives in Linear), the project rule documents
    (`AGENTS.md`, `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md`,
-   `REVIEW.md`), the mode (`general` for `QR`,
-   `security` for `QS`), and on a re-review the earlier Important
-   findings of that mode, each with its `id` and its disposition from
-   the Plan's latest `Diff review findings answered` line, or `none`
-   when that line leaves it out. Try `subagent-dispatch`, then
-   `sequential-inproc`. A `degraded` run reviews in this context,
-   which saw the delivery, so its evidence says so.
-3. **Add the harness's own reviewers.** Where the harness offers diff
+   `REVIEW.md`), the mode (`general` for `QR`, `security` for `QS`),
+   and on a re-review the earlier findings from step 2, saying the
+   range is new. Try `subagent-dispatch`, then `sequential-inproc`. A
+   `degraded` run reviews in this context, which saw the delivery, so
+   its evidence says so.
+4. **Add the harness's own reviewers.** Where the harness offers diff
    review commands, such as Claude Code's `/code-review` and
    `/security-review`, run them on the same range and fold their
-   findings into the row. The bundled agent's contract decides the
-   row, so one of their findings counts as Important once § 2
-   confirms it from the lines it cites.
+   findings into the row, each with an `id` and a severity as
+   `docs/FRAMEWORK.md § Diff Review Findings → Confirming a finding`
+   gives them. The bundled agent's contract decides the row.
 
 ## 2. Confirm the Important findings
 
-Check every `important` finding in the result, new or kept from an
-earlier review, per `docs/FRAMEWORK.md § Diff Review Findings →
-Confirming a finding`, in the delivery worktree at `<to>`. A finding
-the check does not confirm moves to the row's unconfirmed list with
-what the check showed.
+Check each newly reported `important` finding per
+`docs/FRAMEWORK.md § Diff Review Findings → Confirming a finding`, in
+the delivery worktree at `<to>`.
+
+When the check does not confirm one or more findings, dispatch the
+reviewer once more as in § 1 step 3, on the same diff, saying the
+range is the one the findings came from. Pass every Important finding
+of the review: each one the check did not confirm as `contested` with
+the lines the check read and what they showed, and each other one as
+`none`. A finding the reviewer leaves out of its answer is withdrawn
+and joins the row's unconfirmed list. One it keeps is the human's to
+decide (§ 5).
 
 ## 3. Map the result onto the row
 
@@ -69,14 +86,17 @@ Write the row's line with the dispatch mode and the reviewed range;
 its end revision is where the next review starts. Beneath it, write
 one line for each Important finding with its proof's kind and the
 check's result, one for each unconfirmed entry, and on a re-review one
-for each earlier finding with its disposition and what the review
-made of it.
+for each earlier finding with its answer and what the review made of
+it. A check's result is the `path:line` read, or the test and whether
+it passed; output from a check stays out of the record.
 
-A first review that confirms one finding:
+A first review that confirms one finding and sees the reviewer
+withdraw another:
 
 ```markdown
-    - QR: AI (`review-diff`, subagent-dispatch, a21fef5..1b3716e) — PARTIAL (1 important, 2 nit, 1 pre-existing, 1 unconfirmed)
-        - F1 important `src/pager.ts:31` last page dropped — proof: test, confirmed
+    - QR: AI (`review-diff`, subagent-dispatch, a21fef5..1b3716e) — PARTIAL (1 important, 2 nit, 1 pre-existing, 2 unconfirmed)
+        - F1 important `src/pager.ts:31` last page dropped — proof: trace, confirmed at `src/pager.ts:31`, `:44`
+        - F2 withdrawn `src/export.ts:12` header written twice — proof: trace, not confirmed: `src/export.ts:9` returns before the second write
         - U1 unconfirmed `src/cache.ts:40-88` an entry may outlive its record
 ```
 
@@ -89,19 +109,18 @@ The re-review, after `/spades:deliver` answered the finding:
 
 ## 5. A finding the human decides
 
-A finding is the human's to decide when the re-review kept it and its
-disposition was `escalated`, or `contested` with nothing cited
-(`docs/FRAMEWORK.md § Diff Review Findings → Findings the human
-decides`). Mark it `awaiting the human` on its evidence line and
-treat its row as a Human row: Step 5's hand-off names the row and
-each finding that awaits a decision.
+`docs/FRAMEWORK.md § Diff Review Findings → Findings the human
+decides` lists which findings these are. Mark each `awaiting the
+human` on its evidence line and treat its row as a Human row: Step 5's
+hand-off names the row and each finding that awaits a decision.
 
 On resume, ask one single-select question for each such finding,
-giving its message, its proof and its disposition: *Accept the change
-as it stands* / *Have it fixed* / *Not decided yet*. An acceptance
-carries the human's reason. Record the answer on the evidence line,
-then map the row as § 3 does: an accepted finding no longer counts,
-and one to be fixed is a confirmed Important finding.
+giving its message, its proof and the answer the reviewer kept it
+against: *Accept the change as it stands* / *Have it fixed* / *Not
+decided yet*. An acceptance carries the human's reason. Record the
+answer on the evidence line, then map the row as § 3 does: an accepted
+finding no longer counts, and one to be fixed is a confirmed Important
+finding.
 
 ```markdown
         - F2 escalated: "Is a 30-day retention default acceptable?" — accepted by <human>: matches the data policy

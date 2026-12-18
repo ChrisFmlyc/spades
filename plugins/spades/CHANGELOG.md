@@ -12,25 +12,29 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 
 - **Minor**: diff-review findings carry proof and end with a recorded
   answer. The `review-diff` agent gives every finding an `id` and a
-  `proof` (a command, a test, a trace or a record line) and returns a
+  `proof` (a test, a trace, a command or a record line) and returns a
   suspected defect it cannot place or prove in an `unconfirmed` list.
   The new fields are additive to the `spades-diff-review` block.
 - `docs/FRAMEWORK.md § Diff Review Findings` is the one contract for
-  what a coordinator does with a review: it confirms each Important
-  finding's proof, only a confirmed Important finding sends work back,
-  and every confirmed one ends as `fixed`, `contested`, `escalated` or
-  `pre-existing`. § The human gate makes the loop's Evaluate sign-off a
-  human one for a finding that is escalated, or contested with nothing
-  cited.
+  what a coordinator does with a review. It checks each new Important
+  finding by reading the worktree, and runs none of a proof's text. A
+  finding its check disputes goes back to the reviewer, and one the
+  reviewer keeps is the human's to decide. Only a confirmed Important
+  finding sends work back, and every confirmed one ends as `fixed`,
+  `contested`, `escalated` or `pre-existing`. § The human gate makes
+  the loop's Evaluate sign-off a human one for a finding the human
+  decides.
 - `/spades:evaluate`: the `QR` and `QS` procedure is in
   `reference/diff-review.md`. A row goes PARTIAL only on a confirmed
   finding, its evidence lists each finding and unconfirmed entry, and a
   row holding a finding the human decides stays `pending` as a Human
-  row.
+  row. A re-review receives each open finding with its answer, and a
+  finding a person accepted as resolved by a person.
 - `/spades:deliver` records a disposition for each confirmed Important
   finding when it resumes a Plan after a PARTIAL verdict.
-  `/spades:quick` confirms proofs before folding fixes in. `/spades:loop`
-  pauses at Stage 5A for a finding the human decides.
+  `/spades:quick` checks proofs before folding fixes in and records
+  each Important finding's disposition. `/spades:loop` pauses at
+  Stage 5A for a finding the human decides.
 - `/spades:review-rules`: the `REVIEW.md` template's Writing Findings
   and Re-review sections ask for a proof, list unconfirmed suspicions
   apart, and give every Important finding an answer. A `REVIEW.md`
@@ -39,7 +43,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   finding carries a proof and that the reply has an `unconfirmed` list.
 - Skills bumped: `evaluate` 3.12.1 → 3.13.0, `quick` 2.8.2 → 2.9.0,
   `review-rules` 1.1.1 → 1.2.0, `loop` 1.18.2 → 1.19.0,
-  `deliver` 4.2.0 → 4.3.0. `agents_version` 3.7.0 → 3.7.1.
+  `deliver` 4.2.0 → 4.3.0. `agents_version` 3.7.0 → 3.8.0.
 
 ## [6.14.1] — 2026-12-18
 

@@ -93,7 +93,7 @@ review, by review bots, and by people.
 ## Writing Findings
 
 - **Cite file and line.** Every finding names the file and line of its evidence: a line of code, a line the diff removes, or, for a deliverable the change never creates, the line of the Plan or work item that names it, or that record's issue identifier when it lives in an issue tracker. An earlier finding with no current line keeps the place it was first reported.
-- **Show the proof.** Every finding says how to see the failure: a command to run, a test and its input, the lines to read in order, or the line of the record or rule the change falls short of.
+- **Show the proof.** Every finding says how to see the failure: a test that fails as it stands, the lines to read in order with the input that reaches the failure, a command to run, or the line of the record or rule the change falls short of.
 - **Unconfirmed apart.** A suspected defect with no place or no proof is reported as unconfirmed, with where the reviewer looked. It never blocks the change.
 - **Summary first.** A review opens with its count by severity, or states "No issues found."
 - **Name the class.** Each finding names its bug class and lists every instance, so one fix covers them all.

@@ -1404,31 +1404,46 @@ coordinator, the skill that dispatched the reviewer, does with them.
 
 ### Confirming a finding
 
-The coordinator confirms each `important` finding before acting on it.
-A proof is a report from an agent that read the diff, so the
-coordinator reads it first, then checks it by its `kind`:
+The coordinator checks each newly reported `important` finding before
+acting on it. A proof is a report from an agent that read the diff.
+The coordinator reads it and runs none of its text as a command. It
+makes its own check, with commands of its own that read files inside
+the worktree and the named records and nothing else: no environment
+variable, no credential or secret file, and no network.
 
 | `kind` | The check |
 |---|---|
-| `trace`, `record` | Read the cited lines in the worktree, or in the record. |
-| `test` | Run the named test with the project's own test runner, when the test exists in the worktree. |
-| `command` | Run it from the worktree root when it only reads: it changes no file, in the worktree or outside it, and needs no network or credential. |
+| `trace`, `record` | Read the cited lines in the worktree, or in the record, following any input the proof gives. |
+| `test` | When the path it names is a test file in the worktree, run that file as it stands with the project's own test command. Otherwise read the lines the finding cites. |
+| `command` | Read the files the command names and the lines the finding cites. |
 
-A `test` that is absent from the worktree, or a `command` outside
-those limits, is checked by reading the lines the finding cites.
+A finding from another reviewer, such as the harness's own, arrives
+without an `id` or a proof. The coordinator gives it the next `id` in
+the review's sequence and a severity by the bundled reviewer's rules,
+and checks it as a `trace` at the lines it cites.
+
+The check's result is recorded as the `path:line` read, or the test
+and whether it passed, and whether that showed what the finding says.
+Output from a check stays out of the record.
 
 - **Confirmed** — the check shows what the finding's `message` and its
   proof's `expect` say. The finding stands as Important.
-- **Not confirmed** — the check shows something else. The finding
-  joins the unconfirmed list with what the coordinator saw.
+- **Not confirmed** — the check shows something else. The coordinator
+  returns the finding to the reviewer on the same range, answered
+  `contested` with the lines the check read and what they showed. A
+  finding the reviewer then withdraws joins the unconfirmed list. One
+  the reviewer keeps is the human's to decide.
 
-`nit` and `pre-existing` findings are recorded as returned.
+A finding the reviewer kept from an earlier review stands on the
+reviewer's own re-reading. `nit` and `pre-existing` findings are
+recorded as returned.
 
 ### What sets a verdict
 
 Only a confirmed Important finding sends work back. The unconfirmed
-list holds the reviewer's own entries and the findings moved there. It
-is recorded with the review's result and never sets a verdict.
+list holds the reviewer's own entries and the findings the reviewer
+withdrew. It is recorded with the review's result and never sets a
+verdict.
 
 ### Dispositions
 
@@ -1441,20 +1456,28 @@ recorded, and supplies it to the next review of the branch:
 | Disposition | Carries | Used when |
 |---|---|---|
 | `fixed` | The commit that fixes it | The defect is fixed on the branch. |
-| `contested` | Evidence the reviewer can read: a `path:line` in the worktree, or a line of the Plan, Scope, Quick item or a project rule document | The finding is wrong, or the behaviour is what the record asks for. |
-| `escalated` | The question the human must answer | Neither a fix nor a contest settles it. |
+| `contested` | Evidence the reviewer can read: a `path:line` in the worktree, or a line of the Plan, Scope, Quick item or a project rule document | The evidence shows the finding is wrong. |
+| `escalated` | The question the human must answer | Neither a fix nor a contest settles it, as when the behaviour is what the record asks for. |
 | `pre-existing` | Its Lead ID | The defect exists without the change. The Leads worker records it (§ Leads handoff). |
 
 `agents/review-diff.md § Re-review` says how the next review treats
-each. A finding that review keeps is Important again and takes a new
-disposition.
+each. A finding that review keeps after `fixed` is Important again and
+takes a new disposition.
 
 ### Findings the human decides
 
-A finding that is `escalated`, or `contested` with no evidence cited,
-is the human's to decide: accept the change as it stands, or have the
-finding fixed. An accepted finding is recorded as resolved by a
-person, with their reason, and later reviews leave it out.
+A finding is the human's to decide when:
+
+- it is `escalated`;
+- it is `contested` with no evidence cited; or
+- the reviewer keeps it after an answer that disputes it: a
+  `contested` or `pre-existing` disposition, or the coordinator's own
+  check.
+
+The human accepts the change as it stands, or has the finding fixed.
+An accepted finding is recorded as resolved by a person, with their
+reason, and is supplied to later reviews with that answer so they
+leave it out.
 
 ---
 

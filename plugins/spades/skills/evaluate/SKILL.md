@@ -117,8 +117,9 @@ that never saw the delivery. What the diff touches can add two more:
   that `REVIEW.md § Human Sign-off` reserves for a person.
 
 `QR` and `QS` are AI rows in every routing, because an independent
-reviewer is the check itself; `QH` is a Human row in every routing,
-and its presence makes an AI routing hybrid.
+reviewer is the check itself, and become Human rows while they hold a
+diff-review finding the human decides. `QH` is a Human row in every
+routing. A Human row among them makes an AI routing hybrid.
 
 The range under review ends at `HEAD` and starts where the latest
 `QR` evidence among the Scope's Plans ended, or at the Scope's
@@ -240,8 +241,7 @@ other AI rows so the review sees the final delivered state. **Read
 it**: it dispatches the reviewer, confirms each Important finding
 before the row can go PARTIAL, maps the result onto the row and
 records the evidence. A row it leaves `pending` holds a finding the
-human decides; that row joins the Human rows, and an `ai` routing
-becomes `hybrid`.
+human decides and joins the Human rows.
 
 Then:
 
@@ -259,6 +259,7 @@ The hand-off for a paused run:
 ○ Awaiting human verification on:
     - C2: Index updates within 5min — Manual against staging
     - C4: UI feels responsive — Local browser session
+    - QR: F2 `src/export.ts:12` header written twice — your decision: accept it or have it fixed
 
 When you've finished those, re-run:
   /spades:evaluate P-rag-pipeline-lookup-3HyD
