@@ -6,12 +6,12 @@ type: security
 area: plugins/spades/skills/quick/SKILL.md:103-133 (§ 3. Verify, fresh-context review steps 2-3); plugins/spades/skills/evaluate/reference/diff-review.md:34-45,69-84 (§ 1 step 3, § 3); plugins/spades/agents/review-diff.md:24-26 (`context-mismatch` reply)
 effort: small
 confidence: medium
-status: open
+status: closed
 created: 2026-12-18
 discovered_while: P-diff-review-proof-and-dispositions-j2Bl
 sightings: 1
 promoted_to:
-closed_reason:
+closed_reason: not worth it — the operator runs SPADES alone and does not treat a diff review that returns no complete answer as a defect to fix
 github_issue: https://github.com/ChrisFmlyc/spades/issues/151
 linear_issue_id:
 ---
@@ -30,3 +30,5 @@ Treat a first review with no complete answer as a stop: Quick takes the full loo
 
 ## History
 - 2026-12-18 — GitHub mirror created: issue #151 (https://github.com/ChrisFmlyc/spades/issues/151), labels spades:lead + security (both already in the repo); result verified by read-back of title, OPEN state, labels and body (Lead ID and context key P-diff-review-proof-and-dispositions-j2Bl/evaluation-3 present, body identical to the one sent); find_issue before the create returned no issue and after it returns #151 alone, once the search index caught up (the first re-run, seconds after the create, still returned none); worker-leads completion check for Evaluate, mirror created by worker-github-lead, dispatch mode subagent-dispatch.
+- 2026-12-18 — Closed: not worth it — the operator runs SPADES alone and does not treat a diff review that returns no complete answer as a defect to fix. The maintainer decided this on 2026-12-18 and authorised the closure, the GitHub issue included; it covers both halves of the Lead (Quick and Evaluate). Recorded through `/spades:leads --close` by worker-leads in the delivery worktree on feat/diff-review-findings-carry-proof at 2e3ee98affb86a4b01d15bee316b2f05bb81098d.
+- 2026-12-18 — GitHub mirror closed: issue #151 (https://github.com/ChrisFmlyc/spades/issues/151) received one comment giving the reason (https://github.com/ChrisFmlyc/spades/issues/151#issuecomment-7853769172) and was closed as not planned; result verified by read-back of state CLOSED, state reason NOT_PLANNED, closed at 2026-12-18T21:25:01Z, labels spades:lead + security kept, and the comment body identical to the one sent (the issue held no comment before it); written by worker-leads through `gh`.
