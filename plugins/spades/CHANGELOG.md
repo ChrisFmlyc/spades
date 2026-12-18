@@ -28,6 +28,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   passes the reason to `/spades:scope` so it opens the next message
   the human reads. The eval case found the reason missing from that
   message in two runs of three.
+- Skills bumped: `quick` 2.8.0 → 2.8.1
 
 ## [6.12.0] — 2026-12-04
 
