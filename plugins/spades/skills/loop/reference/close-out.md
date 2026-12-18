@@ -16,8 +16,7 @@ Pause numbers are those of [`../SKILL.md § Pauses`](../SKILL.md#pauses).
 ## Stage 9 — Deploy gate
 
 The merge triggered whatever this repo deploys. **Read
-[`finish-checks.md`](finish-checks.md) § Deploy
-gate for the probes.**
+[`finish-checks.md`](finish-checks.md) § Deploy gate for the probes.**
 
 - **No deployments configured** → record `Loop — deploy: not
   configured.` and continue. The FINISHED block shows it as such.
@@ -35,8 +34,9 @@ unexpectedly, a failure whose real cause is worth naming. Routine
 delivery is not a learning.
 
 - **Something to carry** → invoke **`/spades:learn`**, answering per
-  [`../SKILL.md § What you answer`](../SKILL.md#what-you-answer); wait for Learn's mandatory leads subagent handoff,
-  then append `Loop — learning captured: <path>.`
+  [`../SKILL.md § What you answer`](../SKILL.md#what-you-answer); wait
+  for Learn's mandatory leads subagent handoff, then append `Loop —
+  learning captured: <path>.`
 - **Nothing to carry** → append `Loop — learning declined: <one
   line>.`
 

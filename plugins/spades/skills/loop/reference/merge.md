@@ -152,9 +152,8 @@ its Pause 23 naming the PR's commits
 
 ### 3. Merge assertions
 
-**GitLab** — every assertion in
-[`finish-checks.md`](finish-checks.md) § Merge
-readiness, then zero unresolved threads, as below.
+**GitLab** — every assertion in [`finish-checks.md`](finish-checks.md)
+§ Merge readiness, then zero unresolved threads, as below.
 
 **GitHub:**
 

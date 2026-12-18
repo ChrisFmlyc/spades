@@ -10,13 +10,39 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 
 ## [6.14.0] — 2026-12-18
 
-- **Minor**: a new lint, `scripts/lint/lint-context-budgets.sh`, fails
-  CI when a `SKILL.md` is longer than 500 lines, a skill description
-  is longer than 500 characters, the consumer `AGENTS.md` block is
-  larger than 6,144 bytes, or a `reference/` file is not linked from
-  its `SKILL.md`. The limits are stated once, at the top of the
-  script; `PATTERNS.md` and the lint README point there.
-- Skills bumped: none
+- **Minor**: context budgets, checked by lint. A new lint,
+  `scripts/lint/lint-context-budgets.sh`, fails CI when a `SKILL.md` is
+  longer than 500 lines, a skill description is longer than 500
+  characters, the consumer `AGENTS.md` block is larger than 6,144
+  bytes, or a `reference/` file is not linked from its `SKILL.md`. The
+  limits are stated once, at the top of the script; `PATTERNS.md` and
+  the lint README point there.
+- `/spades:loop`: `SKILL.md` goes from 819 lines to 467. Stage 5 is in
+  `reference/evaluate-signoff.md`, Stage 8 in `reference/merge.md`,
+  Stages 9 to 14 in `reference/close-out.md`, and the finished gate
+  with its FINISHED block in `reference/finish-checks.md § FINISHED`.
+  `SKILL.md` routes to each and keeps Pre-flight, Loop state, Pauses
+  and Boundaries.
+- `/spades:setup`: `SKILL.md` goes from 527 lines to 456. Step 9's
+  config template is in `reference/config-file.md` and Step 16's
+  confirmation block in `reference/confirmation.md`.
+- The block `/spades:setup` writes into a consumer `AGENTS.md` goes
+  from 16,669 bytes to 5,940. It holds the loop and its ownership,
+  intake and the fast-track gate, the question-tool rule, the project
+  documents to read, the `repo` and `codereview` commands and the 24
+  skills by group, and cites the skill or `docs/FRAMEWORK.md` section
+  that owns each fuller contract. Re-run `/spades:setup` in a consumer
+  repo to re-stamp its block.
+- The four operating principles and their skill map are in
+  `docs/FRAMEWORK.md § The Six Phases → Operating principles`.
+- The descriptions of `architecture`, `setup`, `anti-patterns`,
+  `close`, `review`, `quick`, `review-rules`, `leads`, `research` and
+  `loop` are each within 500 characters.
+- Skills bumped: `anti-patterns` 1.5.7 → 1.5.8, `architecture` 1.4.6 →
+  1.4.7, `close` 4.17.0 → 4.17.1, `leads` 3.5.1 → 3.5.2, `loop` 1.18.1
+  → 1.18.2, `quick` 2.8.1 → 2.8.2, `research` 2.3.5 → 2.3.6, `review`
+  3.9.8 → 3.9.9, `review-rules` 1.1.0 → 1.1.1, `setup` 4.17.0 → 4.17.1
+- agents_version 3.6.1 → 3.7.0
 
 ## [6.13.2] — 2026-12-18
 
