@@ -1,7 +1,7 @@
 ---
 name: review
-description: Provides an independent second opinion on a SPADES Scope, Plan, or both. Spawns a PANEL of four persona subagents in parallel (scope-guardian, architecture-strategist, security-lens, adversarial-reviewer), merges their structured findings, and presents a single tiered report. Saves the report under `.spades/reviews/` and, for a Plan, stamps the finding counts on that Plan's frontmatter. Use when someone wants a Scope or Plan reviewed or challenged ("review this Scope", "review P-…", "second opinion on this Plan", "outside view on this Scope", "challenge this Plan"), or when offered during /spades:approve. Non-blocking, so it informs the human but never gates shipping.
-version: 3.9.8
+description: Provides an independent second opinion on a SPADES Scope, Plan, or both. Spawns a panel of four persona subagents in parallel, merges their findings into one tiered report under `.spades/reviews/` and, for a Plan, stamps the finding counts on its frontmatter. Use when someone says "review this Scope", "review P-…", "second opinion on this Plan", "challenge this Plan", or when offered during /spades:approve. Advisory, so it never gates shipping.
+version: 3.9.9
 ---
 
 # /spades:review

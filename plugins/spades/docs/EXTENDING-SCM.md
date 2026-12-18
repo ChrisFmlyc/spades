@@ -142,7 +142,8 @@ touches:
    field mapping (state, merge SHA, merged by, merged at, head SHA),
    and a row in § The `Shipped` marker.
 3. **`/spades:setup` Step 3** — an option, the probe, and the
-   install + auth guide below; Step 7 writes the config block.
+   install + auth guide below; Step 9 writes the config block from
+   `skills/setup/reference/config-file.md`.
 4. **`/spades:ship`** — a driver file `skills/ship/scm-<name>.md`
    mirroring `scm-github.md` / `scm-gitlab.md`, and its route in
    Step 3 A.
@@ -155,8 +156,7 @@ touches:
    deploy and FINISHED probes in `skills/loop/reference/`, and how
    review bots are handled when `/codereview:loop` doesn't support the
    host.
-8. **`AGENTS.md`** and **`skills/setup/reference/agents-md-block.md`**
-   — the SCM list under Phase 6 (Ship).
+8. **`AGENTS.md`** — the SCM list under Phase 6 (Ship).
 9. **Tests** — tag every command snippet with
    `<!-- scm-test: <name> -->` and add recorded-output cases under
    `tests/fixtures/scm/` for `scripts/test/scm-snippets.sh`, including
@@ -214,7 +214,7 @@ checked against the others in the same PR (the repo-root `AGENTS.md`,
 
 | Flow | Files | Per-driver part |
 |---|---|---|
-| Setup | `skills/setup/SKILL.md` Steps 3 to 5 and 9 | the option, probe, install guide and config block; which review and security tools the host is offered |
+| Setup | `skills/setup/SKILL.md` Steps 3 to 5 and 9, `skills/setup/reference/config-file.md`, `skills/setup/reference/gitlab.md` | the option, probe, install guide and config block; which review and security tools the host is offered |
 | Operation commands | `docs/FRAMEWORK.md § SCM Drivers` | a column per review host; local-git has none |
 | Ship | `skills/ship/SKILL.md` Step 3 A | `scm-local-git.md`, `scm-github.md`, `scm-gitlab.md` |
 | Quick | `skills/quick/SKILL.md` | a publish paragraph per driver |

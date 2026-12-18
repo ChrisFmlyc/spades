@@ -37,7 +37,10 @@ get human approval before deviating.
   - **`reference/<name>.md`** holds material the skill reads on
     demand — one mutually-exclusive branch of a flow, a long output
     format, a per-SCM driver. This is what keeps a SKILL.md body
-    under 500 lines without deleting content.
+    within its line limit without deleting content. The limits on a
+    SKILL.md, a skill description and the consumer `AGENTS.md` block
+    are the named values at the top of
+    `scripts/lint/lint-context-budgets.sh`, which fails CI over them.
 
   Two rules bind any `reference/` file, both from the official Agent
   Skills guidance:
@@ -67,7 +70,7 @@ spades/                                       # repo root (this repo)
         ├── skills/<name>/
         │   ├── SKILL.md                      # one directory per skill (24 skills)
         │   ├── template.html                 # HTML-mode render target (producing skills)
-        │   └── reference/<name>.md           # read on demand; keeps SKILL.md under 500 lines
+        │   └── reference/<name>.md           # read on demand; keeps SKILL.md within its line limit
         ├── agents/<name>.md                  # subagent definitions (4 panel reviewers, diff reviewer, researcher)
         ├── docs/
         │   ├── FRAMEWORK.md                  # canonical framework reference

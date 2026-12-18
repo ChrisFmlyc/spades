@@ -1,7 +1,7 @@
 ---
 name: review-rules
-description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, how findings cite file and line, re-review limits, and which paths need a person's sign-off). Starts from SPADES defaults the human tunes. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", "stop the review bot nitpicking", "skip these paths in code review", or when REVIEW.md is missing or flagged stale. Requires the human's confirmation before recording each section. A second opinion on a Scope or Plan is /spades:review.
-version: 1.1.0
+description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, how findings cite file and line, re-review limits, and the paths a person signs off). Starts from SPADES defaults the human tunes, and requires their confirmation before recording each section. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
+version: 1.1.1
 ---
 
 # /spades:review-rules

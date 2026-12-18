@@ -37,6 +37,33 @@ different reviewers, cadences and success conditions. Ship covers PR review
 and merge for code, and publication or evidence of completion for non-code
 deliverables.
 
+### Operating principles
+
+Four principles guide the phases and skills:
+
+1. **Collaborate.** Humans and AI develop the work through conversation.
+   Scope, Plan, and Approve are explicit collaboration gates — the
+   AI proposes structure; the human owns intent and acceptance.
+   `/spades:review` exists to broaden collaboration with multiple
+   perspectives (four reviewer personas) on demand.
+2. **Deliver.** Deliver builds the output; shipment is complete when
+   code is merged, an artefact is recorded or an action is evidenced.
+   `/spades:quick` handles small work that meets the fast-track criteria.
+3. **Reflect.** Evaluate records PASS / PARTIAL / FAIL with reasoning
+   for every Plan, giving later work an evaluation record to consult.
+4. **Improve.** `/spades:learn` records lessons; `/spades:leads` tracks
+   out-of-scope discoveries. INTENT, ARCHITECTURE,
+   PATTERNS, ANTI-PATTERNS, REVIEW all carry a `last_reviewed` field and
+   get refreshed when reality drifts. Drift between docs and code
+   is a signal to act.
+
+| Principle | Where it lives |
+|-----------|----------------|
+| Collaborate | Scope, Plan, Approve, Review |
+| Deliver | Deliver, Ship, Close, Quick, Loop |
+| Reflect | Evaluate, Status, List |
+| Improve | Learn, Leads, Intent / Architecture / Patterns / Anti-Patterns / Review Rules refresh |
+
 ---
 
 ## Hierarchy: Project → Scope → Plan

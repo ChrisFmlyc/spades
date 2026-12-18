@@ -1,7 +1,7 @@
 ---
 name: quick
-description: Delivers trivial work through the SPADES fast-track path — tiny bug fixes, one-line tweaks, config nudges, docs typos, and other changes too small for the full SPADES loop. Use when a requested change passes every fast-track gate criterion below, when someone asks for "the SPADES quick path" or "a quick SPADES fix", or when you would otherwise invoke /spades:scope for such a change. Work that touches architecture, auth or schemas, makes public API or interface breaking changes, or needs more than one focused commit, takes the full loop via /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
-version: 2.8.1
+description: Delivers trivial work through the SPADES fast-track path — small fixes, one-line tweaks and docs typos that pass every fast-track gate criterion. Use when a requested change passes the gate, or when someone asks for "the SPADES quick path" or "a quick SPADES fix". Work that touches architecture, auth or schemas, breaks a public API, or needs more than one commit takes /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
+version: 2.8.2
 ---
 
 # /spades:quick

@@ -1,7 +1,7 @@
 ---
 name: close
-description: Closes a Plan, Scope, Project, Objective, or Quick item through its matching lifecycle flow. Asks the human to finalise as shipped/done/archived/complete, reject a Plan, or abandon a Scope, Project, or Objective; Quick items follow their verified PR state. Flags `--reject "reason"` and `--abandon "reason"` skip the menu with the supplied reason. Records the result on the default branch through a bookkeeping pull request (a merge request on GitLab) that it commits, pushes and opens, using the `repo` plugin. Use whenever someone asks to close a SPADES item — "close this Plan", "close this Scope", "close P-…", "close S-…", "close O-…", "close Q-…", "complete this objective", "abandon this scope", "reject this plan" — or says a Quick item's PR or MR closed without merging.
-version: 4.17.0
+description: Closes a SPADES Plan, Scope, Project, Objective or Quick item. Finalises it as shipped, done, archived or complete, rejects a Plan, or abandons a Scope, Project or Objective. Records the result on the default branch through a bookkeeping pull request (a merge request on GitLab) that it commits, pushes and opens. Use when someone says "close this Plan", "close S-…", "complete this objective", "abandon this scope", "reject this plan", or that a Quick item's PR or MR closed without merging.
+version: 4.17.1
 ---
 
 # /spades:close
