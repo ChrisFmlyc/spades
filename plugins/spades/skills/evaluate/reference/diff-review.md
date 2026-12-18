@@ -20,8 +20,8 @@ confirmed and answered; this file applies it to a verification row.
 2. **Gather the earlier findings.** Read the `QR` and `QS` evidence
    lines and the `Diff review findings answered` lines of every Plan
    in the Scope. Where they hold a finding of this row's mode, the
-   review is a re-review: note the highest `id` they hold for the
-   mode, settled findings included. An Important finding is settled
+   review is a re-review: note the highest `id` the row lines record
+   for the mode. An Important finding is settled
    once an evidence line records its fix as verified, the reviewer's
    withdrawal of it, or its report as `pre-existing`. Each other
    Important finding of the mode goes to the reviewer with its `id`
@@ -60,11 +60,20 @@ When the check does not confirm one or more findings, dispatch the
 reviewer once more as § 1 step 3 does, on the same diff, saying the
 range is the one the findings came from. Pass those findings alone,
 each `contested` with the lines the check read and what they showed.
-A disputed finding that the reviewer's complete answer leaves out is
-withdrawn and joins the row's unconfirmed list. It is the human's to
-decide (§ 5) when the reviewer keeps it, and when no complete answer
-comes back from a separate context: the dispatch fails, the answer is
-a `context-mismatch`, or the run is `degraded`.
+
+`docs/FRAMEWORK.md § Diff Review Findings → Findings the human
+decides` says when a disputing answer settles a finding. Apply it to
+the check here, and on a re-review to each earlier finding answered
+`contested` or `pre-existing`. A complete answer from a separate
+context is the reviewer's `spades-diff-review` block from a
+`subagent-dispatch` or `sequential-inproc` run; a failed dispatch, a
+`context-mismatch` reply and a `degraded` run give none.
+
+- A finding settled after the check disputed it joins the row's
+  unconfirmed list.
+- A finding left unsettled is the human's to decide (§ 5).
+- An earlier finding the reviewer keeps after `fixed` or `none` counts
+  as confirmed.
 
 ## 3. Map the result onto the row
 
@@ -85,8 +94,10 @@ a `context-mismatch`, or the run is `degraded`.
 
 ## 4. Record the evidence
 
-Write the row's line with the dispatch mode and the reviewed range;
-its end revision is where the next review starts. Beneath it, write
+Write the row's line with the dispatch mode, the reviewed range and
+the highest `id` the mode has used, whatever that finding's severity.
+The range's end revision is where the next review starts. Beneath it,
+write
 one line for each Important finding with its proof's kind and the
 check's result, one for each unconfirmed entry, and on a re-review one
 for each earlier finding with its answer and what the review made of
@@ -97,7 +108,7 @@ A first review that confirms one finding and sees the reviewer
 withdraw another:
 
 ```markdown
-    - QR: AI (`review-diff`, subagent-dispatch, a21fef5..1b3716e) — PARTIAL (1 important, 2 nit, 1 pre-existing, 2 unconfirmed)
+    - QR: AI (`review-diff`, subagent-dispatch, a21fef5..1b3716e) — PARTIAL (1 important, 2 nit, 1 pre-existing, 2 unconfirmed; ids to F5)
         - F1 important `src/pager.ts:31` last page dropped — proof: trace, confirmed at `src/pager.ts:31`, `:44`
         - F2 withdrawn `src/export.ts:12` header written twice — proof: trace, not confirmed: `src/export.ts:9` returns before the second write
         - U1 unconfirmed `src/cache.ts:40-88` an entry may outlive its record
@@ -106,7 +117,7 @@ withdraw another:
 The re-review, after `/spades:deliver` answered the finding:
 
 ```markdown
-    - QR: AI (`review-diff`, subagent-dispatch, 1b3716e..3b097be) — PASS (0 important, 0 nit, 0 pre-existing, 0 unconfirmed)
+    - QR: AI (`review-diff`, subagent-dispatch, 1b3716e..3b097be) — PASS (0 important, 0 nit, 0 pre-existing, 0 unconfirmed; ids to F5)
         - F1 fixed: 3b097be — fix verified
 ```
 

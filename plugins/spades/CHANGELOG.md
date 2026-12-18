@@ -18,9 +18,10 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - `docs/FRAMEWORK.md § Diff Review Findings` is the one contract for
   what a coordinator does with a review. It checks each new Important
   finding by reading the worktree, and runs none of a proof's text. A
-  finding its check disputes goes back to the reviewer: a
-  separate-context reviewer's complete answer withdraws it, and
-  otherwise it is the human's to decide. Only a confirmed Important
+  finding disputed by that check, or by a `contested` or
+  `pre-existing` answer, is settled only by a separate-context
+  reviewer's complete answer that leaves it out; otherwise it is the
+  human's to decide. Only a confirmed Important
   finding sends work back, and every confirmed one ends as `fixed`,
   `contested`, `escalated` or `pre-existing`. § The human gate makes
   the loop's Evaluate sign-off a human one for a finding the human

@@ -1429,12 +1429,10 @@ the record.
 - **Confirmed** — the check shows what the finding's `message` and its
   proof's `expect` say. The finding stands as Important.
 - **Not confirmed** — the check shows something else. The coordinator
-  returns the finding to the reviewer on the same range, answered
-  `contested` with the lines the check read and what they showed. The
-  finding is withdrawn, and joins the unconfirmed list, when a
-  reviewer running in a context separate from the delivery returns a
-  complete answer that leaves it out. In every other case it is the
-  human's to decide.
+  returns the finding to the reviewer, answered `contested` with the
+  lines the check read and what they showed. § Findings the human
+  decides says when that settles it; a finding so withdrawn joins the
+  unconfirmed list.
 
 A finding the reviewer kept from an earlier review counts as
 confirmed, on the reviewer's own re-reading. `nit` and `pre-existing`
@@ -1472,15 +1470,18 @@ takes a new disposition.
 
 ### Findings the human decides
 
+Three answers dispute a finding: the coordinator's check, a
+`contested` disposition and a `pre-existing` disposition. A disputing
+answer settles the finding only when a reviewer running in a context
+separate from the delivery returns a complete answer that leaves the
+finding out or reports it as `pre-existing`.
+
 A finding is the human's to decide when:
 
 - it is `escalated`;
-- it is `contested` with no evidence cited;
-- the reviewer keeps it after an answer that disputes it: a
-  `contested` or `pre-existing` disposition, or the coordinator's own
-  check; or
-- the coordinator's check disputes it and no separate-context reviewer
-  returns a complete answer on it.
+- it is `contested` with no evidence cited; or
+- a disputing answer has not settled it: the reviewer keeps it, or no
+  separate-context reviewer returns a complete answer on it.
 
 The human accepts the change as it stands, or has the finding fixed.
 An accepted finding is recorded as resolved by a person, with their
