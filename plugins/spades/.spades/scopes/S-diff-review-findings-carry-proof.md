@@ -2,7 +2,7 @@
 id: S-diff-review-findings-carry-proof
 title: "Diff-review findings carry proof"
 project: spades-framework
-status: delivering
+status: shipping
 branch: feat/diff-review-findings-carry-proof
 base_commit: bead77c5d2d7652773f3e77473ca802e5ff0e3de
 type: feature

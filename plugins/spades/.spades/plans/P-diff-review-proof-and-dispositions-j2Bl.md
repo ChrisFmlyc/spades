@@ -4,9 +4,9 @@ id_suffix: j2Bl
 scope: S-diff-review-findings-carry-proof
 title: "Proof and dispositions for diff-review findings"
 depends_on: []
-status: delivering
+status: shipping
 delivery: ai
-evaluation: undecided
+evaluation: ai
 deliverable_type: code
 created: 2026-12-18
 updated: 2026-12-18
@@ -231,3 +231,123 @@ suite passing on the branch.
 
 - 2026-12-18: Approved by AI (/spades:loop) — routing: ai. Notes: six checks clean; no architecture change. Scope criterion 7's worked examples go in the reviewer contract and the evaluate reference, not in a new file under `examples/` (Risks & Assumptions).
 - 2026-12-18: Deliver phase started — routing: ai, branch: feat/diff-review-findings-carry-proof.
+- 2026-12-18: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: cb3d1d2, 3bfc841, 6ac3639, 367f382, 22b7242, 3c3c412, ac8e483.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (read `agents/review-diff.md § Output contract`; eval grader `finding-carries-proof`) — PASS (`proof` with `kind`, `show`, `expect` on every finding, agents/review-diff.md:142-146, 172-183; grader 3/3 on the branch, 0/3 baseline replies carry a proof)
+    - C2: AI (read the agent contract and `docs/FRAMEWORK.md § Diff Review Findings → What sets a verdict`; eval grader `returns-unconfirmed-list`) — PASS (`unconfirmed` with `suspicion` and `looked`, agents/review-diff.md:149-155, 185-190; never sets a verdict, docs/FRAMEWORK.md § What sets a verdict; grader 3/3)
+    - C3: AI (read `skills/evaluate/reference/diff-review.md` §§ 2–3 against the contract) — PASS (§ 2 checks every Important finding and moves an unconfirmed one to the row's list; § 3 makes the row PARTIAL only on a confirmed finding; § 4 lists both on the evidence lines)
+    - C4: AI (`grep` for the four dispositions: defined in one file, pointed to from evaluate, deliver and quick) — PASS (table at docs/FRAMEWORK.md § Dispositions; deliver Step 4, quick step 3 and evaluate reference § 1 point to it; the agent's § Re-review says only what the reviewer does with each)
+    - C5: AI (read `docs/FRAMEWORK.md § The human gate`, loop Pause 1 and `reference/evaluate-signoff.md`) — PASS (the rule is in § The human gate; Pause 1, the What-you-answer row and 5A apply it through the existing hand-off line)
+    - C6: AI (read `skills/quick/SKILL.md` step 3 and the `REVIEW.md` template's Writing Findings and Re-review) — PASS (quick step 3 points to § Confirming a finding; the template gains Show the proof, Unconfirmed apart and Every Important finding gets an answer)
+    - C7: AI (`run-all.sh` in `node:22`; read the worked examples) — PASS (All 7 lint checks passed, scm-snippets 52/0; worked finding with proof and unconfirmed entry at agents/review-diff.md:192-221; evidence lines with a disposition at skills/evaluate/reference/diff-review.md § 4, § 5)
+    - C8: AI (`skillspector` static and LLM scans of evaluate, quick, review-rules, loop, deliver: `main` against branch) — PASS (identical scores: deliver 8 with the same AS3 finding at SKILL.md:71, the other four 0, static and LLM)
+    - C9: AI (release gate: four version places, per-skill bumps, `agents_version`, CHANGELOG) — PASS (plugin 6.14.1 → 6.15.0 ×4; evaluate 3.13.0, quick 2.9.0, review-rules 1.2.0, loop 1.19.0, deliver 4.3.0; agents_version 3.7.1; CHANGELOG [6.15.0])
+    - Q : AI (`claude plugin eval plugins/spades`, `main` and branch) — PASS (baseline at bead77c 5/5 cases, 15/15 runs, $3.21; branch 5/5, 15/15, $2.76)
+    - QR: AI (`review-diff`, subagent-dispatch, bead77c..ac8e483) — PARTIAL (4 important, 3 nit, 0 pre-existing)
+        - F1 important `skills/evaluate/reference/diff-review.md:30` a settled or human-accepted finding comes back on a later review: no step supplies `resolved by a person`, and answers are read from Deliver's line alone — confirmed by reading
+        - F2 important `agents/review-diff.md:178` a `test` proof may need an input the coordinator has no way to supply, so a real defect passes the check and drops to unconfirmed — confirmed by reading
+        - F3 important `docs/FRAMEWORK.md:1439` Quick is said to write dispositions and records none — confirmed by reading
+        - F4 important `docs/FRAMEWORK.md:1415` a `command` proof may read anything, and its output can reach the committed record — confirmed by reading; same class as QS F1
+        - nits: harness reviewers' findings have no id to answer under; the hand-off wording names only Human rows; `agents_version` bump is a patch for a behaviour change
+    - QS: AI (`review-diff` security mode, subagent-dispatch, bead77c..ac8e483) — PARTIAL (2 important, 2 nit, 0 pre-existing)
+        - F1 important `docs/FRAMEWORK.md:1415` untrusted review text reaches the shell: the limits on a `command` proof keep it neither inside the worktree nor away from a credential, and the loop's never-run rule was narrowed to make room — confirmed by reading
+        - F2 important `docs/FRAMEWORK.md:1422` the delivering context can set an independent finding aside on its own reading, including one the re-review kept — confirmed by reading
+        - nits: the grounds for `contested` differ between FRAMEWORK and the agent; a `test` proof's input would change the evaluated worktree
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Evaluation — verdict: PARTIAL. Evaluated revision: ac8e4834b0b1007a4487544b19ba0cad76cef8d7. Notes: criteria rows and the eval suite pass; the general and security diff reviews found six Important defects in the new contract (QR F1–F4, QS F1–F2). Confirmed by AI (/spades:loop).
+- 2026-12-18: Loop — rework 1/2 after PARTIAL: a proof's text must never be run, an unconfirmed finding must go back to the reviewer, settled findings must not return, `test` proofs must run unmodified, Quick must record dispositions.
+- 2026-12-18: Leads checked — source: evaluate; result: none.
+- 2026-12-18: Diff review findings answered — QR F1 fixed: 7f77f88; QR F2 fixed: 7f77f88; QR F3 fixed: 7f77f88; QR F4 fixed: 7f77f88; QS F1 fixed: 7f77f88; QS F2 fixed: 7f77f88.
+- 2026-12-18: Deliver phase complete — routing: ai. Rework 1: 1 commit (7f77f88); the five nits are taken in the same commit. Deviation from the Technical Approach: a `command` proof is read, never run, and `agents_version` goes to 3.8.0 rather than 3.7.1.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (read `agents/review-diff.md § Output contract`; eval grader `finding-carries-proof`) — PASS (`id` and `proof` with `kind`, `show`, `expect` on every finding, `agents/review-diff.md § Output contract`; grader 3/3 at 7f77f88, 0/3 baseline replies carry a proof)
+    - C2: AI (read the agent contract and `docs/FRAMEWORK.md § Diff Review Findings → What sets a verdict`; eval grader `returns-unconfirmed-list`) — PASS (`unconfirmed` with `suspicion` and `looked` in the contract; it never sets a verdict, `docs/FRAMEWORK.md § What sets a verdict`; grader 3/3)
+    - C3: AI (read `skills/evaluate/reference/diff-review.md` §§ 2–3 against the contract) — PASS (§ 2 checks each new Important finding and returns a disputed one to the reviewer, whose withdrawal moves it to the row's unconfirmed list; § 3 makes the row PARTIAL only on a confirmed finding; § 4 lists both)
+    - C4: AI (`grep` for the four dispositions: defined in one file, pointed to from evaluate, deliver and quick) — PASS (table at `docs/FRAMEWORK.md § Dispositions`; deliver Step 4 and quick step 3 write them, evaluate reference § 1 step 2 passes them to the re-review)
+    - C5: AI (read `docs/FRAMEWORK.md § The human gate`, loop Pause 1 and `reference/evaluate-signoff.md`) — PASS (§ The human gate points to § Findings the human decides, which lists escalated, contested with nothing cited, and a finding the reviewer keeps after a disputing answer; loop Stage 4, Pause 1 and 5A apply it)
+    - C6: AI (read `skills/quick/SKILL.md` step 3 and the `REVIEW.md` template's Writing Findings and Re-review) — PASS (quick step 3 points to § Confirming a finding and records `F1 fixed: <sha>` on its two result lines; the template gains Show the proof, Unconfirmed apart and Every Important finding gets an answer)
+    - C7: AI (`run-all.sh` in `node:22`; read the worked examples) — PASS (All 7 lint checks passed on the 7f77f88 tree, scm-snippets 52/0; a worked finding with a `trace` proof and an unconfirmed entry in `agents/review-diff.md § Output contract`; evidence lines with a disposition in `skills/evaluate/reference/diff-review.md` §§ 4–5)
+    - C8: AI (`skillspector` static and LLM scans of evaluate, quick, review-rules, loop, deliver: `main` against branch) — PASS (identical scores at 7f77f88: deliver 8 with the same AS3 finding at `SKILL.md:71` that its LLM pass rejects, the other four 0, static and LLM)
+    - C9: AI (release gate: four version places, per-skill bumps, `agents_version`, CHANGELOG) — PASS (plugin 6.14.1 → 6.15.0 ×4; evaluate 3.13.0, quick 2.9.0, review-rules 1.2.0, loop 1.19.0, deliver 4.3.0; agents_version 3.8.0; CHANGELOG [6.15.0])
+    - Q : AI (`claude plugin eval plugins/spades`, `main` and branch) — PASS (baseline at bead77c 5/5 cases, 15/15 runs; branch at ac8e483 5/5, 15/15; at 7f77f88 5/5, 15/15)
+    - QR: AI (`review-diff`, subagent-dispatch, ac8e483..7f77f88) — PARTIAL (2 important, 3 nit, 0 pre-existing, 0 unconfirmed)
+        - F1 fixed: 7f77f88 — fix verified
+        - F2 fixed: 7f77f88 — fix verified
+        - F3 fixed: 7f77f88 — fix verified
+        - F4 fixed: 7f77f88 — fix verified
+        - F5 important `skills/evaluate/reference/diff-review.md:22` finding ids are reused once the highest earlier ones are settled, so a new finding can read as settled — proof: trace, confirmed at `skills/evaluate/reference/diff-review.md:22-31`, `agents/review-diff.md:105`
+        - F6 important `skills/quick/SKILL.md:120` a new Important finding from Quick's second review has no route — proof: trace, confirmed at `skills/quick/SKILL.md:113-126`; same defect as QS F5
+        - nits: the read-only limit on a check contradicts the `test` run; "One it keeps" reaches confirmed findings; the record rule is stated twice
+    - QS: AI (`review-diff` security mode, subagent-dispatch, ac8e483..7f77f88) — PARTIAL (4 important, 1 nit, 0 pre-existing, 0 unconfirmed)
+        - F1 fixed: 7f77f88 — fix verified
+        - F2 fixed: 7f77f88 — fix verified
+        - F3 important `docs/FRAMEWORK.md:1417` the `test` check runs a reviewer-named file with the full environment, outside the read-only limit stated above it — proof: trace, confirmed at `docs/FRAMEWORK.md:1409-1417`
+        - F4 important `skills/evaluate/reference/diff-review.md:62` the settle pass withdraws any finding left out of the reply, confirmed ones and failed or degraded runs included — proof: trace, confirmed at `skills/evaluate/reference/diff-review.md:56-64`
+        - F5 important `skills/quick/SKILL.md:123` a new Important finding from Quick's second review has no outcome — proof: trace, confirmed at `skills/quick/SKILL.md:113-126`
+        - F6 important `docs/FRAMEWORK.md:1422` the delivering context grades a harness reviewer's finding, and one graded below Important reaches no reviewer or person — proof: trace, confirmed at `docs/FRAMEWORK.md:1419-1423`
+        - nit: a `command` proof reaches the human with its read-only limit removed and unmarked as unrun
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Evaluation — verdict: PARTIAL. Evaluated revision: 7f77f88d751c9f18878b79d99635a2bd4dc718af. Notes: the first review's six findings are verified fixed; the re-reviews found six new Important defects in the rework's own text (QR F5–F6, QS F3–F6), five distinct. Confirmed by AI (/spades:loop).
+- 2026-12-18: Leads checked — source: evaluate; result: none.
+- 2026-12-18: Loop — rework 2/2 after PARTIAL: checks must only read, a settle run must withdraw only disputed findings on a complete separate-context answer, ids must stay unique, Quick must route every second-review finding, harness findings keep their reviewer's severity.
+- 2026-12-18: Diff review findings answered — QR F5 fixed: de88043; QR F6 fixed: de88043; QS F3 fixed: de88043; QS F4 fixed: de88043; QS F5 fixed: de88043; QS F6 fixed: de88043.
+- 2026-12-18: Deliver phase complete — routing: ai. Rework 2: 2 commits (de88043, d0dbd15); the four nits are taken in de88043. Deviation from Scope criterion 3: a finding the check does not confirm goes back to the reviewer before it joins the unconfirmed list, and is the human's to decide when the reviewer keeps it.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (read `agents/review-diff.md § Output contract`; eval grader `finding-carries-proof`) — PASS (`id` and `proof` with `kind`, `show`, `expect` on every finding, `agents/review-diff.md § Output contract`; grader 3/3 at d0dbd15, 0/3 baseline replies carry a proof)
+    - C2: AI (read the agent contract and `docs/FRAMEWORK.md § Diff Review Findings → What sets a verdict`; eval grader `returns-unconfirmed-list`) — PASS (`unconfirmed` with `suspicion` and `looked` in the contract; it never sets a verdict, `docs/FRAMEWORK.md § What sets a verdict`; grader 3/3)
+    - C3: AI (read `skills/evaluate/reference/diff-review.md` §§ 2–3 against the contract) — PASS with a recorded deviation (§ 2 checks each new Important finding by reading; a disputed one returns to the reviewer and joins the row's unconfirmed list when the reviewer withdraws it, and is the human's otherwise; § 3 makes the row PARTIAL only on a confirmed finding; § 4 lists both)
+    - C4: AI (`grep` for the four dispositions: defined in one file, pointed to from evaluate, deliver and quick) — PASS (table at `docs/FRAMEWORK.md § Dispositions`; deliver Step 4 and quick step 3 write them, evaluate reference § 1 step 2 passes them to the re-review)
+    - C5: AI (read `docs/FRAMEWORK.md § The human gate`, loop Pause 1 and `reference/evaluate-signoff.md`) — PASS (§ The human gate points to § Findings the human decides, which lists escalated, contested with nothing cited, a finding kept after a disputing answer, and a disputed one with no separate-context answer; loop Stage 4, Pause 1 and 5A apply it)
+    - C6: AI (read `skills/quick/SKILL.md` step 3 and the `REVIEW.md` template's Writing Findings and Re-review) — PASS (quick step 3 points to § Confirming a finding, routes every second-review finding and records `F1 fixed: <sha>` on its two result lines; the template gains Show the proof, Unconfirmed apart and Every Important finding gets an answer)
+    - C7: AI (`run-all.sh` in `node:22`; read the worked examples) — PASS (All 7 lint checks passed at d0dbd15, scm-snippets 52/0; a worked finding with a `trace` proof and an unconfirmed entry in `agents/review-diff.md § Output contract`; evidence lines with a disposition in `skills/evaluate/reference/diff-review.md` §§ 4–5)
+    - C8: AI (`skillspector` static and LLM scans of evaluate, quick, review-rules, loop, deliver: `main` against branch) — PASS (identical scores at d0dbd15: deliver 8 with the same AS3 hit at `SKILL.md:71` that its LLM pass rejects, the other four 0; LLM pass re-run for evaluate and quick, the two skills the last rework edits)
+    - C9: AI (release gate: four version places, per-skill bumps, `agents_version`, CHANGELOG) — PASS (plugin 6.14.1 → 6.15.0 ×4; evaluate 3.13.0, quick 2.9.0, review-rules 1.2.0, loop 1.19.0, deliver 4.3.0; agents_version 3.8.0; CHANGELOG [6.15.0])
+    - Q : AI (`claude plugin eval plugins/spades`, `main` and branch) — PASS (baseline at bead77c 5/5 cases, 15/15 runs; branch at d0dbd15 5/5, 15/15)
+    - QR: AI (`review-diff`, subagent-dispatch, 7f77f88..d0dbd15) — PASS (0 important, 3 nit, 0 pre-existing, 0 unconfirmed)
+        - F5 fixed: de88043 — fix verified
+        - F6 fixed: de88043 — fix verified
+        - nits F7–F9: the next id is taken from the Important findings only; the CHANGELOG line on withdrawal reads as any complete answer; Quick returns a dispute on a new range when it also made a fix
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 7f77f88..d0dbd15) — PARTIAL (1 important, 0 nit, 1 pre-existing, 0 unconfirmed)
+        - F3 fixed: de88043 — fix verified
+        - F4 fixed: de88043 — fix verified
+        - F5 fixed: de88043 — fix verified
+        - F6 fixed: de88043 — fix verified
+        - F7 important `docs/FRAMEWORK.md:1479` a dispute the delivery side raises in a `contested` or `pre-existing` disposition settles without a separate-context reviewer, and Quick gives a confirmed finding answered `pre-existing` no route — proof: trace, confirmed at `skills/quick/SKILL.md:128-131`, `docs/FRAMEWORK.md` § Findings the human decides
+        - F8 pre-existing `skills/quick/SKILL.md:108` a first review that returns no complete answer passes the gate, in Quick and in Evaluate — handed to the Leads worker
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Evaluation — verdict: PARTIAL. Evaluated revision: d0dbd15d2337ce81967635cab98dd689ec153c7a. Notes: every criterion row and the general diff review pass, and the security review verifies its four earlier findings fixed; it reports one new Important finding (QS F7) in the rework's own text. Confirmed by AI (/spades:loop).
+- 2026-12-18: Leads checked — source: evaluate; result: L-first-diff-review-non-answer-passes-AIPC.
+- 2026-12-18: Loop — paused at stage 5: third rework on the same Plan after PARTIAL (QS F7); the human decides whether it runs.
+- 2026-12-18: Loop — rework 3 approved by human, past the two-rework cap: fix QS F7 and take the three QR nits, then re-run the diff reviews.
+- 2026-12-18: Diff review findings answered — QS F7 fixed: b6b0ed5.
+- 2026-12-18: Deliver phase complete — routing: ai. Rework 3: 1 commit (b6b0ed5); the three QR nits F7–F9 are taken in it.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (read `agents/review-diff.md § Output contract`; eval grader `finding-carries-proof`) — PASS (`id` and `proof` with `kind`, `show`, `expect` on every finding, `agents/review-diff.md § Output contract`; grader 3/3 at b6b0ed5, 0/3 baseline replies carry a proof)
+    - C2: AI (read the agent contract and `docs/FRAMEWORK.md § Diff Review Findings → What sets a verdict`; eval grader `returns-unconfirmed-list`) — PASS (`unconfirmed` with `suspicion` and `looked` in the contract; it never sets a verdict, `docs/FRAMEWORK.md § What sets a verdict`; grader 3/3)
+    - C3: AI (read `skills/evaluate/reference/diff-review.md` §§ 2–3 against the contract) — PASS with a recorded deviation (§ 2 checks each new Important finding by reading; a disputed one returns to the reviewer and joins the row's unconfirmed list when a separate-context answer leaves it out, and is the human's otherwise; § 3 makes the row PARTIAL only on a confirmed finding; § 4 lists both)
+    - C4: AI (`grep` for the four dispositions: defined in one file, pointed to from evaluate, deliver and quick) — PASS (table at `docs/FRAMEWORK.md § Dispositions`; deliver Step 4 and quick step 3 write them, evaluate reference § 1 step 2 passes them to the re-review)
+    - C5: AI (read `docs/FRAMEWORK.md § The human gate`, loop Pause 1 and `reference/evaluate-signoff.md`) — PASS (§ The human gate points to § Findings the human decides, which lists escalated, contested with nothing cited, and a finding no disputing answer has settled; loop Stage 4, Pause 1 and 5A apply it)
+    - C6: AI (read `skills/quick/SKILL.md` step 3 and the `REVIEW.md` template's Writing Findings and Re-review) — PASS (quick step 3 points to § Confirming a finding, routes every second-review outcome and a `pre-existing` answer, and records `F1 fixed: <sha>` on its two result lines; the template gains Show the proof, Unconfirmed apart and Every Important finding gets an answer)
+    - C7: AI (`run-all.sh` in `node:22`; read the worked examples) — PASS (All 7 lint checks passed on the b6b0ed5 tree, scm-snippets 52/0; a worked finding with a `trace` proof and an unconfirmed entry in `agents/review-diff.md § Output contract`; evidence lines with a disposition in `skills/evaluate/reference/diff-review.md` §§ 4–5)
+    - C8: AI (`skillspector` static and LLM scans of evaluate, quick, review-rules, loop, deliver: `main` against branch) — PASS (identical scores at b6b0ed5: deliver 8 with the same AS3 hit at `SKILL.md:71` that its LLM pass rejects, the other four 0; LLM pass re-run for evaluate and quick, the two skills this rework edits)
+    - C9: AI (release gate: four version places, per-skill bumps, `agents_version`, CHANGELOG) — PASS (plugin 6.14.1 → 6.15.0 ×4; evaluate 3.13.0, quick 2.9.0, review-rules 1.2.0, loop 1.19.0, deliver 4.3.0; agents_version 3.8.0; CHANGELOG [6.15.0])
+    - Q : AI (`claude plugin eval plugins/spades`, `main` and branch) — PASS (baseline at bead77c 5/5 cases, 15/15 runs; branch at b6b0ed5 5/5, 15/15)
+    - QR: AI (`review-diff`, subagent-dispatch, d0dbd15..b6b0ed5) — PASS (0 important, 4 nit, 0 pre-existing, 0 unconfirmed; ids to F13)
+        - nits F10–F13: the CHANGELOG line leaves out the `pre-existing` report as a settling answer; FRAMEWORK counts every kept finding as confirmed where the reference limits it to `fixed` or no answer; the reference puts every settled disputed finding in the unconfirmed list; Quick's highest id can miss ids given to the harness reviewer's findings
+    - QS: AI (`review-diff` security mode, subagent-dispatch, d0dbd15..b6b0ed5) — PASS (0 important, 2 nit, 0 pre-existing, 0 unconfirmed; ids to F10)
+        - F7 fixed: b6b0ed5 — fix verified
+        - nits F9–F10: the settled-finding test in § 1 step 2 does not ask for a separate-context answer; the CHANGELOG line leaves out the `pre-existing` report
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Evaluation — verdict: PASS. Evaluated revision: b6b0ed5cfe52efff3fef9bdd7cbd6d47522b3075. Notes: all nine criteria, the eval suite and both diff reviews pass at the fourth evaluation; criterion 3 passes with the recorded deviation (a disputed finding returns to the reviewer before it joins the unconfirmed list). Five distinct nits are recorded for a follow-up commit. Confirmed by AI (/spades:loop).
+- 2026-12-18: Leads checked — source: evaluate; result: none.
+- 2026-12-18: Loop — evaluate sign-off: AI (all 12 rows AI-verified).
+- 2026-12-18: Loop — post-evaluation re-check at 9564a69: 1 commit(s) since b6b0ed5, taking the five distinct nits of the fourth evaluation's reviews; C7 PASS (All 7 lint checks passed, scm-snippets 52/0), C8 PASS (skillspector static and LLM for all five skills: deliver 8 as on `main`, the other four 0), Q PASS (5/5 cases, 15/15 runs), QR PASS (`review-diff`, subagent-dispatch, b6b0ed5..9564a69: 0 important, 0 nit, 0 pre-existing, 0 unconfirmed; ids to F13), QS PASS (`review-diff` security mode, subagent-dispatch, b6b0ed5..9564a69: 0 important, 0 nit, 0 pre-existing, 0 unconfirmed; ids to F10).
+- 2026-12-18: Ship phase started — deliverable_type: code.
