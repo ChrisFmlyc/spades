@@ -2,7 +2,7 @@
 id: S-skill-and-rules-context-budgets
 title: "Skill and rules context budgets"
 project: spades-framework
-status: delivering
+status: shipping
 branch: refactor/skill-and-rules-context-budgets
 base_commit: 4c07f3035a230649ea302e122a4ab818872baa51
 type: refactor

@@ -4,9 +4,9 @@ id_suffix: zthj
 scope: S-skill-and-rules-context-budgets
 title: "Context budget lint and trims"
 depends_on: []
-status: delivering
+status: shipping
 delivery: ai
-evaluation: undecided
+evaluation: ai
 deliverable_type: code
 created: 2026-12-18
 updated: 2026-12-18
@@ -153,3 +153,42 @@ the scan results for both revisions and both eval results.
 - 2026-12-18: Loop — paused at stage 2: the Plan edits PATTERNS.md (Task 1) and moves Operating Principles out of the consumer block to a location the Scope did not name (Task 4); approve checks 2 to 6 pass.
 - 2026-12-18: Approved by human — routing: ai. Notes: architecture change accepted: PATTERNS.md's two "under 500 lines" statements become a pointer to the budget lint; Operating Principles moves from the consumer block to docs/FRAMEWORK.md § The Six Phases.
 - 2026-12-18: Deliver phase started — routing: ai, branch: refactor/skill-and-rules-context-budgets.
+- 2026-12-18: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: b45e39d, 9a67d4d, 9c72023, a04787c, 8d31578, 68d7967.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (`lint-context-budgets.sh` self-test `long-skill`; its failures on the untrimmed tree; `run-all.sh` and the `lint` workflow list it) — PASS (`long-skill` rejected at 501 lines; at 4c07f30 the lint failed `loop` at 819 lines and `setup` at 527; `run-all.sh` runs 7 checks; `lint.yml` has a `context-budgets` job)
+    - C2: AI (self-test `big-block` and `at-limit`; `no-fence`) — PASS (`big-block` rejected at 6145 bytes, `at-limit` passes at 6144, `no-fence` rejected)
+    - C3: AI (self-test `long-description` and `at-limit`) — PASS (rejected at 501 characters, passes at 500)
+    - C4: AI (self-test `unlinked-reference`) — PASS (`reference/orphan.md is not linked`)
+    - C5: AI (grep for the three limit values outside the script, in `PATTERNS.md`, the lint README and `agents-md-block.md`) — PASS (the values appear in `lint-context-budgets.sh:15-17` only; `PATTERNS.md:40-43`, the lint README row and the block's preamble name the script)
+    - C6: AI (`lint-context-budgets.sh` on the branch; line, byte and character counts) — PASS (24 skills and the block within budget: `loop` 467 lines, `setup` 456, block 5,940 bytes, longest description 495 characters)
+    - C7: AI (block-for-block comparison of the old `loop` and `setup` files with the new files; a grep for each owner heading in the passage list) — PASS (`loop`: 131 of 138 blocks byte for byte, the 7 others being the frontmatter and six rewritten pointers; `setup`: 102 of 103, the other being the frontmatter; each owner heading in the passage list exists)
+    - C8: AI (`skillspector scan` per edited skill on `main` and on the branch, static and with the LLM pass) — PASS (static scores equal on all ten: `architecture` 50, `setup` 8, the rest 0; LLM pass 0 on five, and its findings on `research`, `close` and `leads` are on lines the branch leaves alone and appear on `main` too)
+    - C9: AI (release gate: four version places, each edited skill's version, `agents_version`, CHANGELOG entry) — PASS (6.13.2 → 6.14.0 in four places; ten skills bumped; `agents_version` 3.6.1 → 3.7.0; entry under 6.14.0)
+    - Q : AI (`run-all.sh` in `node:22`; `claude plugin eval` on `main` and on the branch) — PASS (7 of 7 checks, 52 SCM snippet cases; evals 5/5 cases and 15/15 runs on both)
+    - QR: AI (`review-diff`, subagent-dispatch, 4c07f30..68d7967) — PARTIAL (3 important, 4 nit, 3 pre-existing: the consumer block lost the condition that its phase rules describe hand-driven phases; the new loop reference files point at each other against `PATTERNS.md`; `docs/EXTENDING-SCM.md` names content that moved)
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Evaluation — verdict: PARTIAL. Evaluated revision: 68d79672b58331cd9e3789080412c045997318a4. Notes: every acceptance criterion passes; the fresh-context review found three important faults in the moved text and its pointers, which return to Deliver.
+- 2026-12-18: Loop — rework 1/2 after PARTIAL: restore the hand-driven condition in the consumer block, route every finish-checks section from loop/SKILL.md, fix two EXTENDING-SCM pointers.
+- 2026-12-18: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: fbd9f67, 720ac9d, 66a6d01.
+- 2026-12-18: Plan ready for evaluation — routing: ai.
+- 2026-12-18: Evaluation started — routing: ai.
+- 2026-12-18: Verification plan agreed:
+    - C1: AI (`lint-context-budgets.sh` self-test `long-skill`; its failures on the untrimmed tree; `run-all.sh` and the `lint` workflow list it) — PASS (`long-skill` rejected at 501 lines; at 4c07f30 the lint failed `loop` at 819 lines and `setup` at 527; `run-all.sh` runs 7 checks; `lint.yml` has a `context-budgets` job)
+    - C2: AI (self-test `big-block` and `at-limit`; `no-fence`) — PASS (`big-block` rejected at 6145 bytes, `at-limit` passes at 6144, `no-fence` rejected)
+    - C3: AI (self-test `long-description` and `at-limit`) — PASS (rejected at 501 characters, passes at 500)
+    - C4: AI (self-tests `unlinked-reference` and `nested-reference`) — PASS (`reference/orphan.md` and `reference/deep/orphan.md` each reported as not linked)
+    - C5: AI (grep for the three limit values outside the script, the Scope and Plan records and the fixtures) — PASS (the values appear in `lint-context-budgets.sh:15-17` only; `PATTERNS.md:40-43`, the lint README row, the block's preamble and the 6.14.0 CHANGELOG entry name the script)
+    - C6: AI (`lint-context-budgets.sh` on the branch; line, byte and character counts) — PASS (24 skills and the block within budget: `loop` 472 lines, `setup` 456, block 6,097 bytes, longest description 495 characters)
+    - C7: AI (block-for-block comparison of the old `loop`, `finish-checks`, `bot-review` and `setup` files with the new files; a grep for each owner heading in the passage list) — PASS (`loop`: 131 of 138 blocks byte for byte; `finish-checks`: 88 of 94; `bot-review`: 21 of 22; `setup`: 102 of 103; every other block is a frontmatter, contents or pointer line rewritten for the new locations; each owner heading in the passage list exists)
+    - C8: AI (`skillspector scan` per edited skill on `main` and on the branch, static and with the LLM pass; `loop` and `setup` scanned again after the rework) — PASS (static scores equal on all ten: `architecture` 50, `setup` 8, the rest 0; `loop` 0 and `setup` 8 with the LLM pass at 720ac9d, `setup`'s one finding being the skill-list finding `main` has; the LLM findings on `research`, `close` and `leads` are on lines the branch leaves alone and appear on `main` too)
+    - C9: AI (release gate: four version places, each edited skill's version, `agents_version`, CHANGELOG entry) — PASS (6.13.2 → 6.14.0 in four places; ten skills bumped, matching the ten changed skill directories; `agents_version` 3.6.1 → 3.7.0; entry under 6.14.0)
+    - Q : AI (`run-all.sh` in `node:22`; `claude plugin eval` on `main` and on the branch) — PASS (7 of 7 checks and 52 SCM snippet cases at 66a6d01; evals 5/5 cases and 15/15 runs on `main` and at 720ac9d, after which only the CHANGELOG changed)
+    - QR: AI (`review-diff`, subagent-dispatch, 68d7967..66a6d01) — PASS (0 important, 1 nit, 2 pre-existing on 68d7967..fbd9f67, with the three earlier important findings verified fixed; the nit and one pre-existing finding fixed in 720ac9d; 0 important, 0 nit, 1 pre-existing on fbd9f67..66a6d01)
+- 2026-12-18: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-18: Leads checked — source: evaluate; result: L-manifest-descriptions-stale-inventory-gN5R, L-research-leads-capture-undisclosed-rW8r, L-close-bookkeeping-merge-undisclosed-2QfU, L-leads-linear-mirror-undisclosed-mtAT, L-spades-root-ignore-rules-missing-LSEp, L-agent-backend-statement-drift-GSnt. For the PARTIAL verdict at 68d7967: four new Leads (issues #142 to #145), a second sighting on two existing ones (#136, and #146 opened for the backend statement), each issue read back open.
+- 2026-12-18: Evaluation — verdict: PASS. Evaluated revision: 66a6d0111f0dbd6fdf2ba99d9a0937e22ee2eba6. Notes: all nine acceptance criteria hold, the seven lints and the eval suite pass, and the re-review verified the rework with no important finding. The moved text is word for word; the consumer block says again that its phase rules describe phases driven by hand.
+- 2026-12-18: Loop — evaluate sign-off: AI (all 11 rows AI-verified).
+- 2026-12-18: Leads checked — source: evaluate; result: L-manifest-descriptions-stale-inventory-gN5R. For the PASS verdict at 66a6d01: the re-review's one pre-existing finding is already recorded under its observation key, so no sighting was added; the six Leads from the PARTIAL check are unchanged and issues #136 and #142 to #146 read back open.
+- 2026-12-18: Ship phase started — deliverable_type: code.
