@@ -24,7 +24,7 @@ gitlab:                    # scm: gitlab
   remote: origin
   host: gitlab.com          # the remote's host
   project: acme/app         # the project path on that host
-  review_bots:              # the list reference/gitlab.md § 5 returns; [] when it has no entry
+  review_bots:              # the list Step 5 returns; [] when it has no entry
     - username: acme-coderabbit
       kind: coderabbit      # or: greptile, duo, generic
     - username: acme-wiz
