@@ -8,6 +8,15 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.13.1] — 2026-12-18
+
+- **Patch**: Record the verified shipment of the behavioural eval suite:
+  mark P-behavioural-eval-suite-bWOU shipped and
+  S-behavioural-evals-for-skills done, retain the loop's review, merge
+  and deploy audit, and add the learning about what the eval harness
+  loads and the Leads raised during the run.
+- Skills bumped: none.
+
 ## [6.13.0] — 2026-12-18
 
 - **Minor**: a behavioural eval suite under `evals/`, run by hand with
