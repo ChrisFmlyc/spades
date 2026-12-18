@@ -195,6 +195,12 @@ gap is also an `important` finding with class `intent` and a `record`
 proof. Empty `findings` and `unconfirmed` arrays go with the
 `No issues found.` line.
 
+The coordinator writes what you return into committed records. A
+secret you find, such as a key, token or password, is named there by
+its place and its kind: the `path:line` you cite points at it, and
+every field of a finding or an unconfirmed entry, and the Part 1
+sentences, describe it without its value.
+
 One finding and one unconfirmed entry, filled in:
 
 ```json
