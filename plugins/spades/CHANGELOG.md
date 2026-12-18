@@ -11,12 +11,11 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 ## [6.14.0] — 2026-12-18
 
 - **Minor**: context budgets, checked by lint. A new lint,
-  `scripts/lint/lint-context-budgets.sh`, fails CI when a `SKILL.md` is
-  longer than 500 lines, a skill description is longer than 500
-  characters, the consumer `AGENTS.md` block is larger than 6,144
-  bytes, or a `reference/` file is not linked from its `SKILL.md`. The
-  limits are stated once, at the top of the script; `PATTERNS.md` and
-  the lint README point there.
+  `scripts/lint/lint-context-budgets.sh`, fails CI when a `SKILL.md`,
+  a skill description or the consumer `AGENTS.md` block is over its
+  size limit, or a file under a skill's `reference/` is not linked
+  from its `SKILL.md`. The limits are stated once, at the top of the
+  script; `PATTERNS.md` and the lint README point there.
 - `/spades:loop`: `SKILL.md` goes from 819 lines to 472. Stage 5 is in
   `reference/evaluate-signoff.md`, Stage 8 in `reference/merge.md`,
   Stages 9 to 14 in `reference/close-out.md`, and the finished gate
@@ -28,7 +27,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   config template is in `reference/config-file.md` and Step 16's
   confirmation block in `reference/confirmation.md`.
 - The block `/spades:setup` writes into a consumer `AGENTS.md` goes
-  from 16,669 bytes to 6,098. It holds the loop and its ownership,
+  from 16,669 bytes to 6,097. It holds the loop and its ownership,
   the rules for phases driven by hand, the question-tool rule, intake
   and the fast-track gate, the project
   documents to read, the `repo` and `codereview` commands and the 24
@@ -39,7 +38,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `docs/FRAMEWORK.md § The Six Phases → Operating principles`.
 - The descriptions of `architecture`, `setup`, `anti-patterns`,
   `close`, `review`, `quick`, `review-rules`, `leads`, `research` and
-  `loop` are each within 500 characters.
+  `loop` are shorter, each within the description limit.
 - Skills bumped: `anti-patterns` 1.5.7 → 1.5.8, `architecture` 1.4.6 →
   1.4.7, `close` 4.17.0 → 4.17.1, `leads` 3.5.1 → 3.5.2, `loop` 1.18.1
   → 1.18.2, `quick` 2.8.1 → 2.8.2, `research` 2.3.5 → 2.3.6, `review`
