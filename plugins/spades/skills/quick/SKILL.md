@@ -51,8 +51,16 @@ next message the human reads:
 > gate because <criterion>, so it takes the full loop through
 > `/spades:scope`."
 
-Record the Quick worktree path and the implementation changes proposed
-for inclusion in the Scope's context.
+Record in the Scope's context:
+
+- the Quick worktree path;
+- the implementation changes proposed for inclusion; and
+- when Step 3's diff review sends the item here, each Important
+  finding still open, with its `id`, `file` and `line`, `message`,
+  `proof` and the check's result or disposition that answered it, and
+  the review's unconfirmed list. The human decides those findings in
+  the Scope from this record.
+
 After Plan approval, when `/spades:deliver` establishes the Scope's delivery
 worktree, apply only the approved implementation changes to its fresh base
 and verify the transfer against the Quick source. Follow the carry-forward
