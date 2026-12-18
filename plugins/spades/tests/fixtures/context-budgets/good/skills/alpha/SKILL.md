@@ -8,6 +8,7 @@ version: 1.0.0
 
 Read [`reference/linked.md`](reference/linked.md) and follow it.
 Read [`reference/dotted.md`](./reference/dotted.md) for the rest.
+Read [`reference/guide(v2).md`](reference/guide(v2).md) last.
 
 - Step 1 of the planted fixture.
 - Step 2 of the planted fixture.

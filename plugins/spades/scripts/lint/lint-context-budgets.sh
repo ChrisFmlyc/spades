@@ -98,16 +98,41 @@ link_destinations() {
                     break
                 }
             }
-            while (match(text, /\]\([^)]*\)/)) {
-                dest = substr(text, RSTART + 2, RLENGTH - 3)
-                text = substr(text, RSTART + RLENGTH)
-                sub(/^[ \t]+/, "", dest)
-                if (dest ~ /^</) {
-                    sub(/^</, "", dest)
-                    sub(/>.*$/, "", dest)
+            while (at = index(text, "](")) {
+                text = substr(text, at + 2)
+                sub(/^[ \t]+/, "", text)
+                dest = ""
+                if (text ~ /^</) {
+                    at = index(text, ">")
+                    if (!at) continue
+                    dest = substr(text, 2, at - 2)
+                    text = substr(text, at + 1)
                 } else {
-                    sub(/[ \t].*$/, "", dest)
+                    # The destination runs to a space or to the ")"
+                    # that closes the link; a "(" inside it pairs
+                    # with a ")" inside it, and "\" keeps the
+                    # punctuation mark after it as plain text.
+                    depth = 0
+                    for (i = 1; i <= length(text); i++) {
+                        c = substr(text, i, 1)
+                        if (c == "\\" && substr(text, i + 1, 1) ~ /[[:punct:]]/) {
+                            c = substr(text, ++i, 1)
+                        } else if (c == " " || c == "\t") {
+                            break
+                        } else if (c == "(") {
+                            depth++
+                        } else if (c == ")") {
+                            if (depth == 0) break
+                            depth--
+                        }
+                        dest = dest c
+                    }
+                    text = substr(text, i)
+                    if (depth != 0) continue
                 }
+                # A link ends with ")" after an optional title.
+                sub(/^[ \t]+/, "", text)
+                if (text !~ /^("[^"]*"|\047[^\047]*\047|\([^()]*\))?[ \t]*\)/) continue
                 sub(/#.*$/, "", dest)
                 while (sub(/^\.\//, "", dest)) continue
                 if (dest != "") print dest
