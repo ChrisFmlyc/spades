@@ -2,7 +2,7 @@
 id: S-skill-and-rules-context-budgets
 title: "Skill and rules context budgets"
 project: spades-framework
-status: shipping
+status: done
 branch: refactor/skill-and-rules-context-budgets
 base_commit: 4c07f3035a230649ea302e122a4ab818872baa51
 type: refactor
@@ -76,3 +76,4 @@ Mostly AI-delivered.
 - 2026-12-18: Plan drafted — P-context-budget-lint-and-trims-zthj.
 - 2026-12-18: Plan P-context-budget-lint-and-trims-zthj approved by human — routing: ai.
 - 2026-12-18: Scope worktree established. Branch: refactor/skill-and-rules-context-budgets. Base: 4c07f3035a230649ea302e122a4ab818872baa51.
+- 2026-12-18: All plans shipped. Scope done. Outcome: none.
