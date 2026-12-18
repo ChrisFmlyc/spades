@@ -131,7 +131,7 @@ Then review the diff in a fresh context before anything is published:
    included. The amended diff goes as a new range when a fix was
    made; otherwise the same diff goes as the range the findings came
    from. A disputed finding that the
-   reviewer's complete answer leaves out joins the unconfirmed count.
+   reviewer's complete answer leaves out joins the unconfirmed list.
    The item takes the full loop, stopping to invoke `/spades:scope`
    as for a failed gate criterion, when:
    - the second review returns an Important finding, kept or new;
@@ -142,7 +142,17 @@ Then review the diff in a fresh context before anything is published:
    `docs/FRAMEWORK.md § Leads handoff` as out-of-scope discoveries.
 
 Record the result in the marker's opening audit line and the PR
-description's Verification section. The audit line is part of the
+description's Verification section. The marker's Audit Trail keeps
+the review's unconfirmed list (`docs/FRAMEWORK.md § Diff Review
+Findings → What sets a verdict`), one line for each entry beneath the
+opening audit line:
+
+- an entry the reviewer returned in `unconfirmed`, numbered `U1`
+  onward, with its `looked` lines and its `suspicion`; and
+- a finding the reviewer withdrew, with its `id`, its `file` and
+  `line`, its `message` and the check's result.
+
+The audit line is part of the
 item's single commit, so it names that commit in words, as `the
 item's commit`: the end of the reviewed range and the commit of every
 `fixed` finding. The Verification line gives that commit's SHA as
@@ -258,6 +268,8 @@ updated: YYYY-MM-DD
 
 ## Audit Trail
 - YYYY-MM-DD: Quick-path opened. Type: <type>. Branch: <name>. Delivery: <ai|human>. Diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (<base>..the item's commit)[; F1 fixed: the item's commit; …].[ PR: <url>.]
+    - U1 unconfirmed `<looked>` <suspicion>
+    - F2 withdrawn `<file>:<line>` <message> — not confirmed: <the check's result>
 ```
 
 `status: shipped` always means the change is on `main` (github,
