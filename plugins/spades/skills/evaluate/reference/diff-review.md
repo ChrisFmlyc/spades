@@ -42,7 +42,18 @@ confirmed and answered; this file applies it to a verification row.
    step 2, saying the range is new. Try `subagent-dispatch`, then `sequential-inproc`. A
    `degraded` run reviews in this context, which saw the delivery, so
    its evidence says so.
-4. **Add the harness's own reviewers.** Where the harness offers diff
+4. **Take a complete review.** The row's review is complete when it
+   returns the `spades-diff-review` block of `agents/review-diff.md
+   § Output contract` for this range and mode: the reviewer's from a
+   dispatched run, this context's own from a `degraded` run. A
+   dispatch that fails, or replies without that block as a
+   `context-mismatch` reply does, has reviewed nothing. Check the
+   worktree path, the revision and the diff path it was given against
+   the worktree, correct any that is wrong, and dispatch again in the
+   same mode, then in the next mode when that too returns no block.
+   §§ 2 to 4 confirm, map and record the row from the complete
+   review.
+5. **Add the harness's own reviewers.** Where the harness offers diff
    review commands, such as Claude Code's `/code-review` and
    `/security-review`, run them on the same range and fold their
    findings into the row, each with an `id` and a severity as
@@ -82,8 +93,8 @@ context is the reviewer's `spades-diff-review` block from a
   reviewed in turn.
 - A finding that shows the approach itself cannot work makes the row
   FAIL, as for any other row.
-- `nit` findings are recorded; with no confirmed `important` finding
-  the row is PASS.
+- `nit` findings are recorded; a complete review (§ 1 step 4) with no
+  confirmed `important` finding makes the row PASS.
 - `pre-existing` findings are recorded and handed to the Leads worker
   as out-of-scope discoveries.
 - The unconfirmed list is recorded and leaves the row's verdict as it
