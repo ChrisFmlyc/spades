@@ -152,11 +152,14 @@ opening audit line:
 - a finding the reviewer withdrew, with its `id`, its `file` and
   `line`, its `message` and the check's result.
 
-The audit line is part of the
-item's single commit, so it names that commit in words, as `the
-item's commit`: the end of the reviewed range and the commit of every
-`fixed` finding. The Verification line gives that commit's SHA as
-`<sha>`, read once the audit line is in it.
+The reviewer reads the item's single commit, and writing the review's
+record into the marker then amends it. The amended commit holds the
+diff the reviewer read and that record. The opening audit line and
+the Verification line both name it, as the range's end `before` the
+record and as the commit of every `fixed` finding. The audit line is
+part of the commit, so it names it in words, as `the item's commit`;
+the Verification line gives its SHA as `<sha>`, read once the audit
+line is in it.
 
 ### 4. Publish — by `scm:`
 
@@ -197,7 +200,7 @@ is nothing to close.
 ## Verification
 - [ ] Existing tests pass (`<command>`)
 - [ ] Manually verified: <what, or "N/A — non-behavioural">
-- [ ] Fresh-context diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (`<base>..<sha>`)[; F1 fixed: `<sha>`; …]
+- [ ] Fresh-context diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (`<base>..<sha>` before the marker's review record)[; F1 fixed: `<sha>`; …]
 
 ## Gate check
 - [x] Single concern
@@ -267,7 +270,7 @@ updated: YYYY-MM-DD
 - [x] Existing tests cover the area
 
 ## Audit Trail
-- YYYY-MM-DD: Quick-path opened. Type: <type>. Branch: <name>. Delivery: <ai|human>. Diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (<base>..the item's commit)[; F1 fixed: the item's commit; …].[ PR: <url>.]
+- YYYY-MM-DD: Quick-path opened. Type: <type>. Branch: <name>. Delivery: <ai|human>. Diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (<base>..the item's commit before this review record)[; F1 fixed: the item's commit; …].[ PR: <url>.]
     - U1 unconfirmed `<looked>` <suspicion>
     - F2 withdrawn `<file>:<line>` <message> — not confirmed: <the check's result>
 ```
