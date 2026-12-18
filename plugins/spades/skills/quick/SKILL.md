@@ -1,7 +1,7 @@
 ---
 name: quick
 description: Delivers trivial work through the SPADES fast-track path — small fixes, one-line tweaks and docs typos that pass every fast-track gate criterion. Use when a requested change passes the gate, or when someone asks for "the SPADES quick path" or "a quick SPADES fix". Work that touches architecture, auth or schemas, breaks a public API, or needs more than one commit takes /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
-version: 2.8.2
+version: 2.9.0
 ---
 
 # /spades:quick
@@ -112,11 +112,14 @@ Then review the diff in a fresh context before anything is published:
    `PATTERNS.md`, `ANTI-PATTERNS.md`, `REVIEW.md`). Where the harness
    offers its own diff reviewer, such as Claude Code's `/code-review`,
    run it on the same range too.
-3. Fold the fixes for every `important` finding, and for the `nit`
-   findings worth taking, into the item's single commit. When any fix
-   was made, review the amended diff once more with the earlier
-   findings supplied. An `important` finding that remains after that
-   second review is something a reviewer would want to discuss, so
+3. Confirm each `important` finding per `docs/FRAMEWORK.md § Diff
+   Review Findings → Confirming a finding`. Fold the fixes for every
+   confirmed one, and for the `nit` findings worth taking, into the
+   item's single commit. When any fix was made, review the amended
+   diff once more with the earlier findings supplied, each as `fixed`
+   with that commit. A confirmed finding that calls for `contested`
+   or `escalated` in place of a fix, or one that remains after that
+   second review, is something a reviewer would want to discuss, so
    the item takes the full loop: stop and invoke `/spades:scope` as
    for a failed gate criterion.
 4. Hand `pre-existing` findings to the Leads worker per
@@ -164,7 +167,7 @@ is nothing to close.
 ## Verification
 - [ ] Existing tests pass (`<command>`)
 - [ ] Manually verified: <what, or "N/A — non-behavioural">
-- [ ] Fresh-context diff review: <n> important, <n> nit, <n> pre-existing (`<base>..<sha>`)
+- [ ] Fresh-context diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (`<base>..<sha>`)
 
 ## Gate check
 - [x] Single concern
@@ -234,7 +237,7 @@ updated: YYYY-MM-DD
 - [x] Existing tests cover the area
 
 ## Audit Trail
-- YYYY-MM-DD: Quick-path opened. Type: <type>. Branch: <name>. Delivery: <ai|human>. Diff review: <n> important, <n> nit, <n> pre-existing (<base>..<sha>).[ PR: <url>.]
+- YYYY-MM-DD: Quick-path opened. Type: <type>. Branch: <name>. Delivery: <ai|human>. Diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (<base>..<sha>).[ PR: <url>.]
 ```
 
 `status: shipped` always means the change is on `main` (github,

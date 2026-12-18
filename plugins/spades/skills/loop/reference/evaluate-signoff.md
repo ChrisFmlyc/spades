@@ -22,6 +22,8 @@ then end your turn:
   AI rows:  <p>/<q> PASS
   Yours:    <each Human row: id, criterion, method>
             <one line each: why no agent could run it>
+            <each diff-review finding that awaits your decision:
+             its row and id, what it says, and how it was answered>
   Review:   <.spades/evaluations/<…>-plan.html — open in your browser>
             (CLI mode: the table above)
 
@@ -37,8 +39,9 @@ The pause is a free conversation, so it asks no structured question.
 Answering questions and re-running AI rows keeps the stage where it
 is; the human's own results advance it. When they report back,
 re-enter `/spades:evaluate` at its resume step and let the human
-answer its questions on the Human rows, with what they told you as
-the proposed answers. Once every Human row has a result, the human
+answer its questions on the Human rows and on the findings that are
+theirs to decide, with what they told you as the proposed answers.
+Once every Human row has a result, the human
 answers the verdict confirmation; then append `Loop — evaluate
 sign-off: human (<n> human-verified row(s)).` Rows left `pending`
 keep the loop at 5A: pause again as above for them.
