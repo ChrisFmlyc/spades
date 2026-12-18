@@ -141,8 +141,12 @@ Then review the diff in a fresh context before anything is published:
 4. Hand `pre-existing` findings to the Leads worker per
    `docs/FRAMEWORK.md § Leads handoff` as out-of-scope discoveries.
 
-Record the result in the PR description's Verification section and
-the marker's opening audit line.
+Record the result in the marker's opening audit line and the PR
+description's Verification section. The audit line is part of the
+item's single commit, so it names that commit in words, as `the
+item's commit`: the end of the reviewed range and the commit of every
+`fixed` finding. The Verification line gives that commit's SHA as
+`<sha>`, read once the audit line is in it.
 
 ### 4. Publish — by `scm:`
 
@@ -253,7 +257,7 @@ updated: YYYY-MM-DD
 - [x] Existing tests cover the area
 
 ## Audit Trail
-- YYYY-MM-DD: Quick-path opened. Type: <type>. Branch: <name>. Delivery: <ai|human>. Diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (<base>..<sha>)[; F1 fixed: <sha>; …].[ PR: <url>.]
+- YYYY-MM-DD: Quick-path opened. Type: <type>. Branch: <name>. Delivery: <ai|human>. Diff review: <n> important, <n> nit, <n> pre-existing, <n> unconfirmed (<base>..the item's commit)[; F1 fixed: the item's commit; …].[ PR: <url>.]
 ```
 
 `status: shipped` always means the change is on `main` (github,
