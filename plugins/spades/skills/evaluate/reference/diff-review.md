@@ -21,11 +21,10 @@ confirmed and answered; this file applies it to a verification row.
    lines and the `Diff review findings answered` lines of every Plan
    in the Scope. Where they hold a finding of this row's mode, the
    review is a re-review: note the highest `id` the row lines record
-   for the mode. An Important finding is settled
-   once an evidence line records its fix as verified, the reviewer's
-   withdrawal of it, or its report as `pre-existing`. Each other
-   Important finding of the mode goes to the reviewer with its `id`
-   and its answer:
+   for the mode. An Important finding is settled once an evidence
+   line records its fix as verified, or records that a disputing
+   answer settled it (§ 2). Each other Important finding of the mode
+   goes to the reviewer with its `id` and its answer:
    - `resolved by a person`, when an evidence line records the
      human's acceptance of it;
    - otherwise its disposition from the latest
@@ -52,9 +51,9 @@ confirmed and answered; this file applies it to a verification row.
 
 ## 2. Confirm the Important findings
 
-Check each newly reported `important` finding per
-`docs/FRAMEWORK.md § Diff Review Findings → Confirming a finding`, in
-the delivery worktree at `<to>`.
+Check each newly reported `important` finding, and count each
+earlier one the reviewer kept, per `docs/FRAMEWORK.md § Diff Review
+Findings → Confirming a finding`, in the delivery worktree at `<to>`.
 
 When the check does not confirm one or more findings, dispatch the
 reviewer once more as § 1 step 3 does, on the same diff, saying the
@@ -69,11 +68,9 @@ context is the reviewer's `spades-diff-review` block from a
 `subagent-dispatch` or `sequential-inproc` run; a failed dispatch, a
 `context-mismatch` reply and a `degraded` run give none.
 
-- A finding settled after the check disputed it joins the row's
-  unconfirmed list.
+- A finding the check disputed, settled by the reviewer leaving it
+  out, joins the row's unconfirmed list.
 - A finding left unsettled is the human's to decide (§ 5).
-- An earlier finding the reviewer keeps after `fixed` or `none` counts
-  as confirmed.
 
 ## 3. Map the result onto the row
 

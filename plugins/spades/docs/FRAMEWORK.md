@@ -1434,9 +1434,10 @@ the record.
   decides says when that settles it; a finding so withdrawn joins the
   unconfirmed list.
 
-A finding the reviewer kept from an earlier review counts as
-confirmed, on the reviewer's own re-reading. `nit` and `pre-existing`
-findings are recorded as returned.
+A finding the reviewer kept from an earlier review after `fixed`, or
+with no answer, counts as confirmed, on the reviewer's own
+re-reading. `nit` and `pre-existing` findings are recorded as
+returned.
 
 An `id` names one finding for the life of the branch: each mode's
 findings are numbered on from the highest `id` that mode has used,

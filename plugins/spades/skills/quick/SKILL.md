@@ -119,9 +119,10 @@ Then review the diff in a fresh context before anything is published:
    finding, dispatch the reviewer once more with every Important
    finding supplied, `fixed` with that commit or `contested` with the
    lines the check read and what they showed, and with the highest
-   `id` the first review returned. The amended diff goes as a new
-   range when a fix was made; otherwise the same diff goes as the
-   range the findings came from. A disputed finding that the
+   `id` among the first review's findings, the harness reviewer's
+   included. The amended diff goes as a new range when a fix was
+   made; otherwise the same diff goes as the range the findings came
+   from. A disputed finding that the
    reviewer's complete answer leaves out joins the unconfirmed count.
    The item takes the full loop, stopping to invoke `/spades:scope`
    as for a failed gate criterion, when:
