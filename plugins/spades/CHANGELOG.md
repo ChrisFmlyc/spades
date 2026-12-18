@@ -8,6 +8,16 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.14.0] — 2026-12-18
+
+- **Minor**: a new lint, `scripts/lint/lint-context-budgets.sh`, fails
+  CI when a `SKILL.md` is longer than 500 lines, a skill description
+  is longer than 500 characters, the consumer `AGENTS.md` block is
+  larger than 6,144 bytes, or a `reference/` file is not linked from
+  its `SKILL.md`. The limits are stated once, at the top of the
+  script; `PATTERNS.md` and the lint README point there.
+- Skills bumped: none
+
 ## [6.13.2] — 2026-12-18
 
 - **Patch** (`/spades:loop` 1.18.1): the human changes-requested check

@@ -65,6 +65,16 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: ./plugins/spades/scripts/lint/lint-local-frontmatter.sh
 
+  context-budgets:
+    name: context budgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: ./plugins/spades/scripts/lint/lint-context-budgets.sh
+
   scm-snippets:
     name: SCM command snippets (GitHub, GitLab, git)
     runs-on: ubuntu-latest

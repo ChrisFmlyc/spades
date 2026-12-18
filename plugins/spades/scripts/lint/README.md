@@ -16,6 +16,7 @@ run them locally before pushing with:
 | `lint-examples.sh`              | `examples/example-scope.md` and `examples/example-plan.md` conform to the v2 Scope and Plan schemas; `examples/example-intent.md` has the six locked INTENT sections + `last_reviewed:`; the local-mode fixture's scopes/plans conform. |
 | `lint-learnings.sh`             | `.spades/learnings/*.md` carry the required learning frontmatter (`title`, `area`, `tags`, `created`, `status`, `public_safe`); `area` is one of `scope|plan|approve|deliver|evaluate|ship|other`; `created` is `YYYY-MM-DD`. Warns on active entries older than 180 days. |
 | `lint-local-frontmatter.sh`     | `.spades/projects/*.md`, `.spades/scopes/S-*.md`, and `.spades/plans/P-*.md` are schema-valid — hard-fails on invalid IDs, invalid enum values, or missing required fields. Validates optional Project lead strings and the paired Linear user UUID. Self-tests cover legacy/local/Linear Projects, invalid lead fields, good/bad scopes and plans, and a shipping plan. |
+| `lint-context-budgets.sh`       | Every `skills/*/SKILL.md`, every skill `description` and the consumer `AGENTS.md` block in `skills/setup/reference/agents-md-block.md` is within its size limit, and every file under a skill's `reference/` is linked from that skill's `SKILL.md`. The limits are the named values at the top of the script. Self-tests run planted plugin trees from `tests/fixtures/context-budgets/`. |
 | `../test/scm-snippets.sh`       | Every shell snippet the docs tag `<!-- scm-test: <name> -->` (in `docs/FRAMEWORK.md`, `skills/loop/SKILL.md` and `skills/loop/reference/finish-checks.md`) runs against recorded `gh`, `glab` and `git` output from `tests/fixtures/scm/`, offline, and must print the case's `expected` output. Covers GitHub and GitLab review state, thread sweeps with listed and unlisted bots, merge readiness, failed and misconfigured pipelines, FINISHED checks, deploy status, and push rejections (push rules, SAML SSO, protected branches, push protection). Every tag needs a case. Needs `jq`. |
 
 ## Dependencies
@@ -53,6 +54,7 @@ more than flat-key frontmatter, simplify the schema.
 ./scripts/lint/lint-examples.sh
 ./scripts/lint/lint-learnings.sh
 ./scripts/lint/lint-local-frontmatter.sh
+./scripts/lint/lint-context-budgets.sh
 ```
 
 Each script exits 0 on success and non-zero with a clear failure line on
