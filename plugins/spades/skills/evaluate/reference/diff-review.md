@@ -105,20 +105,21 @@ context is the reviewer's `spades-diff-review` block from a
 Write the row's line with the dispatch mode, the reviewed range and
 the highest `id` the mode has used, whatever that finding's severity.
 The range's end revision is where the next review starts. Beneath it,
-write
-one line for each Important finding with its proof's kind and the
-check's result, one for each unconfirmed entry, and on a re-review one
-for each earlier finding with its answer and what the review made of
-it. A check's result is written as `docs/FRAMEWORK.md § Diff Review
-Findings → Confirming a finding` sets out.
+write one line for each Important finding with its `message`, its
+proof whole (`kind`, `show` and `expect`, as the reviewer wrote them)
+and the check's result, one for each unconfirmed entry, and on a
+re-review one for each earlier finding with its answer and what the
+review made of it. The line is all a resumed run or `/spades:deliver`
+has of the finding. A check's result is written as `docs/FRAMEWORK.md
+§ Diff Review Findings → Confirming a finding` sets out.
 
 A first review that confirms one finding and sees the reviewer
 withdraw another:
 
 ```markdown
     - QR: AI (`review-diff`, subagent-dispatch, a21fef5..1b3716e) — PARTIAL (1 important, 2 nit, 1 pre-existing, 2 unconfirmed; ids to F5)
-        - F1 important `src/pager.ts:31` last page dropped — proof: trace, confirmed at `src/pager.ts:31`, `:44`
-        - F2 withdrawn `src/export.ts:12` header written twice — proof: trace, not confirmed: `src/export.ts:9` returns before the second write
+        - F1 important `src/pager.ts:31` the last page is dropped when the row count is an exact multiple of the page size — proof: trace, show: `src/pager.ts:31`, `src/pager.ts:44` with 20 rows and a page size of 10, expect: `pageCount` is 1 and rows 11 to 20 are never returned — confirmed at `src/pager.ts:31`, `:44`
+        - F2 withdrawn `src/export.ts:12` the header is written twice when the export has no rows — proof: trace, show: `src/export.ts:12`, `src/export.ts:20` with no rows, expect: two header lines in the file — not confirmed: `src/export.ts:9` returns before the second write
         - U1 unconfirmed `src/cache.ts:40-88` an entry may outlive its record
 ```
 
