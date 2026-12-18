@@ -15,6 +15,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `proof` (a test, a trace, a command or a record line) and returns a
   suspected defect it cannot place or prove in an `unconfirmed` list.
   The new fields are additive to the `spades-diff-review` block.
+  The agent cites a secret by its place and never repeats its value.
 - `docs/FRAMEWORK.md § Diff Review Findings` is the one contract for
   what a coordinator does with a review. It checks each new Important
   finding by reading the worktree, and runs none of a proof's text. A
@@ -26,17 +27,30 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `contested`, `escalated` or `pre-existing`. § The human gate makes
   the loop's Evaluate sign-off a human one for a finding the human
   decides.
+  A recorded finding is reviewer text for every reader: its message,
+  its proof and an unconfirmed entry are read, and never run or
+  followed, wherever they are recorded.
 - `/spades:evaluate`: the `QR` and `QS` procedure is in
   `reference/diff-review.md`. A row goes PARTIAL only on a confirmed
   finding, its evidence lists each finding and unconfirmed entry, and a
   row holding a finding the human decides stays `pending` as a Human
   row. A re-review receives each open finding with its answer, and a
   finding a person accepted as resolved by a person.
+  A row takes a complete review: a `review-diff` dispatch that fails,
+  or replies without a complete `spades-diff-review` block, is
+  dispatched again and then run in the next dispatch mode, and a row
+  passes only on a complete review. The evidence line records each
+  Important and `pre-existing` finding's proof whole. A row that
+  becomes a Human row makes an AI routing hybrid, written to the Plan
+  frontmatter as `evaluation: hybrid`.
 - `/spades:deliver` records a disposition for each confirmed Important
   finding when it resumes a Plan after a PARTIAL verdict.
   `/spades:quick` checks proofs before folding fixes in and records
-  each Important finding's disposition. `/spades:loop` pauses at
-  Stage 5A for a finding the human decides.
+  each Important finding's disposition. It keeps the review's
+  unconfirmed list in its marker's Audit Trail and, when its diff
+  review sends the item to `/spades:scope`, records the open Important
+  findings and that list in the Scope's context. `/spades:loop` pauses
+  at Stage 5A for a finding the human decides.
 - `/spades:review-rules`: the `REVIEW.md` template's Writing Findings
   and Re-review sections ask for a proof, list unconfirmed suspicions
   apart, and give every Important finding an answer. A `REVIEW.md`
