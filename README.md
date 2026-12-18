@@ -134,6 +134,7 @@ spades/
         ├── agents/<name>.md             # 6 agents (4 reviewer personas, 1 diff reviewer, 1 researcher)
         ├── examples/                    # worked Scope / Plan / Intent examples
         ├── scripts/lint/                # CI lints (TypeScript on Node + bash)
+        ├── evals/                       # behavioural eval cases, run by hand with `claude plugin eval`
         ├── tests/                       # planted-fixture self-tests
         ├── ARCHITECTURE.md              # plugin's own architecture (dogfooding)
         └── CHANGELOG.md

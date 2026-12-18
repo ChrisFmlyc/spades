@@ -55,6 +55,16 @@ The `repo` and `codereview` plugins that SPADES hands branch, PR and
 review work to keep GitHub and GitLab paths side by side under the same
 rule, in their own repo.
 
+## Behavioural evals
+
+`plugins/spades/evals/` holds cases that run a skill or agent in a
+fixture repository and check one rule of it;
+`plugins/spades/evals/README.md` says how to run them and what a run
+costs. A PR that changes a skill or an agent runs the cases that
+exercise it before and after the change, and its description reports
+both results. A change to a rule no case covers adds the case in the
+same PR when the rule is a decision the skill makes before it writes.
+
 ## Writing skills and agent docs
 
 Every file an agent reads is written green-field, as if fresh, so it

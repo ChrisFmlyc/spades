@@ -74,6 +74,7 @@ spades/                                       # repo root (this repo)
         │   └── EXTENDING-SCM.md              # contract for adding an SCM driver
         ├── examples/                         # worked example Scopes, Plans, Intent + fixture repos
         ├── scripts/lint/                     # CI lint scripts (TypeScript on Node + bash)
+        ├── evals/                            # behavioural eval cases + fixture, run by `claude plugin eval`
         ├── tests/fixtures/local-frontmatter/ # planted fixtures for lint self-tests
         ├── .spades/                          # SPADES dogfooding its own loop
         │   ├── version                       # spades_version pin for this repo

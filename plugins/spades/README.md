@@ -476,6 +476,8 @@ Run the framework's own lint suite before pushing a PR:
 
 See `scripts/lint/README.md` for what each check does. The same lints run in CI on every PR (`.github/workflows/lint.yml`).
 
+A change to a skill or an agent also runs the behavioural eval cases that exercise it; `evals/README.md` gives the command and what a run costs.
+
 ---
 
 ## Licence
