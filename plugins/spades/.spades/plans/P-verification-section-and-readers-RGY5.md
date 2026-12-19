@@ -4,7 +4,7 @@ id_suffix: RGY5
 scope: S-project-verification-procedure
 title: "Verification section in PATTERNS.md and its readers"
 depends_on: []
-status: shipping
+status: shipped
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -272,3 +272,12 @@ above.
 - 2026-12-19: Leads checked — source: evaluate; result: none.
 - 2026-12-19: Loop — evaluate sign-off: AI (all 12 rows AI-verified).
 - 2026-12-19: Ship phase started — deliverable_type: code.
+- 2026-12-19: PR opened: https://github.com/ChrisFmlyc/spades/pull/156.
+- 2026-12-19: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/156 (1 rounds).
+- 2026-12-19: Loop — post-evaluation re-check at aa96873: 1 commit(s) since 4e002b9; no code changes.
+- 2026-12-19: Loop — ship PR squash-merged: 6199805c39d52892cc9324a91b93d45b14b6f0ab.
+- 2026-12-19: Loop — deploy: not configured.
+- 2026-12-19: Loop — learning captured: plugins/spades/.spades/learnings/2026-12-19-a-human-mark-is-planned-through-the-gate-and-every-routing.md.
+- 2026-12-19: Leads checked — source: learn; result: none.
+- 2026-12-19: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/156. Merge: 6199805c39d52892cc9324a91b93d45b14b6f0ab. Merged by: ChrisFmlyc.
+- 2026-12-19: Loop — FINISHED.

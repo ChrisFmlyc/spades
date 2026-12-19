@@ -8,6 +8,16 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.16.1] — 2026-12-19
+
+- **Patch**: Record the verified shipment of
+  P-verification-section-and-readers-RGY5: mark the Plan shipped and
+  S-project-verification-procedure done, and retain the loop's review,
+  merge and deploy audit. Add the learning that a mark which keeps
+  work for the human is planned through the human gate and every
+  routing that acts on it.
+- Skills bumped: none.
+
 ## [6.16.0] — 2026-12-19
 
 - **Minor**: `PATTERNS.md` has a Verification section: the steps that
