@@ -8,6 +8,13 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.16.2] — 2026-12-19
+
+- **Patch**: Delete the records of S-spades-v2-rework and its Plan
+  P-spades-v2-rework-2v0R, left at `delivering` and `evaluating` since
+  2026-05-29 for work that shipped long ago. Git history keeps them.
+- Skills bumped: none.
+
 ## [6.16.1] — 2026-12-19
 
 - **Patch**: Record the verified shipment of
