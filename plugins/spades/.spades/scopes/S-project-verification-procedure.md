@@ -2,7 +2,7 @@
 id: S-project-verification-procedure
 title: "Project verification procedure"
 project: spades-framework
-status: shipping
+status: done
 branch: feat/project-verification-procedure
 base_commit: 085e60796e4a814f2fb38dc4a1b3005c8c893808
 type: feature
@@ -72,3 +72,4 @@ Mostly AI-delivered.
 - 2026-12-19: Plan drafted — P-verification-section-and-readers-RGY5.
 - 2026-12-19: Plan P-verification-section-and-readers-RGY5 approved by human — routing: ai.
 - 2026-12-19: Delivery established — branch: feat/project-verification-procedure, base: 085e60796e4a814f2fb38dc4a1b3005c8c893808.
+- 2026-12-19: All plans shipped. Scope done. Outcome: none.
