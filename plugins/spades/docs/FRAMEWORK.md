@@ -1393,6 +1393,72 @@ existing module; specify-first on the new behaviour`).
 
 ---
 
+## Project Verification
+
+`PATTERNS.md § Verification` records how a change to the project is
+proved to work, as steps the human has confirmed. `/spades:patterns`
+is the section's only writer, and a Plan that edits `PATTERNS.md` is
+the human's to approve (§ The human gate).
+
+### Steps
+
+Each step is one bullet, and the steps are listed in the order they
+are run from the repository root:
+
+```markdown
+## Verification
+
+- **Build.** `npm run build` — exits 0.
+- **Test.** `npm test` — every suite passes.
+- **Run.** `npm run dev` — serves http://localhost:3000.
+- **Exercise.** Open /login and sign in as the seeded user — the
+  dashboard greets them by name. (unverified)
+```
+
+- **Title.** Build, Test, Run and Exercise are the usual four: the
+  commands that build, test and start the project, and what to do
+  with the running product. A project adds a step under its own title
+  (Lint, Typecheck, a second suite) and leaves out one it has no use
+  for. A library or a documentation repository lists its checks and
+  has no Run or Exercise.
+- **Command.** In backticks, exactly as it is typed. An Exercise step
+  with no single command says what to do in words.
+- **Result.** After the dash: what a pass shows.
+- **`(unverified)`.** Ends a step that neither `/spades:patterns` nor
+  the human has seen pass. `/spades:patterns` clears the mark; a
+  reader uses the step as it uses any other.
+
+The section is **filled** when it holds at least one step.
+
+### Readers
+
+| Skill | Reads the section to |
+|---|---|
+| `/spades:plan` | name, in each task's Tests and in the Plan's Testing & Verification, the step that covers it, with its command as written |
+| `/spades:evaluate` | take each AI row's method from the step that covers the row, with its command as written |
+| `/spades:setup` | report a complete `PATTERNS.md` whose section is not filled |
+
+A check that no step covers is written out in the Plan, and Evaluate
+takes that row's method from the Plan.
+
+An acceptance criterion about behaviour a person would see, such as
+what a page shows or what a command prints, gets a row that drives the
+product. Its method starts the product with the Run step where the
+project has one, does what the criterion describes in the way the
+Exercise step sets out, and checks the result the criterion names. The
+row is an AI row when an agent can run it and observe the result, and
+a Human row when none can (§ The human gate).
+
+Where `PATTERNS.md` is missing or its section is not filled,
+`/spades:plan` writes each check from the repository and
+`/spades:evaluate` builds its rows from the Plan. Evaluate then prints
+this once, above the verification plan:
+
+> `PATTERNS.md` has no Verification section, so these checks come from
+> the Plan. `/spades:patterns` records the project's own.
+
+---
+
 ## Diff Review Findings
 
 `/spades:evaluate` and `/spades:quick` have the bundled `review-diff`
