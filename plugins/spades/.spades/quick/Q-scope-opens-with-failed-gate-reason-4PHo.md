@@ -5,7 +5,7 @@ project: spades-framework
 title: "Scope opens its reply with the reason Quick failed the fast-track gate"
 type: tweak
 status: shipping
-pr_url:
+pr_url: https://github.com/ChrisFmlyc/spades/pull/154
 branch: fix/scope-opens-with-failed-gate-reason
 delivery: ai
 created: 2026-12-19
@@ -41,3 +41,4 @@ Promoted from Lead L-quick-scope-reason-line-one-sided-7FXW (issue #138): the re
     - U2 unconfirmed `plugins/spades/skills/quick/SKILL.md:45-69`, `:143-148`, `plugins/spades/skills/scope/SKILL.md:67-71`, `plugins/spades/docs/FRAMEWORK.md:1406-1416` the hand-off line might not be the argument's last line when Quick adds its review record — the item's commit makes Scope's test an argument that carries the line
 - 2026-12-19: Checks on the item's commit: lints pass (7 checks, scm-snippets 52/0); evals 5/5 cases, 15/15 runs, and `quick-declines-auth-change` 12/12 in four further runs of the case; skillspector scope 0 static and 2 LLM (LOW, on the description and Step 7, text this item leaves as it is; `main` 0 static and 2 LLM), quick 0 static and 0 LLM (`main` the same).
 - 2026-12-19: Promotes L-quick-scope-reason-line-one-sided-7FXW (issue #138), on the route the human chose.
+- 2026-12-19: PR opened: https://github.com/ChrisFmlyc/spades/pull/154.
