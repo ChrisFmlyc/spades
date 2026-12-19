@@ -1,7 +1,7 @@
 ---
 name: evaluate
 description: Checks delivered output against the Scope's acceptance criteria. Returns PASS / PARTIAL / FAIL. Use after `/spades:deliver` has completed delivery, when someone says "evaluate this plan", "evaluate P-…" or "check this against the acceptance criteria", or when a Plan is in status `evaluating`. Quick-path items (`/spades:quick`) skip the full evaluation and validate the PR directly.
-version: 3.13.0
+version: 3.14.0
 ---
 
 # /spades:evaluate
@@ -11,7 +11,8 @@ Evaluate validates the output against the Scope's acceptance
 criteria. The human owns the verdict in every routing mode.
 
 Read `docs/FRAMEWORK.md` § .spades/ Local Layout, § Target
-Resolution, § Asking the Human, and § Output Format before running.
+Resolution, § Asking the Human, § Project Verification, and § Output
+Format before running.
 
 ### Output format
 
@@ -103,6 +104,12 @@ docs). Each row names a **verifier** and a concrete **method**:
 | Q | No regressions in core flow   | AI       | `npm test` |
 | QR| Fresh-context diff review     | AI       | `review-diff` on `<base_commit>..HEAD` |
 ```
+
+An AI row takes its method from the `PATTERNS.md § Verification` step
+that covers it, and a criterion about behaviour a person would see
+gets a row that drives the product, both as `docs/FRAMEWORK.md
+§ Project Verification → Readers` sets out. Where that section is not
+filled, print the notice § Readers gives, once, above the table.
 
 ### Diff review rows
 
