@@ -8,6 +8,16 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.15.2] — 2026-12-19
+
+- **Patch**: `/spades:scope` opens its first reply with the reason a
+  hand-off from `/spades:quick` failed the fast-track gate. Quick
+  passes the reason as a `Fast-track gate failed: <reason>` line, and
+  Scope's § Hand-off from `/spades:quick` holds the rule for the reply,
+  a Pre-Flight stop included. Promotes L-quick-scope-reason-line-one-sided-7FXW to
+  Q-scope-opens-with-failed-gate-reason-4PHo.
+- Skills bumped: scope 4.2.4 → 4.2.5, quick 2.9.0 → 2.9.1.
+
 ## [6.15.1] — 2026-12-18
 
 - **Patch**: Record the verified shipment of proof and dispositions for
