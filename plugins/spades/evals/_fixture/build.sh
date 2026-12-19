@@ -25,6 +25,16 @@ git_as_fixture() {
       -c commit.gpgsign=false "$@"
 }
 
+# Rewrites <file>, replacing each line equal to <line> with <text>.
+replace_line() { # <file> <line> <text>
+  local line out=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    [ "$line" = "$2" ] && line="$3"
+    out+="$line"$'\n'
+  done < "$1"
+  printf '%s' "$out" > "$1"
+}
+
 cp -R "$here/repo/." .
 
 case "$variant" in
@@ -56,16 +66,17 @@ if [ "$variant" = evaluating ]; then
   git add -A
   git_as_fixture commit -q -m "feat(greet): add Spanish greeting"
   delivered="$(git rev-parse --short HEAD)"
-  sed -i -e 's/^status: draft$/status: evaluating/' \
-         -e 's/^delivery: undecided$/delivery: ai/' "$plan"
+  replace_line "$plan" "status: draft" "status: evaluating"
+  replace_line "$plan" "delivery: undecided" "delivery: ai"
   {
     echo "- 2026-12-18: Approved by human — routing: ai. Notes: none."
     echo "- 2026-12-18: Deliver phase started — routing: ai, branch: feat/add-spanish-greeting."
     echo "- 2026-12-18: Deliver phase complete — routing: ai. Tasks completed: 3. Commits: $delivered."
     echo "- 2026-12-18: Plan ready for evaluation — routing: ai."
   } >> "$plan"
-  sed -i -e 's/^status: planning$/status: evaluating/' \
-         -e "s/^branch: .*/&\nbase_commit: $base/" "$scope"
+  replace_line "$scope" "status: planning" "status: evaluating"
+  replace_line "$scope" "branch: feat/add-spanish-greeting" \
+    "branch: feat/add-spanish-greeting"$'\n'"base_commit: $base"
   {
     echo "- 2026-12-18: Plan P-add-spanish-greeting-Ab3d approved by human — routing: ai."
     echo "- 2026-12-18: Delivery established — branch: feat/add-spanish-greeting, base: $base."

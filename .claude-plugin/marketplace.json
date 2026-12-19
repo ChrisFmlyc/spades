@@ -12,7 +12,7 @@
     {
       "name": "spades",
       "source": "./plugins/spades",
-      "description": "Scope, Plan, Approve, Deliver, Evaluate, Ship \u2014 six-phase loop with a Project layer and pluggable backends (Linear MCP, local filesystem, more). 23 skills and 5 agents (4 reviewer personas + 1 researcher). Pure Markdown, no bash, no external setup.",
+      "description": "Scope, Plan, Approve, Deliver, Evaluate, Ship \u2014 six-phase loop with a Project layer and pluggable backends (Linear MCP, local filesystem, more). 24 skills and 6 agents (4 reviewer personas, a diff reviewer and a researcher). Pure Markdown, no bash, no external setup.",
       "version": "6.16.0",
       "author": {
         "name": "Chris Powell"

@@ -1403,7 +1403,7 @@ the human's to approve (§ The human gate).
 ### Steps
 
 Each step is one bullet, and the steps are listed in the order they
-are run from the repository root:
+are run:
 
 ```markdown
 ## Verification
@@ -1421,21 +1421,39 @@ are run from the repository root:
   (Lint, Typecheck, a second suite) and leaves out one it has no use
   for. A library or a documentation repository lists its checks and
   has no Run or Exercise.
-- **Command.** In backticks, exactly as it is typed. An Exercise step
-  with no single command says what to do in words.
+- **Command.** In backticks, exactly as it is typed. It runs from the
+  repository root unless the step names another directory. It names
+  where a credential comes from (an environment variable, a secret
+  store) and never holds the value. An Exercise step with no single
+  command says what to do in words.
 - **Result.** After the dash: what a pass shows.
 - **`(unverified)`.** Ends a step that neither `/spades:patterns` nor
-  the human has seen pass. `/spades:patterns` clears the mark; a
-  reader uses the step as it uses any other.
+  the human has seen pass. `/spades:patterns` clears the mark, and a
+  reader uses the step as it uses a verified one.
+- **`(human)`.** Ends a step that only the human runs (§ Who runs a
+  step). A step with both marks ends `(human, unverified)`.
 
 The section is **filled** when it holds at least one step.
+
+### Who runs a step
+
+An agent runs a step whose command changes nothing outside this
+machine. A step that deploys, publishes, sends a message, or writes
+to or deletes data held elsewhere is the human's to run, and it ends
+`(human)`.
+
+The test applies to what a command runs: for a script alias such as
+`npm test` or a `make` target, the script or recipe behind it.
+`/spades:patterns` applies it as it drafts. Every skill applies it to
+a step it is about to run, and treats an unmarked step that fails it
+as the human's.
 
 ### Readers
 
 | Skill | Reads the section to |
 |---|---|
-| `/spades:plan` | name, in each task's Tests and in the Plan's Testing & Verification, the step that covers it, with its command as written |
-| `/spades:evaluate` | take each AI row's method from the step that covers the row, with its command as written |
+| `/spades:plan` | name, in each task's Tests and in the Plan's Testing & Verification, the step that covers it, with its command as written, and say so where the step is the human's to run |
+| `/spades:evaluate` | take each row's method from the step that covers the row, with its command as written; a row that uses a `(human)` step is a Human row |
 | `/spades:setup` | report a complete `PATTERNS.md` whose section is not filled |
 
 A check that no step covers is written out in the Plan, and Evaluate
@@ -1446,16 +1464,16 @@ what a page shows or what a command prints, gets a row that drives the
 product. Its method starts the product with the Run step where the
 project has one, does what the criterion describes in the way the
 Exercise step sets out, and checks the result the criterion names. The
-row is an AI row when an agent can run it and observe the result, and
-a Human row when none can (§ The human gate).
+row is an AI row when an agent runs its steps (§ Who runs a step) and
+can observe the result, and a Human row otherwise (§ The human gate).
 
 Where `PATTERNS.md` is missing or its section is not filled,
 `/spades:plan` writes each check from the repository and
 `/spades:evaluate` builds its rows from the Plan. Evaluate then prints
 this once, above the verification plan:
 
-> `PATTERNS.md` has no Verification section, so these checks come from
-> the Plan. `/spades:patterns` records the project's own.
+> `PATTERNS.md` records no verification steps, so these checks come
+> from the Plan. `/spades:patterns` adds the project's own.
 
 ---
 

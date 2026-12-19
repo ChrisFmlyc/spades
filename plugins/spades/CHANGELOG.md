@@ -15,12 +15,15 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `docs/FRAMEWORK.md § Project Verification` holds the step shape and
   how each skill reads it. `/spades:patterns` drafts the steps from
   manifests, CI configuration and the README, runs the build and test
-  commands only on the human's yes, and marks a step it did not see
-  pass `(unverified)`. `/spades:plan` names the steps in a Plan's
-  checks, `/spades:evaluate` takes each AI row's method from them and
-  adds a row that drives the product for a criterion a person would
-  see, and `/spades:setup` reports a complete `PATTERNS.md` without
-  them. The `patterns` HTML template renders the section, this repo's
+  commands only on the human's yes, marks a step it did not see pass
+  `(unverified)`, and marks a step only the human runs, such as one
+  that deploys or publishes, `(human)`. `/spades:plan` names the steps in a Plan's
+  checks, `/spades:evaluate` takes each row's method from them, gives
+  a `(human)` step's row to the human and adds a row that drives the
+  product for a criterion a person would see, and `/spades:setup`
+  reports a complete `PATTERNS.md` without them. Setup counts a
+  document as unfilled by its template's placeholder comments, and
+  the manifests give the plugin's 24 skills and 6 agents. The `patterns` HTML template renders the section, this repo's
   own `PATTERNS.md` has one, and the eval suite has a case for the
   rule Evaluate follows.
 - Skills bumped: patterns 1.4.6 → 1.5.0, plan 3.8.3 → 3.9.0,

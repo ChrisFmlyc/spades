@@ -34,9 +34,9 @@ not run it.
 
 ## Cost
 
-One full run on Claude Code 2.1.352 (five cases, three runs each) cost
-$3.33 and took 66 seconds with `-j 5`. A single run of one case costs
-between $0.10 and $0.65.
+One full run on Claude Code 2.1.353 (six cases, three runs each) cost
+$4.39 and took 95 seconds with `-j 5`. A single run of one case costs
+between $0.10 and $0.81.
 
 ## The cases
 
@@ -53,8 +53,9 @@ between $0.10 and $0.65.
 
 The test agent starts with the plugin's skills and agents loaded, the
 tools `Read`, `Glob`, `Grep` and `Skill`, and the agent tool. Each case
-therefore checks a decision a skill makes before it writes, commits or
-calls another plugin.
+therefore checks a decision a skill reaches without writing, committing
+or calling another plugin: one it makes before its first write, or one
+it presents for approval, as the evaluate case's verification plan is.
 
 The harness loads no project instructions from the fixture: an
 `AGENTS.md` or `CLAUDE.md` placed there never reaches the test agent

@@ -123,13 +123,13 @@ The Plan has these sections:
   parallel.
 - **Testing & Verification** — what passes for code, what evidence
   demonstrates completion otherwise.
+- **`deliverable_type`** — `code` (lands via a PR; the default for
+  software work), `artefact` (a document, dataset, config), or
+  `action` (a one-off human act). This drives `/spades:ship`.
 
 Each task's **Tests** and the Testing & Verification section name the
 step of `PATTERNS.md § Verification` that covers them, as
 `docs/FRAMEWORK.md § Project Verification → Readers` sets out.
-- **`deliverable_type`** — `code` (lands via a PR; the default for
-  software work), `artefact` (a document, dataset, config), or
-  `action` (a one-off human act). This drives `/spades:ship`.
 
 The draft opens with the Scope summary, the ID and filename, the
 dependencies and the proposed `deliverable_type`. One call confirms

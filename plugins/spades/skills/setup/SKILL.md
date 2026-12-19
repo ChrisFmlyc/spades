@@ -427,16 +427,15 @@ skill:
 
 For each, in that order:
 
-1. **Detect** — *Missing*; *Scaffolded but unfilled* (two or more
-   `<!-- Describe … -->` / `<!-- List … -->` placeholders);
-   *Complete*. `REVIEW.md` is *Missing* or *Complete*: its scaffold
-   carries working defaults.
+1. **Detect** — *Missing*; *Scaffolded but unfilled* (two or more of
+   its template's placeholder comments); *Complete*. `REVIEW.md` is
+   *Missing* or *Complete*: its scaffold carries working defaults.
 2. **Complete** → print `✓ INTENT.md complete (last reviewed
    YYYY-MM-DD).` and move on. A complete `PATTERNS.md` whose
    Verification section is not filled, per `docs/FRAMEWORK.md
    § Project Verification → Steps`, prints `○ PATTERNS.md complete
-   (last reviewed YYYY-MM-DD), with no verification steps: run
-   /spades:patterns to add them.`
+   (last reviewed YYYY-MM-DD), with no verification steps;
+   /spades:patterns adds them.`
 3. **Otherwise ask**: **Scaffold the template** *(recommended on a
    first run)* — write the facilitator's inline template verbatim
    with `last_reviewed: <today>`; / **Skip** — write nothing. For
