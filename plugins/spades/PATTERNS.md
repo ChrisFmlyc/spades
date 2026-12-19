@@ -153,6 +153,7 @@ spades/                                       # repo root (this repo)
 | CI lints      | TypeScript on Node 22.18+ (built-ins only) + bash | n/a | Lives in `scripts/lint/` only; never ships at runtime. Run directly via native type-stripping — no build step, no `package.json` |
 | CI runner     | GitHub Actions          | n/a     | For lint validation on every PR |
 | Behavioural evals | `claude plugin eval` (Claude Code) + bash + git | n/a | Cases and fixture live in `evals/` only; a maintainer runs them by hand, and no skill or agent reads them |
+| Skill scan    | SkillSpector (`skillspector`) | n/a | A maintainer runs it by hand on each skill directory a change edits; nothing in the plugin tree calls it |
 
 No npm / pip / cargo / go modules. No compiled code in the plugin
 tree.
@@ -175,3 +176,16 @@ tree.
   `examples/example-plan.md`, `examples/example-intent.md`) are the
   canonical shape consumers can reference. Keep them in sync with the
   v2 schemas.
+
+## Verification
+
+- **Lint.** `./scripts/lint/run-all.sh`, run from `plugins/spades/` on
+  Node 22.18 or later with `jq` installed — exits 0 and ends
+  `lint checks passed.`
+- **Evals.** `claude plugin eval plugins/spades --scaffold --no-publish
+  --ablation none`, run from the repository root — exits 0, with every
+  run of every case passing. `evals/README.md` gives the cost.
+- **Skill scan.** `skillspector scan --no-llm
+  plugins/spades/skills/<name>/`, run from the repository root for each
+  skill directory the change edits — reports no static finding that
+  the same scan on `main` lacks.
