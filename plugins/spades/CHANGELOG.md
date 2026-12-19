@@ -16,12 +16,14 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   how each skill reads it. `/spades:patterns` drafts the steps from
   manifests, CI configuration and the README, runs the build and test
   commands only on the human's yes, marks a step it did not see pass
-  `(unverified)`, and marks a step only the human runs, such as one
-  that deploys or publishes, `(human)`. `/spades:plan` names the steps in a Plan's
+  `(unverified)`, and proposes `(human)` for a step that acts outside
+  the machine, such as a deploy, which the human confirms to keep the
+  step for themselves. `/spades:plan` names the steps in a Plan's
   checks, `/spades:evaluate` takes each row's method from them, gives
   a `(human)` step's row to the human and adds a row that drives the
   product for a criterion a person would see, and `/spades:setup`
-  reports a complete `PATTERNS.md` without them. Setup counts a
+  reports a complete `PATTERNS.md` without them. § The human gate
+  names the rows a project document keeps for the human. Setup counts a
   document as unfilled by its template's placeholder comments, and
   the manifests give the plugin's 24 skills and 6 agents. The `patterns` HTML template renders the section, this repo's
   own `PATTERNS.md` has one, and the eval suite has a case for the

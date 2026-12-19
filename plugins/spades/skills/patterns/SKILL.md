@@ -151,23 +151,30 @@ repository and the human.
    (`package.json` scripts, a `Makefile`, `pyproject.toml` and the
    like), the CI configuration, and the README's build and run
    instructions. Draft one step for each command and say where it came
-   from. End a step that is the human's to run `(human)`, per
-   `docs/FRAMEWORK.md § Project Verification → Who runs a step`. In a
+   from. Propose `(human)` for a step `docs/FRAMEWORK.md § Project
+   Verification → Who runs a step` names, going by the script or
+   recipe behind an alias such as `npm test` or a `make` target. In a
    blank start the human gives the commands, and the steps below apply
    to those.
 2. **Offer a run.** List the build, test, lint and typecheck commands
-   that an agent runs under that section, each with the script or
-   recipe it runs, and ask: **Run these now to check them**
-   *(Recommended)* / **Record them unverified**. `(human)` steps and
-   Run and Exercise steps stay off the list.
+   that work on the checkout alone, each with the script or recipe it
+   runs, and ask: **Run these now to check them** *(Recommended)* /
+   **Record them unverified**. A command stays off the list when it,
+   or the script or recipe behind it, needs a credential or a service
+   outside this machine, or deploys, publishes, migrates or deletes
+   anything. `(human)`, Run and Exercise steps stay off it too.
 3. **Run on a yes.** Run each listed command from the directory its
-   step gives and note the output that shows its pass. Show a command that fails
-   with its output, and ask the human how that step should read.
+   step gives and note the output that shows its pass. Show a command
+   that fails with its output, and ask the human how that step should
+   read.
 4. **Mark what was not seen.** A drafted or changed step that this run
-   did not see pass ends `(unverified)`. When the human says they ran
-   a step and what it showed, the mark comes off.
+   did not see pass takes the `unverified` mark, in the form § Steps
+   of that contract gives. When the human says they ran a step and
+   what it showed, the mark comes off.
 5. **Confirm.** Present the section for the human's confirmation, as
-   for every section.
+   for every section. Name each step proposed `(human)`, and say that
+   agents run every other step as written; the human settles which
+   steps carry the mark.
 
 ## `last_reviewed`
 

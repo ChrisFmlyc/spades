@@ -106,11 +106,13 @@ docs). Each row names a **verifier** and a concrete **method**:
 ```
 
 A row takes its method from the `PATTERNS.md § Verification` step
-that covers it, a row that uses a `(human)` step is a Human row, and
-a criterion about behaviour a person would see gets a row that drives
-the product, all as `docs/FRAMEWORK.md § Project Verification
-→ Readers` sets out. Where that section is not filled, print the
-notice § Readers gives, once, above the table.
+that covers it, and a criterion about behaviour a person would see
+gets a row that drives the product, both as `docs/FRAMEWORK.md
+§ Project Verification → Readers` sets out. A row § Readers makes a
+Human row is one in every routing and makes an AI routing hybrid:
+write `evaluation: hybrid` to the Plan frontmatter at this step. Where
+that section is not filled, print the notice § Readers gives, once,
+above the table.
 
 ### Diff review rows
 

@@ -684,9 +684,11 @@ runs those rows, decides those findings and confirms the verdict. In
 every other evaluation each row was AI-verified, and the loop confirms
 the verdict itself and carries on.
 
-Assign a `human` row only when no agent can run the check, whatever it
-covers (auth, secrets, schema migrations and data deletion included), per
-`skills/loop/SKILL.md § Autonomy doctrine`.
+Assign a `human` row only when no agent can run the check or a project
+document keeps it for the human (a path under `REVIEW.md § Human
+Sign-off`, a `(human)` step of `PATTERNS.md § Verification`), whatever
+the check covers (auth, secrets, schema migrations and data deletion
+included), per `skills/loop/SKILL.md § Autonomy doctrine`.
 
 The child skills are written for hand-driving. Under the loop, the loop
 answers their questions from Plan onward — `/spades:plan`'s title and
@@ -1430,30 +1432,25 @@ are run:
 - **`(unverified)`.** Ends a step that neither `/spades:patterns` nor
   the human has seen pass. `/spades:patterns` clears the mark, and a
   reader uses the step as it uses a verified one.
-- **`(human)`.** Ends a step that only the human runs (§ Who runs a
-  step). A step with both marks ends `(human, unverified)`.
+- **`(human)`.** Ends a step the human keeps for themselves (§ Who
+  runs a step). A step with both marks ends `(human, unverified)`.
 
 The section is **filled** when it holds at least one step.
 
 ### Who runs a step
 
-An agent runs a step whose command changes nothing outside this
-machine. A step that deploys, publishes, sends a message, or writes
-to or deletes data held elsewhere is the human's to run, and it ends
-`(human)`.
-
-The test applies to what a command runs: for a script alias such as
-`npm test` or a `make` target, the script or recipe behind it.
-`/spades:patterns` applies it as it drafts. Every skill applies it to
-a step it is about to run, and treats an unmarked step that fails it
-as the human's.
+The human decides, when they confirm the section, which steps they
+keep for themselves, and each of those ends `(human)`. An agent runs
+every other step. `/spades:patterns` proposes the mark for a step
+that acts outside this machine: one that deploys, publishes, sends a
+message, or writes to or deletes data held elsewhere.
 
 ### Readers
 
 | Skill | Reads the section to |
 |---|---|
-| `/spades:plan` | name, in each task's Tests and in the Plan's Testing & Verification, the step that covers it, with its command as written, and say so where the step is the human's to run |
-| `/spades:evaluate` | take each row's method from the step that covers the row, with its command as written; a row that uses a `(human)` step is a Human row |
+| `/spades:plan` | name, in each task's Tests and in the Plan's Testing & Verification, the step that covers it, with its command as written; a `(human)` step is named in Testing & Verification alone, as the human's check |
+| `/spades:evaluate` | take each row's method from the step that covers the row, with its command as written; a row that uses a `(human)` step is a Human row in every routing |
 | `/spades:setup` | report a complete `PATTERNS.md` whose section is not filled |
 
 A check that no step covers is written out in the Plan, and Evaluate
@@ -1464,8 +1461,9 @@ what a page shows or what a command prints, gets a row that drives the
 product. Its method starts the product with the Run step where the
 project has one, does what the criterion describes in the way the
 Exercise step sets out, and checks the result the criterion names. The
-row is an AI row when an agent runs its steps (§ Who runs a step) and
-can observe the result, and a Human row otherwise (§ The human gate).
+row is a Human row when one of its steps ends `(human)`, or when no
+agent can run it and observe the result (§ The human gate), and an AI
+row otherwise.
 
 Where `PATTERNS.md` is missing or its section is not filled,
 `/spades:plan` writes each check from the repository and
