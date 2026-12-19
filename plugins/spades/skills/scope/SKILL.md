@@ -1,7 +1,7 @@
 ---
 name: scope
 description: Creates or edits a SPADES Scope in the current documentation session and records its intended delivery branch for later execution. Use when a human asks for a change too large for /spades:quick ("add X", "we need a Y"), when starting new work, when someone says "scope X", "create a scope", "edit a scope", or when work needs a written outcome and acceptance criteria. Fuzzy-matches existing scopes by slug or title to avoid duplicates; argument is the scope description.
-version: 4.2.4
+version: 4.2.5
 ---
 
 # /spades:scope
@@ -28,6 +28,18 @@ Format`:
   to the `.md` followed by a re-render.
 - **CLI mode** — the draft is presented in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) for review before Step 6
   writes it.
+
+## Hand-off from `/spades:quick`
+
+An argument that carries a line reading `Fast-track gate failed:
+<reason>` is a hand-off from `/spades:quick`. The rest of the argument
+is the description, and the work takes the full loop for that reason,
+so Step 1 continues with this skill. Open the first reply to the human
+with the sentence below, whether that reply is a Pre-Flight stop, a
+question or the draft:
+
+> This doesn't fit the fast-track gate because <reason>, so it takes
+> the full loop through `/spades:scope`.
 
 ## Pre-Flight
 

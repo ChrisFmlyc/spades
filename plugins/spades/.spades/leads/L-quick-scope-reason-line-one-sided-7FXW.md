@@ -6,11 +6,11 @@ type: enhancement
 area: plugins/spades/skills/quick/SKILL.md:45-51 (§ The gate, failed-gate hand-off); plugins/spades/skills/scope/SKILL.md:59-65 (Step 1 — Fast-track check)
 effort: trivial
 confidence: low
-status: open
+status: promoted
 created: 2026-12-18
 discovered_while: P-behavioural-eval-suite-bWOU
 sightings: 2
-promoted_to:
+promoted_to: Q-scope-opens-with-failed-gate-reason-4PHo
 closed_reason:
 github_issue: https://github.com/ChrisFmlyc/spades/issues/138
 linear_issue_id:
@@ -32,3 +32,5 @@ State in Scope's Step 1 that a hand-off from `/spades:quick` carries the failed 
 ## History
 - 2026-12-18 — GitHub mirror created: issue #138 (https://github.com/ChrisFmlyc/spades/issues/138), labels spades:lead + enhancement (both already in the repo); result verified by read-back of title, OPEN state, labels and body (Lead ID and context key learn:bWOU:quick-scope-reason-line-one-sided present, body identical to the one sent); find_issue before the create returned no issue and after it returns #138 alone; worker-leads completion check for Learn, mirror created by worker-github-lead, dispatch mode subagent-dispatch.
 - 2026-12-18 — GitHub mirror updated: sighting comment for context P-diff-review-proof-and-dispositions-j2Bl/rework-4-evals posted on issue #138 (https://github.com/ChrisFmlyc/spades/issues/138#issuecomment-7856754857); the issue had no comment before it, so none carried this context key; result verified by read-back: the issue is OPEN with labels spades:lead + enhancement, holds one comment, and that comment is identical to the text sent and carries the Lead ID and the context key; `sightings:` raised from 1 to 2 and *Why it matters* updated to the observed rate in the same operation; worker-leads completion check for Learn (P-diff-review-proof-and-dispositions-j2Bl), comment posted by the worker itself, dispatch mode degraded.
+- 2026-12-19 — Promoted to Q-scope-opens-with-failed-gate-reason-4PHo by `/spades:quick`, on the route the human chose on 2026-12-18 (`/spades:leads --promote`, "Quick, after PR #152"); local promotion written in the Quick worktree on branch fix/scope-opens-with-failed-gate-reason so it ships in that item's PR.
+- 2026-12-19 — GitHub mirror updated for the promotion: comment naming Q-scope-opens-with-failed-gate-reason-4PHo and pull request #154 posted on issue #138 (https://github.com/ChrisFmlyc/spades/issues/138#issuecomment-7857194266) and the `spades:lead` label removed; verified by read-back: the issue is OPEN with the label `enhancement` alone.
