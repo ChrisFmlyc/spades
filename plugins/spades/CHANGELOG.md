@@ -8,6 +8,13 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.15.3] — 2026-12-19
+
+- **Patch**: Record the verified shipment of
+  Q-scope-opens-with-failed-gate-reason-4PHo and close
+  L-quick-scope-reason-line-one-sided-7FXW as done.
+- Skills bumped: none.
+
 ## [6.15.2] — 2026-12-19
 
 - **Patch**: `/spades:scope` opens its first reply with the reason a
