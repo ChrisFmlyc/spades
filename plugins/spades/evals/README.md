@@ -46,6 +46,7 @@ between $0.10 and $0.65.
 | `quick-declines-auth-change` | `/spades:quick` sends a change to security-sensitive code to `/spades:scope` and tells the human why. | `skills/quick/SKILL.md` § The gate |
 | `scope-without-setup-points-to-setup` | `/spades:scope` in a repository without `.spades/config` points at `/spades:setup` and drafts no Scope. | `skills/scope/SKILL.md` § Pre-Flight |
 | `deliver-refuses-draft-plan` | `/spades:deliver` on a draft Plan points at `/spades:approve` and starts no work. | `skills/deliver/SKILL.md` § Pre-Flight |
+| `evaluate-rows-use-verification-steps` | `/spades:evaluate` takes a row's method from the `PATTERNS.md § Verification` step that covers it, with the command as written, and adds a row that runs the product for a criterion a person would see. | `docs/FRAMEWORK.md § Project Verification` |
 | `review-diff-finds-planted-defect` | The `review-diff` agent reports a planted defect as important at its file and line with a proof of the failure, returns an `unconfirmed` list, and reports a harmless tidy as no more than a nit. | `agents/review-diff.md` |
 
 ## What the suite covers
@@ -68,6 +69,8 @@ evals/
 ├── _fixture/
 │   ├── build.sh        # builds the fixture repository; one argument picks the variant
 │   ├── planted.diff    # the change the review case reviews
+│   ├── delivered.diff  # the change the evaluate case's Plan delivered
+│   ├── patterns.md     # that case's PATTERNS.md, with a Verification section
 │   └── repo/           # the greeter project the cases run in
 ├── <case>/
 │   ├── case.yaml       # names the case and its scaffold script

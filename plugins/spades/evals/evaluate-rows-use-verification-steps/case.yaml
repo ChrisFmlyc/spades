@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: evaluate-rows-use-verification-steps
+context:
+  scaffold_script: scaffold.sh
