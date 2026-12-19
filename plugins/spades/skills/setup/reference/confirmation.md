@@ -37,6 +37,10 @@ Next steps:
 A skipped migration reads `○ Migration: skipped — local artefacts
 stay on disk; new Linear-side work starts empty.`
 
+A complete `PATTERNS.md` that Step 15 reported with nothing under
+Verification adds `○ Verification:   nothing listed in PATTERNS.md
+(/spades:patterns adds the steps)`.
+
 When Step 10 leaves the chosen project inactive, its line names the
 project the config keeps (`none`, or the prior one marked
 `(unchanged)`) and, in brackets, the chosen project's state and Step

@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configures SPADES in a repository. Records the backend, review format, SCM, review and security tools and active project in .spades/config, and scaffolds agent rules and project documents. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it to a remote. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES" or "configure SPADES".
-version: 4.17.1
+version: 4.18.0
 ---
 
 # /spades:setup
@@ -421,18 +421,21 @@ skill:
 |---|---|---|
 | `INTENT.md` | `/spades:intent` | Why the project exists, for whom, success, non-goals |
 | `ARCHITECTURE.md` | `/spades:architecture` | How the system is built |
-| `PATTERNS.md` | `/spades:patterns` | Approved conventions |
+| `PATTERNS.md` | `/spades:patterns` | Approved conventions and verification steps |
 | `ANTI-PATTERNS.md` | `/spades:anti-patterns` | Explicit prohibitions |
 | `REVIEW.md` | `/spades:review-rules` | How a code change is reviewed: what blocks, what is noise, where a person signs off |
 
 For each, in that order:
 
-1. **Detect** — *Missing*; *Scaffolded but unfilled* (two or more
-   `<!-- Describe … -->` / `<!-- List … -->` placeholders);
-   *Complete*. `REVIEW.md` is *Missing* or *Complete*: its scaffold
-   carries working defaults.
+1. **Detect** — *Missing*; *Scaffolded but unfilled* (two or more of
+   its template's placeholder comments); *Complete*. `REVIEW.md` is
+   *Missing* or *Complete*: its scaffold carries working defaults.
 2. **Complete** → print `✓ INTENT.md complete (last reviewed
-   YYYY-MM-DD).` and move on.
+   YYYY-MM-DD).` and move on. A complete `PATTERNS.md` whose
+   Verification section is not filled, per `docs/FRAMEWORK.md
+   § Project Verification → Steps`, prints `○ PATTERNS.md complete
+   (last reviewed YYYY-MM-DD); it lists nothing under Verification,
+   and /spades:patterns adds the steps.`
 3. **Otherwise ask**: **Scaffold the template** *(recommended on a
    first run)* — write the facilitator's inline template verbatim
    with `last_reviewed: <today>`; / **Skip** — write nothing. For

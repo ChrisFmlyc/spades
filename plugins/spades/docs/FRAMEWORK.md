@@ -677,16 +677,19 @@ runtime dependency or pattern, an edit to `ARCHITECTURE.md`,
 Otherwise the AI executes Approve (the six checks are walked; a clean
 sweep self-approves). The **Evaluate sign-off fires only when the
 evaluation needed a human.** Evaluate's verdict is derived from the
-rows. The evaluation needed a human when a row could only be run by a
-human, or when a diff-review finding is the human's to decide
-(§ Diff Review Findings → Findings the human decides). The human then
-runs those rows, decides those findings and confirms the verdict. In
-every other evaluation each row was AI-verified, and the loop confirms
-the verdict itself and carries on.
+rows. The evaluation needed a human when it had a `human` row, or when
+a diff-review finding is the human's to decide (§ Diff Review Findings
+→ Findings the human decides). The human then runs those rows, decides
+those findings and confirms the verdict. In every other evaluation
+each row was AI-verified, and the loop confirms the verdict itself and
+carries on.
 
 Assign a `human` row only when no agent can run the check, whatever it
 covers (auth, secrets, schema migrations and data deletion included), per
-`skills/loop/SKILL.md § Autonomy doctrine`.
+`skills/loop/SKILL.md § Autonomy doctrine`, or when a project document
+keeps the check for the human: a path under `REVIEW.md § Human
+Sign-off`, or a step of `PATTERNS.md § Verification` that carries the
+`(human)` mark.
 
 The child skills are written for hand-driving. Under the loop, the loop
 answers their questions from Plan onward — `/spades:plan`'s title and
@@ -1390,6 +1393,86 @@ what to do.
 A task may declare mixed posture (e.g. `discover-first on the venue
 options; specify-first on the run-sheet`, or `discover-first on the
 existing module; specify-first on the new behaviour`).
+
+---
+
+## Project Verification
+
+`PATTERNS.md § Verification` records how a change to the project is
+proved to work, as steps the human has confirmed. `/spades:patterns`
+is the section's only writer, and a Plan that edits `PATTERNS.md` is
+the human's to approve (§ The human gate).
+
+### Steps
+
+Each step is one bullet, and the steps are listed in the order they
+are run:
+
+```markdown
+## Verification
+
+- **Build.** `npm run build` — exits 0.
+- **Test.** `npm test` — every suite passes.
+- **Run.** `npm run dev` — serves http://localhost:3000.
+- **Exercise.** Open /login and sign in as the seeded user — the
+  dashboard greets them by name. (unverified)
+```
+
+- **Title.** Build, Test, Run and Exercise are the usual four: the
+  commands that build, test and start the project, and what to do
+  with the running product. A project adds a step under its own title
+  (Lint, Typecheck, a second suite) and leaves out one it has no use
+  for. A library or a documentation repository lists its checks and
+  has no Run or Exercise.
+- **Command.** In backticks, exactly as it is typed. It runs from the
+  repository root unless the step names another directory. It names
+  where a credential comes from (an environment variable, a secret
+  store) and never holds the value. An Exercise step with no single
+  command says what to do in words.
+- **Result.** After the dash: what a pass shows.
+- **`(unverified)`.** Ends a step that neither `/spades:patterns` nor
+  the human has seen pass. `/spades:patterns` clears the mark, and a
+  reader uses the step as it uses a verified one.
+- **`(human)`.** Ends a step the human keeps for themselves (§ Who
+  runs a step). A step with both marks ends `(human, unverified)`.
+
+The section is **filled** when it holds at least one step.
+
+### Who runs a step
+
+The human decides, when they confirm the section, which steps they
+keep for themselves, and each of those carries the `(human)` mark. An
+agent runs every other step. `/spades:patterns` proposes the mark for a step
+that acts outside this machine: one that deploys, publishes, sends a
+message, or writes to or deletes data held elsewhere.
+
+### Readers
+
+| Skill | Reads the section to |
+|---|---|
+| `/spades:plan` | name, in each task's Tests and in the Plan's Testing & Verification, the step that covers it, with its command as written; a `(human)` step is named in Testing & Verification alone, as the human's check |
+| `/spades:evaluate` | take each row's method from the step that covers the row, with its command as written; a row that uses a `(human)` step is a Human row in every routing |
+| `/spades:setup` | report a complete `PATTERNS.md` whose section is not filled |
+
+A check that no step covers is written out in the Plan, and Evaluate
+takes that row's method from the Plan.
+
+An acceptance criterion about behaviour a person would see, such as
+what a page shows or what a command prints, gets a row that drives the
+product. Its method starts the product with the Run step where the
+project has one, does what the criterion describes in the way the
+Exercise step sets out, and checks the result the criterion names. The
+row is a Human row when one of its steps carries the `(human)` mark,
+or when no agent can run it and observe the result (§ The human gate),
+and an AI row otherwise.
+
+Where `PATTERNS.md` is missing or its section is not filled,
+`/spades:plan` writes each check from the repository and
+`/spades:evaluate` builds its rows from the Plan. Evaluate then prints
+this once, above the verification plan:
+
+> `PATTERNS.md` records no verification steps, so these checks come
+> from the Plan. `/spades:patterns` adds the project's own.
 
 ---
 

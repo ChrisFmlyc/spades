@@ -1,7 +1,7 @@
 ---
 name: plan
 description: Generates a structured SPADES Plan from a Scope. A Plan is a unit of executable work with an ID like `P-<description-slug>-<4-char-suffix>[-<dep-suffix>…]`. Plans can depend on prior plans within the same scope. Use when a Scope exists and the human wants to move to planning, when someone says "plan this", "break this down", "generate a plan", or when a scope is in status `scoped`/`planning`.
-version: 3.8.3
+version: 3.9.0
 ---
 
 # /spades:plan
@@ -13,8 +13,8 @@ can depend on earlier Plans in the same Scope; the dependency chain
 is encoded in the Plan ID and held authoritatively in `depends_on:`.
 
 Read `docs/FRAMEWORK.md` § ID Format, § .spades/ Local Layout,
-§ Target Resolution, § Execution Posture, and § Output Format before
-running.
+§ Target Resolution, § Execution Posture, § Project Verification, and
+§ Output Format before running.
 
 ### Output format
 
@@ -126,6 +126,10 @@ The Plan has these sections:
 - **`deliverable_type`** — `code` (lands via a PR; the default for
   software work), `artefact` (a document, dataset, config), or
   `action` (a one-off human act). This drives `/spades:ship`.
+
+Each task's **Tests** and the Testing & Verification section name the
+step of `PATTERNS.md § Verification` that covers them, as
+`docs/FRAMEWORK.md § Project Verification → Readers` sets out.
 
 The draft opens with the Scope summary, the ID and filename, the
 dependencies and the proposed `deliverable_type`. One call confirms

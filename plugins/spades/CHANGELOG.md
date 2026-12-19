@@ -8,6 +8,29 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.16.0] — 2026-12-19
+
+- **Minor**: `PATTERNS.md` has a Verification section: the steps that
+  prove a change works in the project, each confirmed by the human.
+  `docs/FRAMEWORK.md § Project Verification` holds the step shape and
+  how each skill reads it. `/spades:patterns` drafts the steps from
+  manifests, CI configuration and the README, runs the build and test
+  commands only on the human's yes, marks a step it did not see pass
+  `(unverified)`, and proposes `(human)` for a step that acts outside
+  the machine, such as a deploy, which the human confirms to keep the
+  step for themselves. `/spades:plan` names the steps in a Plan's
+  checks, `/spades:evaluate` takes each row's method from them, gives
+  a `(human)` step's row to the human and adds a row that drives the
+  product for a criterion a person would see, and `/spades:setup`
+  reports a complete `PATTERNS.md` without them. § The human gate
+  names the rows a project document keeps for the human. Setup counts a
+  document as unfilled by its template's placeholder comments, and
+  the manifests give the plugin's 24 skills and 6 agents. The `patterns` HTML template renders the section, this repo's
+  own `PATTERNS.md` has one, and the eval suite has a case for the
+  rule Evaluate follows.
+- Skills bumped: patterns 1.4.6 → 1.5.0, plan 3.8.3 → 3.9.0,
+  evaluate 3.13.0 → 3.14.0, setup 4.17.1 → 4.18.0.
+
 ## [6.15.3] — 2026-12-19
 
 - **Patch**: Record the verified shipment of

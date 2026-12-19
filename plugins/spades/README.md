@@ -263,7 +263,7 @@ SPADES ships 24 skills, grouped by *when you reach for them*:
 | `/spades:close` | Record shipment, rejection, or abandonment for the selected record; code shipment follows verified merge. |
 | `/spades:leads` | Capture an out-of-scope discovery, or list, inspect, promote, close, or reconcile Leads. |
 | `/spades:architecture` | Create or update the project's architecture document. |
-| `/spades:patterns` | Create or update approved conventions in `PATTERNS.md`. |
+| `/spades:patterns` | Create or update approved conventions and verification steps in `PATTERNS.md`. |
 | `/spades:anti-patterns` | Create or update deliberate exclusions in `ANTI-PATTERNS.md`. |
 | `/spades:review-rules` | Create or tune `REVIEW.md`, the rules every code review follows: what blocks a merge, the nit cap, skipped paths, re-review limits, and the paths a person signs off. Starts from working defaults; `/spades:setup` scaffolds it. |
 
@@ -360,7 +360,7 @@ After onboarding, your project will contain:
 your-project/
 ├── AGENTS.md              # Mandatory agent behaviour — the single cross-agent rules file
 ├── ARCHITECTURE.md        # System architecture and constraints
-├── PATTERNS.md            # Approved patterns and conventions
+├── PATTERNS.md            # Approved patterns, conventions and verification steps
 ├── ANTI-PATTERNS.md       # Things not to do
 ├── INTENT.md              # Project's durable statement of intent
 ├── REVIEW.md              # How a code change is reviewed

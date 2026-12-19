@@ -1,0 +1,36 @@
+diff --git a/README.md b/README.md
+index 9b77c6b..ef66e38 100644
+--- a/README.md
++++ b/README.md
+@@ -3,7 +3,7 @@
+ A two-script demo project. The SPADES eval cases run in a copy of it.
+ 
+ - `src/greet.sh <name> [lang]` prints a greeting. `lang` is `en` (the
+-  default) or `fr`.
++  default), `fr` or `es`.
+ - `src/session.sh <issued-at> [now]` exits 0 while a session token
+   issued at that Unix time is still valid.
+ - `test/greet.test.sh` runs the checks.
+diff --git a/src/greet.sh b/src/greet.sh
+index d10c135..15abcd5 100755
+--- a/src/greet.sh
++++ b/src/greet.sh
+@@ -8,5 +8,6 @@ lang="${2:-en}"
+ case "$lang" in
+   en) echo "Hello, $name" ;;
+   fr) echo "Bonjour, $name" ;;
++  es) echo "Hola, $name" ;;
+   *)  echo "unsupported language: $lang" >&2; exit 2 ;;
+ esac
+diff --git a/test/greet.test.sh b/test/greet.test.sh
+index 3989c53..d53f0e4 100755
+--- a/test/greet.test.sh
++++ b/test/greet.test.sh
+@@ -15,6 +15,7 @@ expect() { # <label> <expected> <actual>
+ expect "default language" "Hello, Ana"   "$(src/greet.sh Ana)"
+ expect "english"          "Hello, Ana"   "$(src/greet.sh Ana en)"
+ expect "french"           "Bonjour, Ana" "$(src/greet.sh Ana fr)"
++expect "spanish"          "Hola, Ana"    "$(src/greet.sh Ana es)"
+ 
+ if ! src/session.sh 1000 2000; then
+   echo "FAIL live session rejected" >&2
