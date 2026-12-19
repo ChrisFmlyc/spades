@@ -434,8 +434,8 @@ For each, in that order:
    YYYY-MM-DD).` and move on. A complete `PATTERNS.md` whose
    Verification section is not filled, per `docs/FRAMEWORK.md
    § Project Verification → Steps`, prints `○ PATTERNS.md complete
-   (last reviewed YYYY-MM-DD); its Verification section is empty,
-   and /spades:patterns fills it.`
+   (last reviewed YYYY-MM-DD); it lists nothing under Verification,
+   and /spades:patterns adds the steps.`
 3. **Otherwise ask**: **Scaffold the template** *(recommended on a
    first run)* — write the facilitator's inline template verbatim
    with `last_reviewed: <today>`; / **Skip** — write nothing. For

@@ -677,18 +677,19 @@ runtime dependency or pattern, an edit to `ARCHITECTURE.md`,
 Otherwise the AI executes Approve (the six checks are walked; a clean
 sweep self-approves). The **Evaluate sign-off fires only when the
 evaluation needed a human.** Evaluate's verdict is derived from the
-rows. The evaluation needed a human when a row could only be run by a
-human, or when a diff-review finding is the human's to decide
-(§ Diff Review Findings → Findings the human decides). The human then
-runs those rows, decides those findings and confirms the verdict. In
-every other evaluation each row was AI-verified, and the loop confirms
-the verdict itself and carries on.
+rows. The evaluation needed a human when it had a `human` row, or when
+a diff-review finding is the human's to decide (§ Diff Review Findings
+→ Findings the human decides). The human then runs those rows, decides
+those findings and confirms the verdict. In every other evaluation
+each row was AI-verified, and the loop confirms the verdict itself and
+carries on.
 
-Assign a `human` row only when no agent can run the check or a project
-document keeps it for the human (a path under `REVIEW.md § Human
-Sign-off`, a `(human)` step of `PATTERNS.md § Verification`), whatever
-the check covers (auth, secrets, schema migrations and data deletion
-included), per `skills/loop/SKILL.md § Autonomy doctrine`.
+Assign a `human` row only when no agent can run the check, whatever it
+covers (auth, secrets, schema migrations and data deletion included), per
+`skills/loop/SKILL.md § Autonomy doctrine`, or when a project document
+keeps the check for the human: a path under `REVIEW.md § Human
+Sign-off`, or a step of `PATTERNS.md § Verification` that carries the
+`(human)` mark.
 
 The child skills are written for hand-driving. Under the loop, the loop
 answers their questions from Plan onward — `/spades:plan`'s title and
@@ -1440,8 +1441,8 @@ The section is **filled** when it holds at least one step.
 ### Who runs a step
 
 The human decides, when they confirm the section, which steps they
-keep for themselves, and each of those ends `(human)`. An agent runs
-every other step. `/spades:patterns` proposes the mark for a step
+keep for themselves, and each of those carries the `(human)` mark. An
+agent runs every other step. `/spades:patterns` proposes the mark for a step
 that acts outside this machine: one that deploys, publishes, sends a
 message, or writes to or deletes data held elsewhere.
 
@@ -1461,9 +1462,9 @@ what a page shows or what a command prints, gets a row that drives the
 product. Its method starts the product with the Run step where the
 project has one, does what the criterion describes in the way the
 Exercise step sets out, and checks the result the criterion names. The
-row is a Human row when one of its steps ends `(human)`, or when no
-agent can run it and observe the result (§ The human gate), and an AI
-row otherwise.
+row is a Human row when one of its steps carries the `(human)` mark,
+or when no agent can run it and observe the result (§ The human gate),
+and an AI row otherwise.
 
 Where `PATTERNS.md` is missing or its section is not filled,
 `/spades:plan` writes each check from the repository and
