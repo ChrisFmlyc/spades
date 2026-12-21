@@ -1,7 +1,7 @@
 ---
 name: scope
 description: Creates or edits a SPADES Scope in the current documentation session and records its intended delivery branch for later execution. Use when a human asks for a change too large for /spades:quick ("add X", "we need a Y"), when starting new work, when someone says "scope X", "create a scope", "edit a scope", or when work needs a written outcome and acceptance criteria. Fuzzy-matches existing scopes by slug or title to avoid duplicates; argument is the scope description.
-version: 4.2.5
+version: 4.3.0
 ---
 
 # /spades:scope
@@ -9,9 +9,9 @@ version: 4.2.5
 Create or edit a Scope with the outcome, acceptance criteria and constraints
 that guide Plan, Evaluate and Ship.
 
-Read `docs/FRAMEWORK.md` § ID Format, § .spades/ Local Layout, and
-§ Output Format before running. The schema below mirrors that
-contract.
+Read `docs/FRAMEWORK.md` § ID Format, § .spades/ Local Layout, § Asking
+the Human, and § Output Format before running. The schema below mirrors
+that contract.
 
 ### Output format
 
@@ -123,10 +123,11 @@ already exists, switch to Edit mode and say so.
 ## Step 4 — Draft every field
 
 Scope content is composition, drafted first per `docs/FRAMEWORK.md
-§ Asking the Human`. Draft each field below from the request, the
-conversation so far, the code, and the project documents. Write the
-outcome rather than the activity, turn a vague request into testable
-criteria, and flag a Scope that looks too large to plan in one session.
+§ Asking the Human`. Draft each field below from the request and the
+files, images and links it supplies, the conversation so far, the code,
+and the project documents. Write the outcome rather than the activity,
+turn a vague request into testable criteria, and flag a Scope that looks
+too large to plan in one session.
 Every drafted value is a proposal until the human confirms it in Step 6.
 
 A field with nothing to support a proposal is open. Ask about all open
@@ -141,15 +142,18 @@ available for threat analysis."*
 ✗ *"Build the telemetry pipeline."*
 
 ### 2. Acceptance Criteria
-Specific, verifiable conditions for done. One checkbox each; aim for
-3–7.
+Specific, verifiable conditions for done, each with what decides it: the
+figure to reach, the test that has to pass, or the picture the result
+has to match. One checkbox each; aim for 3–7.
 
 ✓ *"Telemetry data appears in the Elasticsearch index within 5
 minutes of device transmission."*
 ✗ *"Telemetry works."*
 
 ### 3. Architectural Constraints
-Reference `ARCHITECTURE.md` and `PATTERNS.md` where they apply.
+Reference `ARCHITECTURE.md` and `PATTERNS.md` where they apply, and name
+what must stay the same: an interface, a behaviour, a file format. The
+approach within those limits is the Plan's and delivery's to choose.
 When nothing extra applies, record *"No additional constraints
 beyond ARCHITECTURE.md"* explicitly.
 
@@ -159,7 +163,9 @@ place, or *"None"*.
 
 ### 5. Context
 Upstream (what feeds this), downstream (what depends on it),
-related (other work in the area).
+related (other work in the area), sources (each sketch, screenshot,
+drawing or document the request supplies, by repository path or link, or
+by what it shows when it has neither).
 
 ### 6. Out of Scope
 What this Scope explicitly excludes. Be specific; the section is
@@ -196,7 +202,9 @@ With every field drafted, check the draft:
 
 - [ ] Someone could start planning this without a follow-up
       conversation.
-- [ ] Acceptance criteria are specific and testable.
+- [ ] Acceptance criteria are specific and testable, and each says
+      what decides it.
+- [ ] Each source the request supplies is read and listed in Context.
 - [ ] The Scope is small enough to plan in a single session.
 - [ ] Constraints, dependencies, and risks are explicit, or
       explicitly "none".
@@ -207,11 +215,13 @@ when nothing supports a fix.
 
 ## Step 6 — Confirm and write the Scope
 
-Present the whole draft once and confirm it with one call. In CLI mode,
-present the draft in the CLI review pane, with question 1 of that call
-as its closing decision, and write once the human approves it. In HTML mode, write the
-draft once Step 5 is complete and ask the call once Step 7 has opened the
-rendered page, which carries the review.
+Present the whole draft once and confirm it with one call. On a hand-off
+from `/spades:quick`, the reply that presents the draft opens with the
+sentence in § Hand-off from `/spades:quick`. In CLI mode, present the
+draft in the CLI review pane, with question 1 of that call as its
+closing decision, and write once the human approves it. In HTML mode,
+write the draft once Step 5 is complete and ask the call once Step 7 has
+opened the rendered page, which carries the review.
 
 The call holds four questions:
 
@@ -292,6 +302,7 @@ linear_issue_id: <id>             # only when backend: linear, injected in Step 
 - **Upstream:** <…>
 - **Downstream:** <…>
 - **Related:** <…>
+- **Sources:** <repository path or link of each supplied file or image, or "None">
 
 ## Out of Scope
 
@@ -394,8 +405,10 @@ the loop in Step 6.
 ## Edit mode
 
 1. Read the `.md`.
-2. Draft the changes the human asked for, and propose fixes for weak
-   or missing fields from the sources in Step 4.
+2. Draft the changes the human asked for, leaving the rest as
+   `docs/FRAMEWORK.md § Asking the Human → Decisions and composition`
+   sets out. List a weak or missing field beside the draft with the fix
+   you propose, for the human to take or leave.
 3. Present the changed fields together and confirm them with the Step 6
    call, asking only the questions whose answers change.
 4. Write the file back, preserving `id:` and `created:`, setting

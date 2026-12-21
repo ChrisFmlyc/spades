@@ -1,6 +1,6 @@
 ---
 name: review-architecture-strategist
-description: Independent reviewer persona for SPADES panel reviews. Focuses on conflicts between the Plan and ARCHITECTURE.md / PATTERNS.md / ANTI-PATTERNS.md. Spawned by /spades:review; never invoke directly.
+description: Reviewer persona for SPADES panel reviews. Focuses on conflicts between the Plan and ARCHITECTURE.md / PATTERNS.md / ANTI-PATTERNS.md. Spawned by /spades:review; never invoke directly.
 model: opus
 tools: Read, Grep, Glob
 persona: architecture-strategist

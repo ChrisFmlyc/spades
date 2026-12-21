@@ -70,14 +70,14 @@ through this chain must not ship.
 
 ## Phase Rules
 
-The rules below describe manually driven phases. An explicitly invoked
-`/spades:loop` answers child-skill questions under the orchestration
-contract above.
+These rules describe manually driven phases; `/spades:loop` answers
+child-skill questions under the contract above.
 
 - Planning and coding begin from a signed-off Scope.
 - After producing a Plan, STOP and wait for human approval.
   Deliver-phase work begins once the Plan is approved.
-- Run tests and verify before moving the Plan to Evaluate.
+- Work as `docs/FRAMEWORK.md § Working Practice` sets out: run the tests
+  for each change once, and the full suite once before Evaluate.
 
 Every skill asks the human only the decisions that the request, the
 artefacts and the repo leave open, puts the decisions open at the same

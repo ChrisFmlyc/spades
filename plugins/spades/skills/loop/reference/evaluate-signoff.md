@@ -21,7 +21,8 @@ then end your turn:
   Scope:    S-<scope-slug>
   AI rows:  <p>/<q> PASS
   Yours:    <each Human row: id, criterion, method>
-            <one line each: why no agent could run it>
+            <one line each: why it is yours, that no agent can run
+             it or which project document keeps it for you>
             <each diff-review finding that awaits your decision:
              its row and id, what it says, and how it was answered>
   Review:   <.spades/evaluations/<…>-plan.html — open in your browser>

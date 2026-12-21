@@ -42,6 +42,7 @@ existing API surface.
 - **Downstream:** Ops runbook, on-call documentation
 - **Related:** S-add-readiness-checks (different scope; concerns startup
   ordering, not steady-state health)
+- **Sources:** None
 
 ## Out of Scope
 

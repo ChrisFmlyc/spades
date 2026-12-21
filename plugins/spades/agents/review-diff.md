@@ -1,6 +1,6 @@
 ---
 name: review-diff
-description: Independent fresh-context reviewer of a delivered diff for SPADES. Checks the change against its Plan or Quick item, the project's rule documents and REVIEW.md, and returns severity-ranked findings that cite file:line and say how to show the failure. Spawned by /spades:evaluate and /spades:quick; never invoke directly.
+description: Fresh-context reviewer of a delivered diff for SPADES. Checks the change against its Plan or Quick item, the project's rule documents and REVIEW.md, and returns severity-ranked findings that cite file:line and say how to show the failure. Spawned by /spades:evaluate and /spades:quick; never invoke directly.
 model: opus
 tools: Read, Grep, Glob
 persona: diff-reviewer

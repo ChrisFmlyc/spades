@@ -1,7 +1,7 @@
 ---
 name: evaluate
 description: Checks delivered output against the Scope's acceptance criteria. Returns PASS / PARTIAL / FAIL. Use after `/spades:deliver` has completed delivery, when someone says "evaluate this plan", "evaluate P-…" or "check this against the acceptance criteria", or when a Plan is in status `evaluating`. Quick-path items (`/spades:quick`) skip the full evaluation and validate the PR directly.
-version: 3.14.0
+version: 3.15.0
 ---
 
 # /spades:evaluate
@@ -11,8 +11,8 @@ Evaluate validates the output against the Scope's acceptance
 criteria. The human owns the verdict in every routing mode.
 
 Read `docs/FRAMEWORK.md` § .spades/ Local Layout, § Target
-Resolution, § Asking the Human, § Project Verification, and § Output
-Format before running.
+Resolution, § Asking the Human, § Working Practice, § Project
+Verification, and § Output Format before running.
 
 ### Output format
 
@@ -114,6 +114,10 @@ write `evaluation: hybrid` to the Plan frontmatter at this step. Where
 that section is not filled, print the notice § Readers gives, once,
 above the table.
 
+After a rework, start from the last agreed plan. Its criterion and
+quality rows carry over with their methods, so the two results compare;
+add a row for anything the rework brought in.
+
 ### Diff review rows
 
 A `deliverable_type: code` Plan always carries a **`QR`** row: the
@@ -126,7 +130,7 @@ that never saw the delivery. What the diff touches can add two more:
 - **`QH` — human sign-off**, a Human row naming each changed path
   that `REVIEW.md § Human Sign-off` reserves for a person.
 
-`QR` and `QS` are AI rows in every routing, because an independent
+`QR` and `QS` are AI rows in every routing, because the fresh-context
 reviewer is the check itself, and become Human rows while they hold a
 diff-review finding the human decides. `QH` is a Human row in every
 routing. A Human row among them makes an AI routing hybrid: write
@@ -237,10 +241,11 @@ list it, ask the human per `docs/FRAMEWORK.md § Carry-Forward →
 Existing uncommitted work` to commit it to the delivery branch or move
 it out of the worktree, and run the rows once none remains.
 
-Run each method or perform the inspection, capture PASS / FAIL /
-PARTIAL, and note one line of evidence — a
-cause for failures, a pointer (`tests/perf.ts:42`, an output
-excerpt) for passes. Update the agreed-plan lines in place:
+Run each method or perform the inspection once, as
+`docs/FRAMEWORK.md § Working Practice → How much to check` sets out for
+an evaluation. Capture PASS / FAIL / PARTIAL, and note one line of
+evidence — a cause for failures, a pointer (`tests/perf.ts:42`, an
+output excerpt) for passes. Update the agreed-plan lines in place:
 
 ```markdown
     - C1: AI (`npm run bench:embedding`) — PASS (p99 = 187ms)
@@ -317,7 +322,8 @@ verification complete.` and continue.
 
 Derive the overall verdict from the rows: any FAIL → **FAIL**; all
 PASS → **PASS**; otherwise **PARTIAL**. Draft a two- or
-three-sentence rationale the next reader should take away.
+three-sentence rationale the next reader should take away, including
+what is still weak and what no row could check.
 
 ```markdown
 ## Evaluation: P-rag-pipeline-lookup-3HyD

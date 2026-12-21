@@ -1,17 +1,17 @@
 ---
 name: review
-description: Provides an independent second opinion on a SPADES Scope, Plan, or both. Spawns a panel of four persona subagents in parallel, merges their findings into one tiered report under `.spades/reviews/` and, for a Plan, stamps the finding counts on its frontmatter. Use when someone says "review this Scope", "review P-…", "second opinion on this Plan", "challenge this Plan", or when offered during /spades:approve. Advisory, so it never gates shipping.
-version: 3.9.9
+description: Provides a second opinion on a SPADES Scope, Plan, or both. Spawns a panel of four persona subagents in parallel, merges their findings into one tiered report under `.spades/reviews/` and, for a Plan, stamps the finding counts on its frontmatter. Use when someone says "review this Scope", "review P-…", "second opinion on this Plan", "challenge this Plan", or when offered during /spades:approve. Advisory, so it never gates shipping.
+version: 3.10.0
 ---
 
 # /spades:review
 
 Coordinate four review personas, each examining a different concern
-from the same structured summary. The report gives the human a second
-opinion and gates nothing.
+in the same records. The report gives the human a second opinion and
+gates nothing.
 
-Read `docs/FRAMEWORK.md` § Freshness, § Target Resolution,
-§ Sub-agent Dispatch, and § Output Format before running.
+Read `docs/FRAMEWORK.md` § Working Practice, § Freshness, § Target
+Resolution, § Sub-agent Dispatch, and § Output Format before running.
 **Report shaping lives in
 [`reference/report-format.md`](reference/report-format.md)** — the
 envelope, banner, tiered digest, and persisted report; read it when
@@ -64,22 +64,18 @@ you reach § Presenting the report.
 
 ## Gathering context
 
-Assemble one structured summary from the local `.md` files (the
-canonical record for both backends). Every persona gets the same
-summary and no conversation history.
+The personas read the records themselves, from the local `.md` files
+(the canonical record for both backends). Collect the paths below, as
+absolute paths in the resolved worktree. Every persona gets the same
+paths and no conversation history.
 
-- **Scope review** — Statement of Intent; every acceptance
-  criterion; architectural constraints (Scope plus
-  `ARCHITECTURE.md`); dependencies; risks; out of scope; brief
-  project context from `INTENT.md`.
-- **Plan review** — the full Plan (tasks, approach, risks, posture
-  per task); project context; constraints from `ARCHITECTURE.md`,
-  `PATTERNS.md`, `ANTI-PATTERNS.md`.
+- **Scope review** — the Scope, each source its Context lists,
+  `INTENT.md` and `ARCHITECTURE.md`.
+- **Plan review** — the Plan, `INTENT.md`, `ARCHITECTURE.md`,
+  `PATTERNS.md` and `ANTI-PATTERNS.md`.
 - **Full review** — all of the above.
 
-Over 30KB combined, truncate the Plan to its task titles and approach
-summaries and keep every Scope field; personas need the whole Scope
-for traceability.
+Name a project document that does not exist as `missing`.
 
 ## The panel
 
@@ -104,22 +100,21 @@ self-contained prompt:
 
 ```
 You are reviewing a SPADES {mode} as the {persona} on a multi-persona
-panel. Follow the output contract in your persona file exactly — prose
-summary first,
-then a JSON code block labelled `spades-findings` with strictly
-schema-matching finding objects.
+panel. Your findings help the human decide whether the work goes ahead
+as written. Follow the output contract in your persona file exactly —
+prose summary first, then a JSON code block labelled `spades-findings`
+with strictly schema-matching finding objects.
 
-PROJECT CONTEXT:
-{project_context}
+WORKING CONTEXT: {worktree_path}, {branch}, {revision}
 
-SCOPE:
-{scope_content}                 # omit for Plan-only reviews
+Read each of these in full before you form a finding:
 
-PLAN:
-{plan_content}                  # omit for Scope-only reviews
-
-ARCHITECTURE CONSTRAINTS:
-{architecture_constraints}      # ARCHITECTURE / PATTERNS / ANTI-PATTERNS
+SCOPE: {scope_path}             # omit for Plan-only reviews
+SOURCES: {source_paths}         # the Scope's supplied files, when any
+PLAN: {plan_path}               # omit for Scope-only reviews
+PROJECT CONTEXT: {intent_path}
+ARCHITECTURE CONSTRAINTS: {architecture_paths}
+                                # ARCHITECTURE / PATTERNS / ANTI-PATTERNS
 ```
 
 For a **Scope review**, append after the output-contract sentence:
@@ -137,8 +132,8 @@ real panel from a simulated one:
 
 | Value | When |
 |---|---|
-| `subagent-dispatch` | Four independent contexts, spawned in parallel. |
-| `sequential-inproc` | Four independent contexts, one at a time. |
+| `subagent-dispatch` | Four separate contexts, spawned in parallel. |
+| `sequential-inproc` | Four separate contexts, one at a time. |
 | `degraded` | No isolated-context path; one context re-prompted with each persona's priming. A fallback, reported as one. |
 
 Try `subagent-dispatch`, then `sequential-inproc`, then `degraded`.
@@ -203,10 +198,12 @@ follow it.**
 
 ## Cross-model synthesis
 
-Add only what changes a decision:
+Check every blocking and major finding against what it cites, per
+`docs/FRAMEWORK.md § Working Practice → Reports from other agents`. Add
+only what changes a decision:
 
-- **Disagreements** — findings you think are wrong or mis-graded,
-  or that lack context the panel didn't have.
+- **Disagreements** — findings that check shows to be wrong or
+  mis-graded, or that lack context the panel didn't have.
 - **Tension points** — genuine conflicts for the human to resolve,
   stated neutrally.
 
