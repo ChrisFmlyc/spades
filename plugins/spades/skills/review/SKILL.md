@@ -134,6 +134,12 @@ For a **Scope review**, append after the output-contract sentence:
 > assumes a Plan (no `Task N` references, no task-count or
 > Plan-traceability findings).
 
+For a **Plan review** or a **Full review**, append in the same place:
+
+> A task's `Approach: Open` leaves the method to whoever delivers it.
+> Judge that task on its outcome, what must stay the same, and the
+> check that decides it.
+
 ### Dispatch mode
 
 Record which mode ran; the banner names it so a reader can tell a

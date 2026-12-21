@@ -303,14 +303,18 @@ prompts, not requirements.
 
 ### Scope (Human)
 
-The engineer defines what needs to be achieved and why. A good Scope includes
-acceptance criteria, architectural constraints, and upstream/downstream context.
+The engineer defines what needs to be achieved and why. A good Scope says what
+decides each acceptance criterion and what must stay the same, gives the
+upstream/downstream context, and lists the sketches, screenshots and documents
+it came from.
 Scopes originate from OKRs, milestones, or reactive work (tickets, incidents).
 
 ### Plan (AI)
 
-The AI agent produces a structured plan: 3-7 discrete tasks with technical
-approach, dependencies, risks, delivery mode (AI or human), and testing strategy.
+The AI agent produces a structured plan: 3-7 discrete tasks, each with its
+outcome, what must stay the same and the check that decides it, plus the
+dependencies, risks and delivery mode (AI or human). How a task is done stays
+open unless something fixes it.
 The Plan is a local Markdown record, mirrored to a sub-issue when
 using Linear.
 

@@ -1437,9 +1437,10 @@ Plan, so delivery stops and has the Plan revised.
   is to make something faster or smaller. Measure first, then fix the
   biggest cause. Keep a change when it is clearly better and every test
   still passes, and record the figures from before and after.
-- **Hard cases.** A bug that is hard to reproduce, and a risky change
-  such as a migration, a data deletion or access control, get as much
-  checking as it takes to be sure.
+- **Hard cases.** A bug that is hard to reproduce, a risky change such
+  as a migration, a data deletion or access control, and a change that
+  `PATTERNS.md § Testing` names as one get as much checking as it takes
+  to be sure.
 
 ### Work people look at
 

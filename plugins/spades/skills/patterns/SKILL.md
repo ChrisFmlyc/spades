@@ -80,7 +80,8 @@ last_reviewed: YYYY-MM-DD
 
 <!-- Test-first? Characterization-first? Which layer of the
      pyramid (unit/integration/e2e) carries the most weight?
-     What's a "good" test in this codebase? -->
+     What's a "good" test in this codebase? Which changes need more
+     checking than the rest, such as a migration? -->
 
 ## Naming
 
@@ -136,7 +137,8 @@ A locked schema.
 2. **Error Handling** — result types or exceptions, where errors are
    logged versus surfaced, validation at trust boundaries.
 3. **Testing** — the approach, the layer that carries the weight,
-   what a good test looks like concretely.
+   what a good test looks like concretely, and the changes that need
+   more checking than the rest.
 4. **Naming** — files, functions, types, variables, branches,
    commits.
 5. **Verification** — the steps that prove a change works, drafted as

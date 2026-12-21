@@ -23,6 +23,8 @@ and the marker tells them when their copy went stale.
   chain
 - Phase Rules — the rules for phases driven by hand, and asking the
   human through the harness's question tool
+- Working Practice — how much to check, progress updates, and checking
+  what other agents report
 - Requests for a change — intake, and the ten-criterion fast-track gate
 - Project documents — what to read before a Plan and before a review
 - Branches, commits and review — the `repo` and `codereview` commands,
@@ -46,17 +48,15 @@ principles.
 ## The SPADES Loop
 
 Work that passes the fast-track gate below uses `/spades:quick`. All
-other work follows six phases, each run by the skill of its name:
+other work follows six phases in order, each run by the skill of its
+name:
 
     SCOPE → PLAN → APPROVE → DELIVER → EVALUATE → SHIP
 
 - Humans own Scope, the Approve gate, and the Evaluate gate.
 - AI owns Plan, Deliver (when routed AI), and Ship (when the deliverable
   is code).
-- Approve records a routing decision (`ai` / `human` / `hybrid`) that
-  determines who executes Deliver.
-
-The phases are mandatory and ordered.
+- Approve records who executes Deliver (`ai` / `human` / `hybrid`).
 
 Drive each phase by its command, or invoke `/spades:loop` after a
 human-owned Scope exists. At the Approve and Evaluate gates the loop
@@ -70,14 +70,11 @@ through this chain must not ship.
 
 ## Phase Rules
 
-These rules describe manually driven phases; `/spades:loop` answers
-child-skill questions under the contract above.
+For phases driven by hand:
 
 - Planning and coding begin from a signed-off Scope.
 - After producing a Plan, STOP and wait for human approval.
   Deliver-phase work begins once the Plan is approved.
-- Work as `docs/FRAMEWORK.md § Working Practice` sets out: run the tests
-  for each change once, and the full suite once before Evaluate.
 
 Every skill asks the human only the decisions that the request, the
 artefacts and the repo leave open, puts the decisions open at the same
@@ -92,6 +89,18 @@ followed by `sleep` for up to a minute at a time; in any other harness,
 its own question tool. Where the harness has no question tool, put the
 question and its numbered options in the final message and end the
 turn; the human's next message is the answer.
+
+## Working Practice
+
+All work follows `docs/FRAMEWORK.md § Working Practice`:
+
+- Run the tests for each change once, and the full suite once at the
+  end. A bug that is hard to reproduce, or a risky change, gets as much
+  checking as it needs.
+- Say what you will do before you start, then give a short update at
+  each major part, change of plan or slow step.
+- Check what another agent or a bot reports against its source before
+  acting on it.
 
 ## Requests for a change
 
@@ -123,18 +132,16 @@ If any criterion fails or is in doubt, use the full loop.
 ## Project documents
 
 Before generating any Plan, read `ARCHITECTURE.md`, `PATTERNS.md` and
-`ANTI-PATTERNS.md` if they exist. If a proposed solution conflicts with
-these documents, flag the conflict in the Plan and get explicit human
-approval before proceeding.
+`ANTI-PATTERNS.md` if they exist. Flag any conflict with them in the
+Plan and get explicit human approval before proceeding.
 
 `REVIEW.md` at the repo root, when present, sets how a code change is
 reviewed. Read it before reviewing a diff or answering review findings.
 
 ## Branches, commits and review
 
-SPADES does not own git-level operations or review-bot triage. The
-`repo` and `codereview` plugins (from the `ai-skills` marketplace) do.
-Use the appropriate slash command:
+The `repo` and `codereview` plugins (`ai-skills` marketplace) own git
+operations and review-bot triage:
 
 | When you need to… | Use |
 |---|---|
@@ -174,6 +181,6 @@ Use the appropriate slash command:
 
 ## Versioning
 
-The marker above (`vX.Y.Z`) carries the version of these rules this
-file was last stamped with. Re-running `/spades:setup` re-stamps it.
+The marker above carries the version of these rules. Re-running
+`/spades:setup` re-stamps it.
 ```

@@ -33,12 +33,22 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   Quick's failed-gate sentence; Step 6 points to the rule. The
   `/spades:loop` 5A pause and its routing cover a check a project
   document keeps for the human.
-- `AGENTS.md` and the consumer block carry the checking rule;
-  `agents_version` 3.8.0 → 3.9.0.
+- `AGENTS.md` and the consumer block carry the checking, progress and
+  other-agents' reports rules; `agents_version` 3.8.0 → 3.9.0.
+- The project-document templates ask for what the guidance needs: `REVIEW.md`
+  makes a missed outcome an Important finding, has a finding checked before
+  it is acted on, and names the changes that need a closer look;
+  `PATTERNS.md` names the changes that need more checking; `INTENT.md` asks
+  how each success signal is checked.
+- The diff reviewer checks that a change leaves alone what its record says
+  stays the same. The review panel judges a task whose approach is open on
+  its outcome, and reports every source it could not open.
+- `examples/example-plan.md` shows tasks that state an outcome, what stays
+  the same and the check that decides them.
 - Skills bumped: approve 3.4.5, architecture 1.5.0, deliver 4.4.0,
-  evaluate 3.15.0, loop 1.20.0, patterns 1.6.0, plan 3.10.0,
-  quick 2.9.2, research 2.4.0, review 3.10.0, scope 4.3.0,
-  setup 4.18.1.
+  evaluate 3.15.0, intent 4.4.7, loop 1.20.0, patterns 1.6.0, plan 3.10.0,
+  quick 2.9.2, research 2.4.0, review 3.10.0, review-rules 1.3.0,
+  scope 4.3.0, setup 4.19.0.
 
 ## [6.16.2] — 2026-12-19
 

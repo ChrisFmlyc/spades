@@ -18,5 +18,5 @@ the fixture-mode mirror.
 
 ## Technical Approach
 
-New route handler under `src/routes/health.ts`. Three tasks: implement,
-mount, document.
+One new route on the existing router. Three tasks: answer health
+checks, meet the latency figure, document.
