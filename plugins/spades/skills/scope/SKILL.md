@@ -302,7 +302,7 @@ linear_issue_id: <id>             # only when backend: linear, injected in Step 
 - **Upstream:** <…>
 - **Downstream:** <…>
 - **Related:** <…>
-- **Sources:** <repository path or link of each supplied file or image, or "None">
+- **Sources:** <repository path or link of each supplied source, or what it shows when it has neither; "None" when the request supplies none>
 
 ## Out of Scope
 
