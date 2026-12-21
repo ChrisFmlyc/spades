@@ -103,7 +103,7 @@ review, by review bots, and by people.
 ## Re-review
 
 - **New commits only.** After the first round, a review covers only the commits since the last review.
-- **Checked before it is acted on.** Whoever answers a finding, from a person or a bot, first reads the lines it cites and confirms that they show the problem.
+- **Checked before it is acted on.** Whoever answers a finding, from a person or a bot, first reads the lines it cites and checks whether they show the problem.
 - **Every Important finding gets an answer.** Fixed, with the commit; contested, with evidence the reviewer can read; escalated to a person; or pre-existing, with where it is tracked.
 - **No repeats.** An earlier finding is not reported again once a review verifies its fix or accepts the evidence against it, or a person resolves it.
 - **Open Important findings stay.** An earlier Important finding, answered or not, stays in the result as Important until a review settles it or a person resolves it.
