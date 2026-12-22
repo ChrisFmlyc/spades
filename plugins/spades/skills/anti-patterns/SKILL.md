@@ -1,7 +1,7 @@
 ---
 name: anti-patterns
 description: Creates or maintains ANTI-PATTERNS.md, the project's durable list of things the codebase deliberately avoids (runtime dependencies, hidden state, premature abstraction, and other "we won't do X" rules). Use when someone says "set up ANTI-PATTERNS.md", "add an anti-pattern", "update the anti-patterns doc", or when ANTI-PATTERNS.md is missing, still an unfilled template, or flagged stale. Helps the human express the prohibitions and requires their confirmation before recording each rule.
-version: 1.5.8
+version: 1.6.0
 ---
 
 # /spades:anti-patterns
@@ -25,10 +25,10 @@ before running.
   `.spades/.tmp/anti-patterns.html` opened as the review surface for
   the assembled document. The per-rule conversation stays in the
   terminal.
-- **CLI mode** — each section is drafted to fit one page of the CLI
-  review pane (`docs/FRAMEWORK.md § CLI review pane`) where the
-  content allows, and presented there on its confirmation question;
-  the brief prints the write confirmation and the `Next:` line.
+- **CLI mode** — each section is shown in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) before its confirmation
+  question, and `ANTI-PATTERNS.md` once it is written; the brief prints the write
+  confirmation and the `Next:` line.
 
 A committed root document; no backend mirror.
 
@@ -176,5 +176,5 @@ requested but failed, link that selected page for manual opening. With
 Next: /spades:review-rules · /spades:scope <title>
 ```
 
-**CLI mode:** the write confirmation and the same `Next:` line; every
-section was already reviewed in the pane.
+**CLI mode:** the write confirmation and the same `Next:` line, with the
+written document in the pane.

@@ -1,7 +1,7 @@
 ---
 name: close
 description: Closes a SPADES Plan, Scope, Project, Objective or Quick item. Finalises it as shipped, done, archived or complete, rejects a Plan, or abandons a Scope, Project or Objective. Records the result on the default branch through a bookkeeping pull request (a merge request on GitLab) that it commits, pushes and opens. Use when someone says "close this Plan", "close S-…", "complete this objective", "abandon this scope", "reject this plan", or that a Quick item's PR or MR closed without merging.
-version: 4.17.1
+version: 4.18.0
 ---
 
 # /spades:close
@@ -42,9 +42,9 @@ shares. Read the flow file Step 3 routes you to:
 
 The target is read from its `.md`. HTML mode opens the target's existing
 `.html` via the OPEN_CMD prelude as the human's view; the terminal
-carries progress, prompts, and the confirmation. CLI mode presents the
-target in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on
-the close-out question. After the close-out edit in HTML mode,
+carries progress, prompts, and the confirmation. CLI mode shows the
+target in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+before the close-out question. After the close-out edit in HTML mode,
 re-dispatch the producing skill's `worker-html-*` with `open_path: null`
 so the already-presented page shows the terminal status.
 

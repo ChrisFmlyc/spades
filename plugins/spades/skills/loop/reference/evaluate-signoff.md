@@ -27,7 +27,7 @@ then end your turn:
             <each diff-review finding that awaits your decision:
              its row and id, what it says, and how it was answered>
   Review:   <.spades/evaluations/<…>-plan.html — open in your browser>
-            (CLI mode: the table above)
+            (CLI mode: .spades/.tmp/<…>-verification-plan.md)
 
   Run those when it suits. I'm here while you do — ask me anything:
   why a row passed, what a command actually output, what a failure

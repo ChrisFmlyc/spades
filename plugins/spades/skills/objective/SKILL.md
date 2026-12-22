@@ -1,7 +1,7 @@
 ---
 name: objective
 description: Creates or edits a SPADES Objective — a coherent strategic action associated with a project (Rumelt/OKR sense), prefixed O-. Use when someone says "create an objective", "set an objective", "add an objective", "new objective", "add a milestone for this project", or "/spades:objective <description>". An Objective is independent of Scopes — it never contains, requires, or gates on one. Closing an Objective is done via /spades:close O-<slug>.
-version: 1.4.2
+version: 1.5.0
 ---
 
 # /spades:objective
@@ -28,8 +28,9 @@ Read `docs/FRAMEWORK.md` § Hierarchy → Objectives, § ID Format,
   from `${CLAUDE_PLUGIN_ROOT}/skills/objective/template.html` via
   `worker-html-objective`, auto-opened as the review surface;
   iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — the record is presented in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on the confirmation
-  question before the write.
+- **CLI mode** — the draft is shown in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) before the confirmation
+  question, and written once the human confirms it.
 
 ## Pre-Flight
 
@@ -82,7 +83,7 @@ Ask about the Title or Objective together in one message only when
 nothing supports a proposal. Confirm the draft with one
 question: *Use `O-<slug>` as drafted* *(Recommended)* /
 *Change something*, the change arriving through *Other* or a short
-follow-up. CLI mode presents the draft in the CLI review pane on that
+follow-up. CLI mode shows the draft in the CLI review pane and asks that
 question before the write. HTML mode asks it once Step 4 has opened the
 page; a change is then a targeted `.md` edit plus a re-render.
 

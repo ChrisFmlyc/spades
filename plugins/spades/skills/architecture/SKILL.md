@@ -1,7 +1,7 @@
 ---
 name: architecture
 description: Creates or maintains ARCHITECTURE.md, the project's durable statement of how the system is built (components, tech stack, data flow, security posture, operational posture). Use when someone says "set up ARCHITECTURE.md", "document our architecture", "update the architecture doc", or when ARCHITECTURE.md is missing, still an unfilled template, or flagged stale. Helps the human express the architecture and requires their confirmation before recording each section.
-version: 1.5.0
+version: 1.6.0
 ---
 
 # /spades:architecture
@@ -26,10 +26,10 @@ before running.
   `.md`, and a transient `.spades/.tmp/architecture.html` opened as
   the review surface for the assembled document. The per-section
   conversation stays in the terminal.
-- **CLI mode** — each section is drafted to fit one page of the CLI
-  review pane (`docs/FRAMEWORK.md § CLI review pane`) where the
-  content allows, and presented there on its confirmation question;
-  the brief prints the write confirmation and the `Next:` line.
+- **CLI mode** — each section is shown in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) before its confirmation
+  question, and `ARCHITECTURE.md` once it is written; the brief prints the write
+  confirmation and the `Next:` line.
 
 A committed root document; no backend mirror.
 
@@ -204,5 +204,5 @@ requested but failed, link that selected page for manual opening. With
 Next: /spades:patterns · /spades:anti-patterns
 ```
 
-**CLI mode:** the write confirmation and the same `Next:` line; every
-section was already reviewed in the pane.
+**CLI mode:** the write confirmation and the same `Next:` line, with the
+written document in the pane.

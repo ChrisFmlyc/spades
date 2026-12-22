@@ -1,7 +1,7 @@
 ---
 name: ship
 description: Ships the deliverable produced by an approved Plan after evaluation. Branches on `deliverable_type:` — code gets a GitHub PR or GitLab MR + review + merge; artefact gets a recorded reference (URL, path, doc ID); action gets evidence of completion. Use after `/spades:evaluate` has issued a PASS, when someone says "ship this", "release this", "merge it", or when a Plan is in status `evaluating` with a PASS verdict or in status `shipping`.
-version: 3.8.1
+version: 3.9.0
 ---
 
 # /spades:ship
@@ -18,9 +18,10 @@ SPADES-Owned Artefacts, and § Output Format before running.
 The Plan and Scope are read from their `.md` files. HTML mode opens the
 target Plan's existing `.html` as the review page for shipping. The
 Scope is background context. The terminal carries progress, driver
-messages, prompts and the final confirmation; CLI mode presents the Plan
-in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on the
-ship confirmation question. After each audit-trail write in HTML mode,
+messages, prompts and the final confirmation. CLI mode shows the Plan in
+the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`); when it is not
+shown, the chat gets a one-line summary (id, title, `deliverable_type`,
+verdict), because the Plan was reviewed at Approve. After each audit-trail write in HTML mode,
 re-dispatch `worker-html-plan` and, when needed, `worker-html-scope`,
 both with `open_path: null`. These refreshes keep the files current
 while the Plan remains the active review page.

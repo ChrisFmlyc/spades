@@ -1,7 +1,7 @@
 ---
 name: leads
 description: Captures an out-of-scope discovery as a Lead during any task, recurring known issues included, and returns to that task. Reuses an existing Lead and records one sighting per observation context. With GitHub or GitLab as the configured SCM, publishes every Lead as an issue on that host labelled with its type. Also runs the completion checks for Evaluate, Learn and Research, lists, shows, closes or synchronises Leads, and promotes one into a Scope or Quick item on the route the human chooses.
-version: 3.5.2
+version: 3.6.0
 argument-hint: '[--list [--all-worktrees] | --show L-<id> | --promote L-<id> [<work-id>] | --close L-<id> "<reason>" | --sync L-<id>]'
 ---
 
@@ -322,8 +322,9 @@ discoveries rather than reproducing their underlying defects.
 
 ### Render the board
 
-Create `.spades/.tmp/` as needed. In CLI mode, write `.spades/.tmp/leads.md`,
-print it and use the OPEN_CMD prelude. The board is built for scanning
+Create `.spades/.tmp/` as needed. In CLI mode, write `.spades/.tmp/leads.md`
+and show it in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`);
+when it is not shown, print it. The board is built for scanning
 down the ID column and reading across, and for copying an ID straight into
 `--show`, `--promote` or `--close`:
 

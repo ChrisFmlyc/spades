@@ -1,7 +1,7 @@
 ---
 name: deliver
 description: Delivers an approved SPADES Plan in its Scope’s separate delivery branch and worktree. Routes to AI-autonomous run, human handoff, or hybrid based on the `delivery:` field set at Approve time. Use after `/spades:approve` has run, when someone says "deliver this", "execute this plan", "start delivery", or when a Plan is in status `approved`.
-version: 4.4.0
+version: 4.5.0
 ---
 
 # /spades:deliver
@@ -23,10 +23,11 @@ The Plan and Scope are read from their `.md` files. HTML mode opens the
 Plan's `.html` via the OPEN_CMD prelude after Step 1 establishes the
 delivery context, and that page is the human's view of what is being
 executed; the terminal carries routing acknowledgements, status lines,
-errors, and the hand-off pointer. CLI mode prints a one-line Plan
-summary (id, title, `deliverable_type`, `delivery:`) and does not
-re-present the body: it was reviewed at Approve, and Deliver asks no
-decision about its content (`docs/FRAMEWORK.md § CLI review pane`).
+errors, and the hand-off pointer. CLI mode shows the Plan in the CLI
+review pane (`docs/FRAMEWORK.md § CLI review pane`) once Step 1 has
+established the delivery context; when it is not shown, the chat gets a
+one-line summary (id, title, `deliverable_type`, `delivery:`), because the
+Plan was reviewed at Approve.
 After each audit-trail write in HTML mode, re-dispatch
 `worker-html-plan` with `open_path: null` so the already-presented page
 stays current.

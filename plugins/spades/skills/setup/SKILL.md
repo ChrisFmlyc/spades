@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configures SPADES in a repository. Records the backend, review format, SCM, review and security tools and active project in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES" or "configure SPADES".
-version: 4.20.0
+version: 4.21.0
 ---
 
 # /spades:setup
@@ -150,7 +150,8 @@ artefacts?*
 - **HTML** *(Recommended)* — every producing skill writes its `.md`
   and additionally an `.html` companion rendered from the bundled
   template; review happens on the rendered page in the browser.
-- **CLI** — the `.md` only; review happens in the CLI review pane
+- **CLI** — the `.md` only; review text shows in a pane beside the chat in
+  Claude Code, and in the chat in other harnesses
   (`docs/FRAMEWORK.md § CLI review pane`).
 
 Recorded as `review_format:`. The choice changes the presentation
@@ -379,8 +380,8 @@ Create when missing, empty: `projects/`, `objectives/`, `scopes/`,
 
 ## Step 13 — Ignore transient scratch
 
-`.spades/.tmp/` holds regenerated HTML for `/spades:status`,
-`/spades:list`, `/spades:leads`, and the doc skills' previews.
+`.spades/.tmp/` holds drafts under review and the views that
+`/spades:status`, `/spades:list` and `/spades:leads` regenerate.
 Idempotently:
 
 1. No `.gitignore` → create it with the one line `.spades/.tmp/`.
@@ -388,7 +389,7 @@ Idempotently:
 3. Otherwise append:
 
    ```
-   # SPADES transient HTML scratch — regenerated on every status/list/intent run
+   # SPADES drafts under review and regenerated views
    .spades/.tmp/
    ```
 

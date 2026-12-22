@@ -61,8 +61,8 @@ review" in an audit trail know what produced it.
 
 ## Tiered digest
 
-The digest is the CLI-mode review surface, presented as SKILL.md
-§ Output format describes. Order:
+The digest is the short form of the report that goes in the chat, when
+SKILL.md § Output format or § Failure fallback below calls for it. Order:
 
 1. Banner and envelope.
 2. Section title.
@@ -226,6 +226,5 @@ Required markers: `persona-cards`, `findings`, `convergence-cards`.
 ### Failure fallback
 
 A failed persistence write never aborts the review. Say so inline
-(`Full report: write failed — <reason>`) and continue. In HTML mode,
-when the `.md` or `.html` write failed, present the digest in the CLI
-review pane as the backup surface.
+(`Full report: write failed — <reason>`) and continue. When the `.md`,
+or in HTML mode the `.html`, was not written, the digest goes in the chat.

@@ -1,7 +1,7 @@
 ---
 name: approve
 description: Presents a SPADES Plan for human review against the approval checklist, then records the routing decision (AI / human / hybrid) on the Plan. Use when a Plan has been drafted and needs approval, when someone says "approve this plan" or "approve P-…", or when a Plan is in status `draft`.
-version: 3.4.5
+version: 3.5.0
 ---
 
 # /spades:approve
@@ -15,10 +15,9 @@ Resolution, § Asking the Human, and § Output Format before running.
 ### Output format
 
 The Plan and its Scope are read from their `.md` files in both modes. In
-CLI mode the Plan body is presented in the CLI review pane
-(`docs/FRAMEWORK.md § CLI review pane`) on the checklist and decision
-questions; routing follows as conversational text without
-re-presenting it. In HTML mode the Plan's existing `.html` (written by
+CLI mode the Plan is shown in the CLI review pane
+(`docs/FRAMEWORK.md § CLI review pane`) before the checklist and the
+decision question, and routing follows in the chat. In HTML mode the Plan's existing `.html` (written by
 `/spades:plan`) is auto-opened via the OPEN_CMD prelude and is the
 review surface; the terminal carries the checklist assessments, the
 prompts, and the confirmation. After the decision is written, the
@@ -43,8 +42,7 @@ reuses that context; it does not create the intended delivery branch.
 7. **Read any panel report** at `.spades/reviews/<plan-id-lower>-*.md`
    for this Plan; its findings feed the checklist.
 8. **Open the review surface.** HTML mode: OPEN_CMD the Plan's
-   `.html`. CLI mode: present the Plan body in the CLI review pane on
-   the questions that follow.
+   `.html`. CLI mode: show the Plan's `.md` in the CLI review pane.
 
 Before the checklist, name the panel review in one line and continue:
 *"For a second opinion first, run `/spades:review P-<id>`, then

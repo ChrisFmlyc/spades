@@ -1,7 +1,7 @@
 ---
 name: review-rules
 description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, re-review limits, and the paths a person signs off), and points CodeRabbit at it in .coderabbit.yaml. Starts from SPADES defaults; the human confirms each section before it is recorded. Use when someone says "set up REVIEW.md", "set up .coderabbit.yaml", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
-version: 1.4.0
+version: 1.5.0
 ---
 
 # /spades:review-rules
@@ -25,10 +25,10 @@ before running.
   `.spades/.tmp/review-rules.html` opened as the review surface for
   the assembled document. The per-section conversation stays in the
   terminal.
-- **CLI mode** — each section is drafted to fit one page of the CLI
-  review pane (`docs/FRAMEWORK.md § CLI review pane`) where the
-  content allows, and presented there on its confirmation question;
-  the brief prints the write confirmation and the `Next:` line.
+- **CLI mode** — each section is shown in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) before its confirmation
+  question, and `REVIEW.md` once it is written; the brief prints the write
+  confirmation and the `Next:` line.
 
 A committed root document; no backend mirror.
 
@@ -295,5 +295,5 @@ With `open_path: null`, report the write only):
 Next: /spades:scope <title>
 ```
 
-**CLI mode:** the write confirmation and the same `Next:` line; every
-section was already reviewed in the pane.
+**CLI mode:** the write confirmation and the same `Next:` line, with the
+written document in the pane.
