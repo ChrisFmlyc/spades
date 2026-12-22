@@ -16,10 +16,23 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   person can see it, and a `/pane` command that opens it. The person can
   switch between the last five files, comment on selected text and send the
   comments to Claude.
+- `docs/FRAMEWORK.md § CLI review pane` is the one rule for showing text in
+  CLI mode: write it to a file, show the file, ask in the chat, and put the
+  text in the chat when it is not shown. Drafts go to `.spades/.tmp/`. It
+  covers every record and view that HTML mode renders as a page, `/spades:status`,
+  `/spades:list` and the Leads board included. HTML mode is unchanged.
+- `INTENT.md`, `ARCHITECTURE.md`, `ANTI-PATTERNS.md` and `PATTERNS.md` allow
+  the one display module and state its limits: it reads and draws, writes no
+  files, starts no processes, makes no network calls and has no dependencies.
 - Codex reads the plugin through its own manifest,
   `.codex-plugin/plugin.json`, a fifth place that holds the plugin version.
 - CI checks what the display module may call, runs its tests on a pinned
   Claude Code, and checks that the five plugin versions match.
+- `agents_version` 3.9.1. Skills bumped: anti-patterns 1.6.0, approve 3.5.0,
+  architecture 1.6.0, close 4.18.0, deliver 4.5.0, evaluate 3.16.0, intent
+  4.5.0, leads 3.6.0, learn 5.1.0, list 3.7.0, loop 1.20.1, newproject 3.9.0,
+  objective 1.5.0, patterns 1.7.0, plan 3.11.0, review 3.11.0, review-rules
+  1.5.0, scope 4.4.0, setup 4.21.0, ship 3.9.0, status 3.7.0.
 
 ## [6.18.0] — 2026-12-22
 

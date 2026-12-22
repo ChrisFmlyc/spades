@@ -7,20 +7,27 @@ proposed.
 
 ## Architectural Anti-Patterns
 
-- **Do not introduce a runtime.** SPADES is a Claude Code plugin made
-  of Markdown. Do not propose a Node / Python / Go service, a daemon,
-  a background worker, or any long-lived process owned by this repo.
+- **Do not introduce a runtime.** SPADES is a Claude Code plugin whose
+  behaviour is written in Markdown. Do not propose a Node / Python / Go
+  service, a daemon, a background worker, or any long-lived process owned
+  by this repo.
   Rationale: the value of the framework is that it is inspectable,
   forkable, and portable with zero build step.
+- **Do not ship code beyond the display module.** `pane/` shows
+  Markdown to the person in Claude Code, within the limits in
+  `ARCHITECTURE.md § The display module`. Do not add a second module, or
+  give this one a decision, a file write, a process, a network call or a
+  dependency. Rationale: code that runs in every session of every
+  consumer has to stay small enough to read in one sitting.
 - **Do not put bash in the runtime path.** SPADES ships no runtime
   shell — no `setup`, `setup.ps1`, or `bin/` directory. A PR
   that adds any of these is rejected unless it carries an explicit
   Scope arguing why the cross-platform property is worth giving up.
 - **Do not add a compiled build step.** No compiled runtime or CLI
-  inside the plugin tree. CI lint TypeScript runs directly on Node
-  without a build step, as specified in `ARCHITECTURE.md`. Each compile
-  step adds an install failure mode for consumers and a maintenance burden
-  for the framework.
+  inside the plugin tree. Claude Code loads the display module from
+  source and CI lint TypeScript runs directly on Node, as specified in
+  `ARCHITECTURE.md`. Each compile step adds an install failure mode for
+  consumers and a maintenance burden for the framework.
 - **Keep templates in the producing skill directory.** A shared
   plugin-root `templates/` or `fragments/` directory separates
   templates from the workflow that owns them. Use the inline and
@@ -29,7 +36,9 @@ proposed.
   should be readable by any coding agent that honours `AGENTS.md`.
   Claude Code is the primary target because of the plugin surface,
   but skill prose must not encode Claude-specific assumptions beyond
-  the standard plugin surface and the agent-tool set.
+  the standard plugin surface and the agent-tool set. What differs
+  between harnesses, such as the tool that shows a file, is stated once
+  in `docs/FRAMEWORK.md § Asking in each harness`.
 - **Do not write per-vendor agent files.** SPADES maintains
   `AGENTS.md` and only `AGENTS.md`. Do not write `CLAUDE.md`,
   `CURSOR.md`, `CODEX.md`, or any other vendor variant. Claude Code,

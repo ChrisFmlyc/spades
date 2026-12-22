@@ -7,6 +7,10 @@ const TEXT = `---
 id: S-demo
 title: "Demo scope"
 status: scoped   # set by /spades:plan
+priority: high
+deliverable_type: code
+strategy_link:
+created: 2026-12-22
 ---
 
 # Demo scope
@@ -134,6 +138,7 @@ test('show puts a file in the pane and says it is shown', async ($, on) => {
   expect(seen.opened).toBe(1)
   expect(await words($, /^Demo scope$/)).toBe('Demo scope')
   expect(await words($, /scoped/)).toBe('Scope · scoped · S-demo.md')
+  expect(await words($, /priority/)).toBe('priority: high · deliverable type: code')
 
   const ui = await $.ui.mount(pane())
   const body = JSON.stringify(await ui.find({ type: 'Markdown' }))
@@ -196,6 +201,17 @@ test('show runs without a prompt, and a rule the person wrote decides', async ($
   expect(await check(SHOW)).toBe('ask')
   verdict = { decision: 'deny', rule: SHOW }
   expect(await check(SHOW)).toBe('deny')
+})
+
+test('the tool is there once a repository is set up', async ($, on) => {
+  const { seen } = engine($, on)
+
+  await $.tool.call({ tool: 'Write', file_path: '/repo/config', content: '' })
+  expect(seen.tools.length).toBe(0)
+  await $.tool.call({
+    tool: 'Write', file_path: '/repo/.spades/config', content: 'backend: local',
+  })
+  expect(seen.tools.join()).toBe('show')
 })
 
 test('the tool is there only in a repository that uses SPADES', async ($, on) => {

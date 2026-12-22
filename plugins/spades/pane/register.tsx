@@ -54,10 +54,21 @@ const fieldOf = (front: string, name: string): string =>
     .replace(/^(["'])(.*)\1$/, '$2')
     .trim()
 
+// Shown elsewhere in the pane, or of no use to a reader.
+const NOT_DETAILS = ['id', 'id_suffix', 'title', 'status', 'created']
+
+const detailsOf = (front: string): string =>
+  [...front.matchAll(/^([a-z_]+):/gm)]
+    .map(found => found[1] ?? '')
+    .filter(name => !NOT_DETAILS.includes(name) && fieldOf(front, name) !== '')
+    .map(name => `${name.replace(/_/g, ' ')}: ${fieldOf(front, name)}`)
+    .join(' · ')
+
 const parse = (path: string, source: string): Doc => {
   const text = source.replace(/\r\n?/g, '\n')
-  const front = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(text)
-  const rest = front ? text.slice(front[0].length) : text
+  const found = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(text)
+  const front = found?.[1] ?? ''
+  const rest = found ? text.slice(found[0].length) : text
   const heading = /^\s*# (.+)(?:\n|$)/.exec(rest)
   const body = (heading ? rest.slice(heading[0].length) : rest)
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -68,9 +79,9 @@ const parse = (path: string, source: string): Doc => {
   return {
     path,
     kind: kindOf(path),
-    title:
-      fieldOf(front?.[1] ?? '', 'title') || heading?.[1]?.trim() || nameOf(path),
-    status: fieldOf(front?.[1] ?? '', 'status'),
+    title: fieldOf(front, 'title') || heading?.[1]?.trim() || nameOf(path),
+    status: fieldOf(front, 'status'),
+    details: detailsOf(front),
     body:
       body.length > MAX_BODY
         ? `${body.slice(0, MAX_BODY)}\n\n*The rest is in ${path}.*`
@@ -78,18 +89,21 @@ const parse = (path: string, source: string): Doc => {
   }
 }
 
-// Puts a file in the pane, in place of `instead` when that one is there.
-const load = async (
-  $: EngineInterface,
-  path: string,
-  instead: string = path,
-): Promise<void> => {
+// The entry a file takes the place of: its own, or that of the draft it was
+// saved from.
+const heldAs = (list: readonly Doc[], path: string): Doc | undefined =>
+  list.find(one => one.path === path) ??
+  list.find(one => isDraft(one.path) && nameOf(one.path) === nameOf(path))
+
+const load = async ($: EngineInterface, path: string): Promise<void> => {
   const doc = parse(path, await $.fs.read(path))
+  const old = heldAs(await read($, docs), path)?.path
   await update($, docs, list =>
-    list.some(one => one.path === instead)
-      ? list.map(one => (one.path === instead ? doc : one))
-      : [...list, doc].slice(-MAX_DOCS),
+    old === undefined
+      ? [...list, doc].slice(-MAX_DOCS)
+      : list.map(one => (one.path === old ? doc : one)),
   )
+  await update($, current, now => (now === old ? path : now))
 }
 
 const usesSpades = async ($: EngineInterface): Promise<boolean> => {
@@ -220,20 +234,16 @@ export const register: Register = on => {
     result: await show($, String(e.path)),
   }))
 
-  // Keeps a file that is in the pane up to date, whoever writes it.
+  // Keeps a file that is in the pane up to date, whoever writes it, and starts
+  // the module in a repository that has just been set up.
   on('tool.call', { tool: ['Write', 'Edit'] }, async ($, e, next) => {
     const ran = await next(e)
     if (ran.deny !== undefined || ran.isError === true) return ran
     const path = e.file_path
-    const held = await read($, docs)
-    // A record saved from its draft takes the draft's place.
-    const old =
-      held.find(one => one.path === path) ??
-      held.find(one => isDraft(one.path) && nameOf(one.path) === nameOf(path))
-    if (old === undefined) return ran
+    if (/[\\/]\.spades[\\/]config$/.test(path)) await start($)
+    if (heldAs(await read($, docs), path) === undefined) return ran
     try {
-      await load($, path, old.path)
-      await update($, current, now => (now === old.path ? path : now))
+      await load($, path)
     } catch (error) {
       $.ui.log(`could not refresh ${path}: ${String(error)}`, { to: 'debug' })
     }
@@ -293,7 +303,9 @@ export const register: Register = on => {
         <Text dimColor>
           {[doc.kind, doc.status, nameOf(doc.path)].filter(Boolean).join(' · ')}
         </Text>
+        {doc.details !== '' && <Text dimColor>{doc.details}</Text>}
         <Box
+          key={`body:${doc.path}:${doc.title}`}
           flexDirection="column"
           overflowY="scroll"
           paddingRight={3}

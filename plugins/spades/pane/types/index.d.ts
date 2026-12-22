@@ -4,6 +4,8 @@ export type Doc = {
   kind: string
   title: string
   status: string
+  /** The record's other frontmatter, as one line. */
+  details: string
   body: string
 }
 

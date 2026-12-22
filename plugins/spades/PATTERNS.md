@@ -19,7 +19,8 @@ get human approval before deviating.
 - **Markdown workflow.** Skill behaviour lives in prose and uses
   the harness's tools. The framework has no helper binaries on PATH
   or `bin/` directory. The plugin tree also contains JSON manifests,
-  HTML templates, configuration, `scripts/lint/` CI helpers
+  HTML templates, configuration, the display module in `pane/`
+  (`ARCHITECTURE.md § The display module`), `scripts/lint/` CI helpers
   (Bash and TypeScript on Node built-ins, without a build step), and
   `evals/` cases with the Bash scripts that build their fixture.
 - **Templates live inside the producing skill's directory.** Scope
@@ -67,11 +68,18 @@ spades/                                       # repo root (this repo)
     └── spades/                               # the SPADES plugin
         ├── .claude-plugin/
         │   └── plugin.json                   # plugin manifest
+        ├── .codex-plugin/
+        │   └── plugin.json                   # the manifest Codex reads
         ├── skills/<name>/
         │   ├── SKILL.md                      # one directory per skill (24 skills)
         │   ├── template.html                 # HTML-mode render target (producing skills)
         │   └── reference/<name>.md           # read on demand; keeps SKILL.md within its line limit
         ├── agents/<name>.md                  # subagent definitions (4 panel reviewers, diff reviewer, researcher)
+        ├── pane/                             # display module: shows review text beside the chat in Claude Code
+        │   ├── hooks.json                    # what Claude Code loads
+        │   ├── register.tsx                  # the module
+        │   ├── register.test.tsx             # its tests
+        │   └── types/index.d.ts              # the values it keeps
         ├── docs/
         │   ├── FRAMEWORK.md                  # canonical framework reference
         │   ├── EXTENDING-BACKENDS.md         # contract for adding a backend driver
@@ -148,10 +156,12 @@ spades/                                       # repo root (this repo)
 
 | Purpose       | Library / Tool          | Version | Notes |
 |---------------|-------------------------|---------|-------|
-| Skill format  | Markdown + YAML frontmatter | n/a | The only runtime "language" |
+| Skill format  | Markdown + YAML frontmatter | n/a | All agent behaviour is written in it |
+| Display module | TSX on Claude Code's plugin API | n/a | Lives in `pane/` only. It imports `claude-code`, which Claude Code provides, and nothing else |
 | Backend       | Linear (via Linear MCP), local filesystem | n/a | Two drivers in-tree; others via `docs/EXTENDING-BACKENDS.md` |
-| CI lints      | TypeScript on Node 22.18+ (built-ins only) + bash | n/a | Lives in `scripts/lint/` only; never ships at runtime. Run directly via native type-stripping — no build step, no `package.json` |
+| CI lints      | TypeScript on Node 22.18+ (built-ins only) + bash | n/a | Lives in `scripts/lint/` only; no skill or agent runs it. Run directly via native type-stripping — no build step, no `package.json` |
 | CI runner     | GitHub Actions          | n/a     | For lint validation on every PR |
+| Display module tests | `claude plugin validate` and `claude plugin test` (Claude Code) | pinned in `lint.yml` | CI installs it from npm; neither command needs an account |
 | Behavioural evals | `claude plugin eval` (Claude Code) + bash + git | n/a | Cases and fixture live in `evals/` only; a maintainer runs them by hand, and no skill or agent reads them |
 | Skill scan    | SkillSpector (`skillspector`) | n/a | A maintainer runs it by hand on each skill directory a change edits; nothing in the plugin tree calls it |
 
@@ -182,6 +192,10 @@ tree.
 - **Lint.** `./scripts/lint/run-all.sh`, run from `plugins/spades/` on
   Node 22.18 or later with `jq` installed — exits 0 and ends
   `lint checks passed.`
+- **Pane tests.** `claude plugin validate plugins/spades` and `claude
+  plugin test plugins/spades`, run from the repository root — both exit
+  0, with every test passing. They show what the module does with each
+  input; how the pane looks takes a session in a terminal.
 - **Evals.** `claude plugin eval plugins/spades --scaffold --no-publish
   --ablation none`, run from the repository root — exits 0, with every
   run of every case passing. `evals/README.md` gives the cost.

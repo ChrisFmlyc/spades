@@ -16,7 +16,8 @@ mode, sub-agent fan-out.
 
 Skills describe the workflow in Markdown and use the tools available
 in the coding harness. Installation and tool names vary by harness.
-The repository also includes HTML templates and CI lint scripts.
+The plugin also holds HTML templates and one display module, which shows
+Scopes, Plans and reviews in a pane beside the chat in Claude Code.
 
 ---
 
@@ -128,10 +129,12 @@ spades/
 └── plugins/
     └── spades/                          # the SPADES plugin
         ├── .claude-plugin/plugin.json
+        ├── .codex-plugin/plugin.json    # the manifest Codex reads
         ├── AGENTS.md                    # consumer-facing operating rules
         ├── docs/FRAMEWORK.md            # canonical framework reference
         ├── skills/<name>/SKILL.md       # 24 skills (HTML-rendering skills also ship template.html)
         ├── agents/<name>.md             # 6 agents (4 reviewer personas, 1 diff reviewer, 1 researcher)
+        ├── pane/                        # display module: review text beside the chat in Claude Code
         ├── examples/                    # worked Scope / Plan / Intent examples
         ├── scripts/lint/                # CI lints (TypeScript on Node + bash)
         ├── evals/                       # behavioural eval cases, run by hand with `claude plugin eval`
