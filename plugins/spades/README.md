@@ -131,10 +131,11 @@ This walks you through:
    Claude Code, Cursor, Codex, Aider and other coding agents all read.
 
 Once setup is done, commit the generated files in the worktree it
-used:
+used. If setup changed `.coderabbit.yml` or `.coderabbit.config.ts`,
+name that file in place of `.coderabbit.yaml`:
 
 ```bash
-for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .coderabbit.yaml .coderabbit.yml .coderabbit.config.ts .gitignore .spades/; do
+for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .coderabbit.yaml .gitignore .spades/; do
   if [ -e "$file" ]; then
     git add -- "$file"
   fi
