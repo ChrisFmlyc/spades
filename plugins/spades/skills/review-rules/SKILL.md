@@ -54,7 +54,7 @@ using `REVIEW.md` to decide which findings matter.
 | SPADES diff review (`/spades:evaluate`, `/spades:quick`) | Passed to the bundled `review-diff` agent on every review |
 | Agents working in the repo | The SPADES block in `AGENTS.md` points them at it |
 | Anthropic's Code Review on GitHub | Reads it automatically from the default branch |
-| CodeRabbit | Through `knowledge_base.code_guidelines.filePatterns` in `.coderabbit.yaml` (§ Connecting CodeRabbit) |
+| CodeRabbit | Through the code guidelines list in `.coderabbit.yaml` (§ Connecting CodeRabbit) |
 
 ## Inline template
 
@@ -258,9 +258,12 @@ On add:
   - CodeRabbit reviews pull requests into the default branch on its own,
     and `base_branches` adds the ones into `staging`. Each push after the
     first review gets a review of its new commits only.
-- **A `.coderabbit.yaml`** → add `REVIEW.md` to its
-  `knowledge_base.code_guidelines.filePatterns`, and keep every other
-  key and pattern as it is, `reviews.profile` included.
+- **A `.coderabbit.yaml`** → add `REVIEW.md` to the list its schema
+  version uses, and keep every other key and pattern as it is, the
+  review profile included:
+  - `version: 3` → `reviews.behavior.code_guidelines.filePatterns`
+  - `version: 2` or no `version` →
+    `knowledge_base.code_guidelines.filePatterns`
 
 The change lands in the same commit as `REVIEW.md`. Claude Code's
 local `/code-review` follows `CLAUDE.md`; in a SPADES repository the
