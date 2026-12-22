@@ -273,6 +273,9 @@ On add:
   - `version: 2` or no `version` →
     `knowledge_base.code_guidelines.filePatterns`
 
+  Where the file has `enabled: false` beside that list, tell the human
+  that `REVIEW.md` takes effect once they turn code guidelines on.
+
 The change lands in the same commit as `REVIEW.md`. Claude Code's
 local `/code-review` follows `CLAUDE.md`; in a SPADES repository the
 diff review in `/spades:evaluate` and `/spades:quick` carries
@@ -286,7 +289,7 @@ With `open_path: null`, report the write only):
 
 ```
 ✓ REVIEW.md written (last reviewed YYYY-MM-DD)
-✓ .coderabbit.yaml created: chill, incremental reviews into the default branch and staging, follows REVIEW.md   # when created
+✓ .coderabbit.yaml created: chill, incremental reviews into the default branch and staging, lists REVIEW.md as a code guideline   # when created
 ✓ <CodeRabbit file>: REVIEW.md added to code guidelines   # when added to an existing file
 ○ .spades/.tmp/review-rules.html opened in browser
 Next: /spades:scope <title>

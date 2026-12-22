@@ -23,7 +23,7 @@ without transitions.
 ✓ Version:        plugin <plugin-version>, rules <agents-version>
 ✓ Updated:        AGENTS.md (marker block re-stamped v2.0.0 → v<agents-version>)
 ✓ Created:        ARCHITECTURE.md, PATTERNS.md, ANTI-PATTERNS.md, REVIEW.md  (templates)
-✓ CodeRabbit:     .coderabbit.yaml created (profile chill, follows REVIEW.md)   # review_tool: coderabbit
+✓ CodeRabbit:     .coderabbit.yaml created (profile chill, lists REVIEW.md as a code guideline)   # review_tool: coderabbit
 ○ Skipped:        INTENT.md (run /spades:intent to scaffold)
 
 Next steps:
