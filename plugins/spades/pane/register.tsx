@@ -10,8 +10,9 @@ import type { Comment, Doc } from './types'
 const PANE = 'spades'
 const SHOW = 'mcp__spades__show'
 const MAX_DOCS = 5
-// A drawing holds 100,000 characters of text; this leaves room for the rest.
-const MAX_BODY = 90_000
+// A drawing holds 100,000 characters, and a table counts for about twice its
+// text.
+const MAX_BODY = 50_000
 const NOT_ON_SCREEN = 'it opens as a short box here, not beside the chat'
 
 const docs = atom({ plugin: 'spades', key: 'docs' } as const, [], {

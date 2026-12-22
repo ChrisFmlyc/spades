@@ -53,13 +53,14 @@ between $0.10 and $0.81.
 ## What the suite covers
 
 The test agent starts with the plugin's skills and agents loaded, the
-tools `Read`, `Glob`, `Grep` and `Skill`, and the agent tool; the approve
-case adds the display module's `show` tool. An eval run has no screen, so
-that tool always answers `Not shown` here, and `pane/register.test.tsx`
-covers the pane itself. Each case
+tools `Read`, `Glob`, `Grep` and `Skill`, and the agent tool. Each case
 therefore checks a decision a skill reaches without writing, committing
 or calling another plugin: one it makes before its first write, or one
 it presents for approval, as the evaluate case's verification plan is.
+
+The approve case adds the display module's `show` tool. An eval run has no
+screen, so the tool answers `Not shown` there; `pane/register.test.tsx`
+covers the pane itself.
 
 The harness loads no project instructions from the fixture: an
 `AGENTS.md` or `CLAUDE.md` placed there never reaches the test agent
