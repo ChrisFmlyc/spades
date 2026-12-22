@@ -18,6 +18,8 @@ scripts=(
     "lint-learnings.sh"
     "lint-local-frontmatter.sh"
     "lint-context-budgets.sh"
+    "lint-pane.sh"
+    "lint-plugin-version.sh"
     "../test/scm-snippets.sh"
 )
 
