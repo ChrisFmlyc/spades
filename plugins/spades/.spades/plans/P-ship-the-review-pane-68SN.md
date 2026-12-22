@@ -217,3 +217,4 @@ Other risks:
         - U2 unconfirmed `plugins/spades/pane/register.tsx:374` long frontmatter and a table-heavy first page together may pass 100,000 characters
 - 2026-12-22: Evaluation — verdict: PARTIAL. Evaluated revision: 17c04340783b676edb818a7398d64e8d50508e30. Notes: two rare files still lose text in the pane without a mark, and the lint misses a module that renames the engine. Both reviews name the same class for the third time.
 - 2026-12-22: Loop — paused at stage 5: a third rework needs the human's decision (Pause 6).
+- 2026-12-22: Leads checked — source: evaluate; result: none (verdict on 17c0434).
