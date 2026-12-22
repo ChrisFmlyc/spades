@@ -26,6 +26,8 @@ and the plugin's own dogfooded `.spades/` state.
 - **How work is carried out here** — `plugins/spades/docs/FRAMEWORK.md
   § Working Practice`: who chooses the approach, how much to check, when
   to report progress, and checking what another agent or a bot reports.
+- **How a change is reviewed** — `REVIEW.md`, which `.coderabbit.yaml`
+  points CodeRabbit at.
 - **Versioning and the release gate** — `plugins/spades/AGENTS.md`
   § Versioning. Every PR to the plugin bumps its version; a skill or
   `AGENTS.md` bumps its own version only when its content changes.

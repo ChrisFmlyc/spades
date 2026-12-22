@@ -8,6 +8,20 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.18.0] — 2026-12-22
+
+- **Minor**: A `.coderabbit.yaml` that `/spades:review-rules` creates sets
+  `inheritance: true`, so the settings the repository takes from
+  CodeRabbit's dashboard still apply, `reviews.profile: chill`, and
+  incremental reviews of pull requests into `staging` as well as the default
+  branch. A file that already exists keeps its own profile and every other
+  key.
+- `/spades:setup` connects CodeRabbit to `REVIEW.md` when CodeRabbit is the
+  review tool: the scaffold question for `REVIEW.md` covers both files.
+- This repository has a root `REVIEW.md` with the default rules, and a
+  `.coderabbit.yaml` that points CodeRabbit at it.
+- Skills bumped: review-rules 1.4.0, setup 4.20.0.
+
 ## [6.17.0] — 2026-12-21
 
 - **Minor**: `docs/FRAMEWORK.md § Working Practice` holds how an agent

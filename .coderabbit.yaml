@@ -1,0 +1,12 @@
+inheritance: true
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    base_branches:
+      - "^staging$"
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - "REVIEW.md"

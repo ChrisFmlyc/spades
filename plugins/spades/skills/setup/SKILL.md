@@ -1,7 +1,7 @@
 ---
 name: setup
-description: Configures SPADES in a repository. Records the backend, review format, SCM, review and security tools and active project in .spades/config, and scaffolds agent rules and project documents. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it to a remote. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES" or "configure SPADES".
-version: 4.19.0
+description: Configures SPADES in a repository. Records the backend, review format, SCM, review and security tools and active project in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES" or "configure SPADES".
+version: 4.20.0
 ---
 
 # /spades:setup
@@ -441,6 +441,12 @@ For each, in that order:
    with `last_reviewed: <today>`; / **Skip** — write nothing. For
    `REVIEW.md` the template is the SPADES default review rules, in
    force from the first review.
+
+With `review_tool: coderabbit`, connect CodeRabbit once `REVIEW.md` is
+in place, as § Connecting CodeRabbit of `/spades:review-rules` sets
+out. The question that offers the `REVIEW.md` scaffold says that it
+also adds `REVIEW.md` to `.coderabbit.yaml`, and a yes covers both. A
+`REVIEW.md` that was already complete gets that section's own question.
 
 The facilitator skills fill or tune the content later, when the human
 runs them; Step 16 lists them as next steps.

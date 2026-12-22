@@ -121,7 +121,11 @@ This walks you through:
    in `AGENTS.md`, preserving content outside it. For `INTENT.md`,
    `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md` and
    `REVIEW.md`, setup offers scaffolding for missing or incomplete
-   documents and preserves complete ones.
+   documents and preserves complete ones. With CodeRabbit chosen, it
+   also points CodeRabbit at `REVIEW.md` in `.coderabbit.yaml`. A file
+   it creates keeps your CodeRabbit dashboard settings, uses the `chill`
+   profile, and has pull requests into `staging` reviewed as well as
+   those into the default branch.
 
    SPADES writes `AGENTS.md` as its only agent-rules file — the convention that
    Claude Code, Cursor, Codex, Aider and other coding agents all read.
@@ -130,7 +134,7 @@ Once setup is done, commit the generated files in the worktree it
 used:
 
 ```bash
-for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .gitignore .spades/; do
+for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .coderabbit.yaml .gitignore .spades/; do
   if [ -e "$file" ]; then
     git add -- "$file"
   fi
@@ -265,7 +269,7 @@ SPADES ships 24 skills, grouped by *when you reach for them*:
 | `/spades:architecture` | Create or update the project's architecture document. |
 | `/spades:patterns` | Create or update approved conventions and verification steps in `PATTERNS.md`. |
 | `/spades:anti-patterns` | Create or update deliberate exclusions in `ANTI-PATTERNS.md`. |
-| `/spades:review-rules` | Create or tune `REVIEW.md`, the rules every code review follows: what blocks a merge, the nit cap, skipped paths, re-review limits, and the paths a person signs off. Starts from working defaults; `/spades:setup` scaffolds it. |
+| `/spades:review-rules` | Create or tune `REVIEW.md`, the rules every code review follows: what blocks a merge, the nit cap, skipped paths, re-review limits, and the paths a person signs off. Starts from working defaults; `/spades:setup` scaffolds it. Also points CodeRabbit at it in `.coderabbit.yaml`. |
 
 #### Observability — see what's happening
 
@@ -368,6 +372,7 @@ your-project/
 ├── ANTI-PATTERNS.md       # Things not to do
 ├── INTENT.md              # Project's durable statement of intent
 ├── REVIEW.md              # How a code change is reviewed
+├── .coderabbit.yaml       # Points CodeRabbit at REVIEW.md (with CodeRabbit chosen)
 └── .spades/               # Config, version and SPADES records
 ```
 
