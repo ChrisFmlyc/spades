@@ -25,10 +25,11 @@ before running.
   `.spades/.tmp/anti-patterns.html` opened as the review surface for
   the assembled document. The per-rule conversation stays in the
   terminal.
-- **CLI mode** — each section is shown in the CLI review pane
+- **CLI mode** — each section, as it will read, is written to
+  `.spades/.tmp/ANTI-PATTERNS.md` and shown in the CLI review pane
   (`docs/FRAMEWORK.md § CLI review pane`) before its confirmation
-  question, and `ANTI-PATTERNS.md` once it is written; the brief prints the write
-  confirmation and the `Next:` line.
+  question, and `ANTI-PATTERNS.md` is shown once it is written. The brief prints the
+  write confirmation and the `Next:` line.
 
 A committed root document; no backend mirror.
 

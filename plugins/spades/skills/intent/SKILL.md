@@ -28,10 +28,11 @@ Read `docs/FRAMEWORK.md` § Hierarchy → Two layers of intent,
   for the assembled document during the walk. The per-section
   conversation stays in the terminal; the assembled document is
   reviewed on the page.
-- **CLI mode** — each section is shown in the CLI review pane
+- **CLI mode** — each section, as it will read, is written to
+  `.spades/.tmp/INTENT.md` and shown in the CLI review pane
   (`docs/FRAMEWORK.md § CLI review pane`) before its confirmation
-  question, and `INTENT.md` once it is written; the brief prints the write
-  confirmation and the `Next:` line.
+  question, and `INTENT.md` is shown once it is written. The brief prints the
+  write confirmation and the `Next:` line.
 
 `INTENT.md` is a committed root document, so there is no backend
 mirror.

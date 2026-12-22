@@ -400,7 +400,7 @@ asks its questions in the chat.
 - **`/pane`** opens it. `/pane <file>` shows any Markdown file in it.
 - **Tabs** along the top hold the last five files.
 - **To comment,** select text in the pane, type a comment and press Enter,
-  then press *Send comments to Claude*. While SPADES is asking something,
+  then press *Send 1 comment to Claude*. While SPADES is asking something,
   type the change into the question instead.
 - **Everywhere else,** the same text appears in the chat above the question:
   narrower windows, the default layout and other coding tools.

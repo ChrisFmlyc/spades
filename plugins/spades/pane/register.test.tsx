@@ -314,3 +314,47 @@ test('/pane opens the pane, shows a file, and reports a missing one', async ($, 
   expect(await run('none.md')).toBe('Could not read /repo/none.md.')
   expect(seen.opened).toBe(2)
 })
+
+const draw = async ($: any, on: any, body: string) => {
+  engine($, on, { files: { [SCOPE]: `# Demo\n\n${body}\n` } })
+  await show($, SCOPE)
+  const ui = await $.ui.mount(pane())
+  const texts = (await ui.findAll({ type: 'Text' })).map((one: any) => one.text)
+  const marks = (await ui.findAll({ type: 'Markdown' })).map((one: any) => one.text)
+  await ui.unmount()
+
+  return { texts, marks }
+}
+
+test('a table is laid out within the pane', async ($, on) => {
+  const long = 'word '.repeat(30).trim()
+  const { texts, marks } = await draw(
+    $,
+    on,
+    `Before\n\n| # | Check | Notes |\n|---|:---:|---|\n| 1 | \`a \\| b\` | ${long} |\n| 2 | ${long} | |\n\nAfter`,
+  )
+
+  expect(texts).toContain('Check')
+  expect(marks).toEqual(['Before\n', '1', '`a | b`', long, '2', long, '\nAfter'])
+  const rule = texts.find((one: string) => /^─+$/.test(one)) ?? ''
+  expect(rule.length > 40 && rule.length <= 65).toBe(true)
+})
+
+test('a table with too many columns is drawn one field to a line', async ($, on) => {
+  const row = (cell: string) => `|${` ${cell} |`.repeat(8)}`
+  const { marks } = await draw(
+    $,
+    on,
+    [row('Heading12345'), row('---'), row('value')].join('\n'),
+  )
+
+  expect(marks.length).toBe(1)
+  expect(marks[0]).toMatch(/^- \*\*Heading12345:\*\* value\n/)
+})
+
+test('a table in a code block stays as written', async ($, on) => {
+  const code = '```markdown\n| a | b |\n|---|---|\n| 1 | 2 |\n```'
+  const { marks } = await draw($, on, code)
+
+  expect(marks).toEqual([code])
+})

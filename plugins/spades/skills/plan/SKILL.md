@@ -24,9 +24,9 @@ Practice, § Project Verification, and § Output Format before running.
   `worker-html-plan` and auto-opened. The page is the review surface:
   Step 5 writes the working draft, the human reviews in the browser,
   and iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — Step 4 shows the draft in the CLI review pane
-  (`docs/FRAMEWORK.md § CLI review pane`) and iterates there before
-  Step 5 writes it.
+- **CLI mode** — Step 4 writes the draft to `.spades/.tmp/P-<…>.md`,
+  shows it in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+  and iterates there before Step 5 writes the record.
 
 ## Pre-Flight
 

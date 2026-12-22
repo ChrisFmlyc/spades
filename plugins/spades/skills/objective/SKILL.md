@@ -28,9 +28,10 @@ Read `docs/FRAMEWORK.md` § Hierarchy → Objectives, § ID Format,
   from `${CLAUDE_PLUGIN_ROOT}/skills/objective/template.html` via
   `worker-html-objective`, auto-opened as the review surface;
   iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — the draft is shown in the CLI review pane
-  (`docs/FRAMEWORK.md § CLI review pane`) before the confirmation
-  question, and written once the human confirms it.
+- **CLI mode** — the draft is written to `.spades/.tmp/O-<slug>.md` and
+  shown in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+  before the confirmation question; the record is written once the human
+  confirms it.
 
 ## Pre-Flight
 

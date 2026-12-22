@@ -23,9 +23,10 @@ schema), § Asking the Human, and § Output Format before running.
   path, rendered from `${CLAUDE_PLUGIN_ROOT}/skills/learn/template.html`
   by `worker-html-learning` and auto-opened as the review surface;
   iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — the draft is shown in the CLI review pane
+- **CLI mode** — the draft is written to
+  `.spades/.tmp/YYYY-MM-DD-<slug>.md` and shown in the CLI review pane
   (`docs/FRAMEWORK.md § CLI review pane`) before the correction
-  question, which comes before the write.
+  question; the record is written after it.
 
 ## Pre-Flight
 

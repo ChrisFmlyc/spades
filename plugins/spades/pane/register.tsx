@@ -89,6 +89,73 @@ const parse = (path: string, source: string): Doc => {
   }
 }
 
+// The body in order: Markdown as written, and each table as its rows. Claude
+// Code draws a table for the whole window's width, so the pane draws its own.
+type Part = { text: string } | { rows: string[][] }
+
+const GAP = 2
+const isRule = (line: string): boolean =>
+  /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(line) && line.includes('|')
+
+const cellsOf = (line: string): string[] =>
+  line
+    .trim()
+    .replace(/^\||(?<!\\)\|$/g, '')
+    .split(/(?<!\\)\|/)
+    .map(cell => cell.trim().replace(/\\\|/g, '|'))
+
+const partsOf = (body: string): Part[] => {
+  const lines = body.split('\n')
+  const parts: Part[] = []
+  let text: string[] = []
+  let fence = ''
+  for (let at = 0; at < lines.length; at += 1) {
+    const line = lines[at] ?? ''
+    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1] ?? ''
+    if (mark !== '' && fence === '') fence = mark
+    else if (mark.startsWith(fence)) fence = ''
+    if (fence !== '' || !line.includes('|') || !isRule(lines[at + 1] ?? '')) {
+      text.push(line)
+      continue
+    }
+    const head = cellsOf(line)
+    const rows = [head]
+    for (at += 2; (lines[at] ?? '').includes('|'); at += 1) {
+      const cells = cellsOf(lines[at] ?? '')
+      rows.push(head.map((_, column) => cells[column] ?? ''))
+    }
+    at -= 1
+    parts.push({ text: text.join('\n') }, { rows })
+    text = []
+  }
+
+  return [...parts, { text: text.join('\n') }].filter(
+    part => 'rows' in part || part.text.trim() !== '',
+  )
+}
+
+const drawn = (cell: string): string => cell.replace(/[`*]/g, '')
+
+// The width of each column within `room`, or nothing when they cannot all fit.
+const widthsOf = (rows: string[][], room: number): number[] | undefined => {
+  const most = (sizes: number[]): number => Math.max(1, ...sizes)
+  const columns = (rows[0] ?? []).map((_, at) => rows.map(row => drawn(row[at] ?? '')))
+  const whole = columns.map(cells => most(cells.map(cell => cell.length)))
+  const least = columns.map(cells =>
+    Math.min(16, most(cells.flatMap(cell => cell.split(/\s+/).map(word => word.length)))),
+  )
+  const sum = (sizes: number[]): number => sizes.reduce((all, one) => all + one, 0)
+  const spare = room - GAP * (columns.length - 1) - sum(least)
+  if (spare < 0) return undefined
+  const wanted = sum(whole) - sum(least)
+
+  return least.map((size, at) => {
+    const more = (whole[at] ?? size) - size
+
+    return size + (wanted <= spare ? more : Math.floor((more * spare) / wanted))
+  })
+}
+
 // The entry a file takes the place of: its own, or that of the draft it was
 // saved from.
 const heldAs = (list: readonly Doc[], path: string): Doc | undefined =>
@@ -281,6 +348,59 @@ export const register: Register = on => {
         </Box>
       )
 
+    // Less the padding of the pane and of the part that scrolls.
+    const room = e.props.bodyColumns - 5
+    const table = (rows: string[][], key: string) => {
+      const [head = [], ...rest] = rows
+      const widths = widthsOf(rows, room)
+      if (widths === undefined)
+        return (
+          <Box key={key} flexDirection="column" rowGap={1} marginY={1}>
+            {rest.map((row, at) => (
+              <Markdown
+                key={`${key}:${at}`}
+                text={head
+                  .map((name, column) => `- **${name}:** ${row[column] ?? ''}`)
+                  .join('\n')}
+              />
+            ))}
+          </Box>
+        )
+      const isTight = rest.every(row =>
+        row.every((cell, column) => drawn(cell).length <= (widths[column] ?? 0)),
+      )
+
+      return (
+        <Box key={key} flexDirection="column" marginY={1}>
+          <Box columnGap={GAP}>
+            {head.map((name, column) => (
+              <Box key={`${key}:head:${column}`} width={widths[column] ?? 1} flexShrink={0}>
+                <Text bold>{drawn(name) || ' '}</Text>
+              </Box>
+            ))}
+          </Box>
+          <Text dimColor>
+            {'─'.repeat(widths.reduce((all, one) => all + one + GAP, -GAP))}
+          </Text>
+          <Box flexDirection="column" rowGap={isTight ? 0 : 1}>
+            {rest.map((row, at) => (
+              <Box key={`${key}:${at}`} columnGap={GAP}>
+                {row.map((cell, column) => (
+                  <Box
+                    key={`${key}:${at}:${column}`}
+                    width={widths[column] ?? 1}
+                    flexShrink={0}
+                  >
+                    {cell === '' ? <Text> </Text> : <Markdown text={cell} />}
+                  </Box>
+                ))}
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      )
+    }
+
     return (
       <Box flexDirection="column" paddingX={1}>
         {list.length > 1 && (
@@ -311,7 +431,13 @@ export const register: Register = on => {
           paddingRight={3}
           marginY={1}
         >
-          <Markdown key="body" text={doc.body} />
+          {partsOf(doc.body).map((part, at) =>
+            'rows' in part ? (
+              table(part.rows, `table:${at}`)
+            ) : (
+              <Markdown key={`text:${at}`} text={part.text} />
+            ),
+          )}
         </Box>
         {all
           .filter(one => one.path === doc.path)

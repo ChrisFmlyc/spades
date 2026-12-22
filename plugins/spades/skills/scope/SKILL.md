@@ -26,9 +26,9 @@ Format`:
   human's review surface: Step 6 writes the working draft, the
   human reviews it in the browser, and iteration is a targeted edit
   to the `.md` followed by a re-render.
-- **CLI mode** — the draft is shown in the CLI review pane
-  (`docs/FRAMEWORK.md § CLI review pane`) for review before Step 6
-  writes it.
+- **CLI mode** — the draft is written to `.spades/.tmp/S-<slug>.md` and
+  shown in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+  for review before Step 6 writes the record.
 
 ## Hand-off from `/spades:quick`
 
