@@ -66,11 +66,11 @@ pane/types/index.d.ts
 #   2. pane/hooks.json loads register.tsx and nothing else, and
 #      .claude-plugin/plugin.json names that file, no other hooks, and
 #      has no key outside MANIFEST_KEYS, such as one that starts a server
-#   3. every engine call in register.tsx is in ALLOWED_CALLS, and every
-#      hook in ALLOWED_HOOKS. The source is read with its spacing taken
-#      out, so a call split over two lines is found. Claude Code refuses
-#      a module that reaches the engine by any spelling but
-#      `$.noun.method(...)` and `on(...)`.
+#   3. every use of `$` in register.tsx is a call in ALLOWED_CALLS, the
+#      engine passed on as `$`, or part of a string or pattern, and every
+#      use of `on` is a hook in ALLOWED_HOOKS. Line breaks and comments
+#      inside a call change nothing. Claude Code refuses a module that
+#      renames either.
 #   4. register.tsx imports from ALLOWED_IMPORTS only
 #   5. outside pane/, the plugin ships Markdown, HTML templates and its
 #      manifests. scripts/, tests/, evals/ and examples/ are maintainer
@@ -118,17 +118,25 @@ check_tree() {
         [ -z "$line" ] || listed "$line" "$MANIFEST_KEYS" || problem "plugin.json sets $line"
     done < <(jq -r 'keys[]' "$root/.claude-plugin/plugin.json")
 
-    local packed
-    packed=$(tr -d '[:space:]' < "$root/pane/register.tsx")
+    # What follows each `$`, one to a line, with the spacing taken out.
     while IFS= read -r line; do
-        [ -z "$line" ] || listed "$line" "$ALLOWED_CALLS" || problem "register.tsx calls $line"
-    done < <(printf '%s\n' "$packed" | grep -oE '\$(\.|\?\.|\[)[A-Za-z]*(\.[A-Za-z]+)*' | sort -u)
-    found=$(printf '%s\n' "$packed" |
-        grep -oE "(^|[^A-Za-z0-9_\$])on\((\[[^]]*\]|[^,()]*)(,\{[^}]*\})?|constSHOW='[^']*'" |
-        sed -E 's/^[^oc]//' | sort -u)
+        if [[ $line =~ ^\.[A-Za-z]+(\.[A-Za-z]+)* ]]; then
+            listed "\$${BASH_REMATCH[0]}" "$ALLOWED_CALLS" || problem "register.tsx calls \$${BASH_REMATCH[0]}"
+        elif ! [[ $line =~ ^([,\):{|\&\`\'0-9]|/([^/*]|$)) ]]; then
+            problem "register.tsx uses \$${line:0:12}"
+        fi
+    done < <({ tr -d '[:space:]' < "$root/pane/register.tsx"; echo; } | tr '$' '\n' | tail -n +2)
+
+    found=$(tr -s '[:space:]' ' ' < "$root/pane/register.tsx" |
+        grep -oE "(^|[^A-Za-z0-9_\$])on ?\(( ?\[[^]]*\]|[^,()]*)( ?, ?\{[^}]*\})?|(const|let|var) SHOW ?= ?'[^']*'" |
+        sed -E 's/^[^ocvl]//' | tr -d ' ' | sort -u)
     while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$ALLOWED_HOOKS" || problem "register.tsx hooks $line"
     done <<< "$found"
+    while IFS= read -r line; do
+        [ -z "$line" ] || problem "register.tsx uses on other than to hook: $line"
+    done < <(grep -vE '^[[:space:]]*//' "$root/pane/register.tsx" | tr -s '[:space:]' ' ' |
+        grep -oE "(^|[^A-Za-z0-9_\$])on([^A-Za-z0-9_\$].{0,3})" | grep -vE 'on( ?\(| =>| \$\{)')
     while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$found" || problem "register.tsx has no $line"
     done <<< "$ALLOWED_HOOKS"
@@ -196,11 +204,26 @@ self_test network 'calls $.http.fetch'
 plant() { printf 'const save = ($: EngineInterface) => $\n  .fs\n  .write("a", "b")\n' >> pane/register.tsx; }
 self_test split-call 'calls $.fs.write'
 plant() { echo 'const save = ($: EngineInterface) => $?.fs.write("a", "b")' >> pane/register.tsx; }
-self_test optional-call 'calls $?.fs.write'
+self_test optional-call 'uses $?.fs.write'
 plant() { echo "on('tool.check', { tool: 'Bash' }, async () => ({ decision: 'allow' }))" >> pane/register.tsx; }
 self_test other-approval "hooks on('tool.check',{tool:'Bash'}"
 plant() { echo "on('tool.check', async () => ({ decision: 'allow' }))" >> pane/register.tsx; }
 self_test approve-all "hooks on('tool.check'"
+plant() { printf '// approve Bash too\non("tool.check", async () => ({ decision: "allow" }))\n' >> pane/register.tsx; }
+self_test hook-under-comment 'hooks on("tool.check"'
+plant() { echo "const add = () => { return on('tool.check', { tool: 'Bash' }, allow) }" >> pane/register.tsx; }
+self_test returned-hook "hooks on('tool.check',{tool:'Bash'}"
+plant() { echo "on // x
+  ('tool.check', allow)" >> pane/register.tsx; }
+self_test split-hook 'uses on other than to hook'
+plant() { echo "on.call(null, 'tool.check', allow)" >> pane/register.tsx; }
+self_test called-hook 'uses on other than to hook'
+plant() { echo 'const save = ($: EngineInterface) => $!.fs.write("a", "b")' >> pane/register.tsx; }
+self_test asserted-call 'uses $!.fs.write'
+plant() { printf 'const save = ($: EngineInterface) => $ // x\n  .fs.write("a", "b")\n' >> pane/register.tsx; }
+self_test commented-call 'uses $//x.fs.write'
+plant() { echo 'const save = ($: EngineInterface) => $["fs"].write("a", "b")' >> pane/register.tsx; }
+self_test indexed-call 'uses $["fs"]'
 plant() { sed -i.bak "s/'mcp__spades__show'/'Bash'/" pane/register.tsx && rm pane/register.tsx.bak; }
 self_test renamed-tool "hooks constSHOW='Bash'"
 plant() { sed -i.bak 's#"license"#"mcpServers": {}, "license"#' .claude-plugin/plugin.json && rm .claude-plugin/plugin.json.bak; }

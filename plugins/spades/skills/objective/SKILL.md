@@ -12,7 +12,7 @@ Strategy* sense and close to the Objective in OKRs.
 
 An Objective is independent of Scopes: it never contains, requires,
 or gates on one, and it does not run the six-phase loop. Its record
-is minimal — a title, a 2–4 sentence description, an optional
+is minimal — a title, a description, an optional
 strategy link — with no acceptance criteria, dates, owners, or
 priority; those live upstream. Completing or abandoning one is
 `/spades:close O-<slug>`.
@@ -73,9 +73,8 @@ Draft each field from the request, the conversation so far, and the
 project documents, per `docs/FRAMEWORK.md § Asking the Human`:
 
 - **Title.**
-- **Objective** — 2–4 sentences describing the coherent strategic
-  action or outcome: a coherent action rather than a vague aspiration
-  or a task list.
+- **Objective** — the strategic action or outcome: a coherent action
+  rather than a vague aspiration or a task list.
 - **Strategy link** (optional) — a URL, ID, or reference to the
   upstream roadmap or strategy item, or a fuller definition. "None"
   when the request names none.
@@ -110,7 +109,7 @@ linear_label_id: <id>           # backend: linear, injected after the wave
 
 ## Objective
 
-<the 2–4 sentence description>
+<the strategic action or outcome>
 
 ## Audit Trail
 

@@ -15,8 +15,14 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `show` tool that puts a Markdown file in the pane and answers whether the
   person can see it, and a `/pane` command that opens it. The person can
   switch between the last five files, comment on selected text and send the
-  comments to Claude. Tables are laid out to the pane's width. `show` runs
-  without a permission prompt unless one of the person's rules or hooks asks.
+  comments to Claude. Paragraphs and tables are laid out to the pane's width.
+  A file of any length shows in full, with pages when it is very long. `show`
+  runs without a permission prompt unless one of the person's rules or hooks
+  asks.
+- Text for review has no length limit: the sentence and line counts are gone
+  from the Scope, Plan, evaluation, Objective, Project, learning, Lead and
+  research formats, and the Leads board gives each area and closing reason in
+  full.
 - `docs/FRAMEWORK.md § CLI review pane` is the one rule for showing text in
   CLI mode: write it to a file, show the file, ask in the chat, and put the
   text in the chat when it is not shown. Drafts go to `.spades/.tmp/`. It

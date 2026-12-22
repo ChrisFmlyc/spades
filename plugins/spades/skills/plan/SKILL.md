@@ -65,9 +65,9 @@ separate implementation branch; all Plans in the Scope share it.
 
 ## Step 2 — Show your understanding
 
-Summarise the Scope in three or four sentences. The summary heads the
-draft in Step 4, so the human corrects a misreading together with the
-Plan.
+Say how you read the Scope: its outcome, its limits and what decides it.
+The summary heads the draft in Step 4, so the human corrects a misreading
+together with the Plan.
 
 ## Step 3 — Identify the Plan
 
@@ -100,14 +100,13 @@ The ID and filename head the draft.
 
 The Plan has these sections:
 
-- **Technical Approach** — two or three sentences on the route to the
-  outcome and what fixes it.
+- **Technical Approach** — the route to the outcome and what fixes it.
 - **Risks & Assumptions** — what might go wrong, what is assumed,
   any `ANTI-PATTERNS.md` conflict to flag, and each place where two
   sources disagree, with the one the Plan follows.
 - **Prior Learnings Considered** — only when Step 1 matched
   something. Per learning: title verbatim, filename in parentheses,
-  one line on how the Plan honours it, and `Match reason:
+  how the Plan honours it, and `Match reason:
   scope_ref=S-…` or `Match reason: tags matched [tag1, tag2]`.
 - **Tasks (3–7)** — each with:
   - **Posture:** `specify-first` | `discover-first` | `iterate` |
@@ -186,7 +185,7 @@ linear_issue_id: <id>                            # backend: linear, injected in 
 
 ## Technical Approach
 
-<2–3 sentence summary>
+<the route to the outcome and what fixes it>
 
 ## Risks & Assumptions
 
@@ -195,7 +194,7 @@ linear_issue_id: <id>                            # backend: linear, injected in 
 
 ## Prior Learnings Considered
 
-- *<learning title>* (`<filename>`) — <one-line note>
+- *<learning title>* (`<filename>`) — <how the Plan honours it>
   Match reason: tags matched [<tag1>, <tag2>]
 
 ## Tasks

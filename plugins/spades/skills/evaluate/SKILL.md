@@ -320,9 +320,9 @@ verification complete.` and continue.
 ## Step 6 — Compile, derive, present
 
 Derive the overall verdict from the rows: any FAIL → **FAIL**; all
-PASS → **PASS**; otherwise **PARTIAL**. Draft a two- or
-three-sentence rationale the next reader should take away, including
-what is still weak and what no row could check.
+PASS → **PASS**; otherwise **PARTIAL**. Draft the rationale the next
+reader should take away, including what is still weak and what no row
+could check.
 
 ```markdown
 # Evaluation: P-rag-pipeline-lookup-3HyD

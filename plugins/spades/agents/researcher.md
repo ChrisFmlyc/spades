@@ -99,7 +99,7 @@ for further research* rather than answering it.
 4. **Synthesize.** Pull out every finding that bears on the question.
    Cite each. Note where the evidence is thin, and where two sources
    disagree say what does not match and which one you trust.
-5. **Recommend.** One paragraph. What would *you* do with this, if
+5. **Recommend.** What would *you* do with this, if
    you had to act on it? Be opinionated — the asker can disagree.
 6. **Cite.** Footnote-style numbered sources, each with title, URL,
    and the date you fetched it.
@@ -123,8 +123,8 @@ Emit exactly this Markdown shape, in this order, no preamble:
 
 ## Recommendation
 
-<one paragraph, opinionated. State what the asker should take away and
-what (if anything) they should do next.>
+<opinionated: what the asker should take away and what (if anything)
+they should do next>
 
 ## Sources
 

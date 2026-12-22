@@ -17,6 +17,7 @@ declare module 'claude-code' {
     spades: {
       docs: Shaped<Doc[]>
       current: Shaped<string>
+      turned: Shaped<{ path: string; page: number }>
       comments: Shaped<Comment[]>
       isAsking: Shaped<boolean>
       notice: Shaped<string>

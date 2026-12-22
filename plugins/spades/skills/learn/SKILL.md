@@ -66,8 +66,8 @@ plan_ref: P-rag-pipeline-lookup-3HyD    # optional
 ```markdown
 ## What we learned
 
-One paragraph. Specific: "X has property Y that bit us because Z",
-not "be more careful with X".
+Specific: "X has property Y that bit us because Z", not "be more
+careful with X".
 
 ## Why it matters for future work
 

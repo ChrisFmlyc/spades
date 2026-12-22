@@ -48,7 +48,7 @@ const engine = (
   $: any,
   on: any,
   {
-    files = {}, seat = 'dock', reason = '', isShown = true, isRefused = false, onAsk,
+    files = {}, seat = 'dock', reason = '', isShown = true, isRefused = false, onAsk, onDraw,
     root = '/repo', locked = '', submit = (e: any) => ({ text: e.text }),
   }: any = {},
 ) => {
@@ -61,7 +61,9 @@ const engine = (
     seen.opened += 1
     if (reason !== '') return { value: { isPlaced: false, reason } }
     isOpen = true
+    onDraw?.(true)
     if (!isRefused) await (await $.ui.mount(pane(seat))).unmount()
+    onDraw?.(false)
 
     return { value: { isPlaced: true } }
   })
@@ -161,7 +163,10 @@ test('show puts a file in the pane and says it is shown', async ($, on) => {
   expect(seen.opened).toBe(1)
   expect(await words($, /^Demo scope$/)).toBe('Demo scope')
   expect(await words($, /scoped/)).toBe('Scope · scoped · S-demo.md')
-  expect(await words($, /priority/)).toBe('priority: high · deliverable type: code')
+  expect(await words($, /priority/)).toBe(
+    'status: scoped   # set by /spades:plan · priority: high · ' +
+      'deliverable type: code · created: 2026-12-22',
+  )
 
   const ui = await $.ui.mount(pane())
   const body = JSON.stringify(await ui.find({ type: 'Markdown' }))
@@ -234,13 +239,37 @@ test('a call of show asks nobody, and the person’s rule or hook decides', asyn
 })
 
 test('a file the surface refuses to draw is not shown, and leaves the pane', async ($, on) => {
+  let isDrawing = false
+  const { held } = engine($, on, {
+    files: { [SCOPE]: TEXT },
+    onDraw: (now: boolean) => {
+      isDrawing = now
+    },
+  })
+  // While the other file is drawn, a value the drawing needs is broken.
+  on('state.get', { plugin: 'spades', key: 'comments' }, (_: any, e: any, next: any) =>
+    isDrawing && '/repo/other.md' in held ? { value: null, version: 1 } : next(e),
+  )
+  await show($, SCOPE)
+  held['/repo/other.md'] = '# Other'
+
+  expect(await show($, '/repo/other.md')).toBe(
+    'Not shown: the pane cannot draw /repo/other.md.',
+  )
+  expect(await words($, /^Demo scope$/)).toBe('Demo scope')
+})
+
+test('a title or frontmatter that would crowd the text out is not shown', async ($, on) => {
   const { held } = engine($, on, { files: { [SCOPE]: TEXT } })
   await show($, SCOPE)
-  const row = `|${'a|'.repeat(12)}`
-  held['/repo/big.md'] = [row, `|${'-|'.repeat(12)}`, ...Array(1900).fill(row)].join('\n')
+  held['/repo/big.md'] = `# ${'a'.repeat(1001)}\n\nhidden`
+  held['/repo/front.md'] = `---\ntags: ${'a'.repeat(50_000)}\n---\nhidden`
 
   expect(await show($, '/repo/big.md')).toBe(
-    'Not shown: the pane cannot draw /repo/big.md.',
+    'Not shown: the title of /repo/big.md fills the pane.',
+  )
+  expect(await show($, '/repo/front.md')).toBe(
+    'Not shown: the frontmatter of /repo/front.md fills the pane.',
   )
   expect(await words($, /^Demo scope$/)).toBe('Demo scope')
 })
@@ -287,12 +316,26 @@ test('a folder that cannot be read is passed over', async ($, on) => {
 
 test('the tool is there in a folder below the SPADES root', async ($, on) => {
   const { seen } = engine($, on, {
-    files: { '/repo/.spades/config': '' },
+    files: { '/repo/.spades/config': '', '/repo/.git': '' },
     root: '/repo/src/deep',
   })
 
   await $.session.start({ cwd: '/repo/src/deep', surface: 'terminal', isInteractive: true })
   expect(seen.tools.join()).toBe('show')
+})
+
+test('a SPADES root above the repository, or above no repository, is not its own', async ($, on) => {
+  const { seen, held } = engine($, on, {
+    files: { '/repo/.spades/config': '' },
+    root: '/repo/other/src',
+  })
+  const begin = () =>
+    $.session.start({ cwd: '/repo/other/src', surface: 'terminal', isInteractive: true })
+
+  await begin()
+  held['/repo/other/.git'] = ''
+  await begin()
+  expect(seen.tools.length).toBe(0)
 })
 
 test('writing a record opens nothing and refreshes a file already there', async ($, on) => {
@@ -491,14 +534,145 @@ test('code stays as written, and a control character is marked', async ($, on) =
   const code = '```\n- [ ] raw\n<!-- kept -->\n```'
   const { marks } = await draw($, on, `${code}\n\n- [ ] box \u001b[31mred`)
 
-  expect(marks).toEqual([`${code}\n\n- ☐ box \uFFFD[31mred`])
+  expect(marks).toEqual([code, '\n- ☐ box \uFFFD[31mred'])
+})
+
+test('no part of a file is left out', async ($, on) => {
+  engine($, on, {
+    files: {
+      [SCOPE]: [
+        '---', 'id: S-demo', 'title: Fix a typo', 'tags:', '  - one', '  - two',
+        'status: scoped', 'status: done', '---', '# Fix a typo and more', '',
+      ].join('\n'),
+    },
+  })
+  await show($, SCOPE)
+  expect(await words($, /^Fix a typo$/)).toBe('Fix a typo')
+  expect(await words($, /tags/)).toBe('tags: · - one · - two · status: done')
+  const ui = await $.ui.mount(pane())
+  expect((await ui.find({ type: 'Markdown' }))?.text).toBe('# Fix a typo and more')
+  await ui.unmount()
+})
+
+test('a cell beyond the heading joins the last column', async ($, on) => {
+  const { marks } = await draw(
+    $,
+    on,
+    '| Task | Owner |\n|---|---|\n| Fix | AI | and more | still |\n| Alone |',
+  )
+
+  expect(marks).toEqual(['Fix', 'AI | and more | still', 'Alone'])
+})
+
+test('a table the pane does not lay out is drawn as plain text', async ($, on) => {
+  const { marks } = await draw($, on, '> | a |\n> |:-:|\n> | 1 | more |')
+
+  expect(marks).toEqual(['> | a |\n> \\|\\:-\\:\\|\n> | 1 | more |'])
+})
+
+test('a file of any length is shown whole, in pages', async ($, on) => {
+  const numbers = (from: number) => [...Array(4000).keys()].map(one => from + one)
+  const body = [
+    ...numbers(10_000).map(one => `- item ${one}\n`),
+    '| Task | Owner |',
+    '|---|---|',
+    ...numbers(20_000).map(one => `| ${one} | AI |`),
+    '',
+    '|a|\n|-|\n\n'.repeat(3000),
+    '```js',
+    ...numbers(30_000).map(one => `code(${one})  // a line of code`),
+    '```',
+    numbers(40_000).join(' word '),
+    `| b |\n|---|\n| ${numbers(50_000).join(' ')} |`,
+  ].join('\n')
+  engine($, on, { files: { [SCOPE]: `# Demo\n\n${body}\n` } })
+  expect(await show($, SCOPE)).toMatch(/^Shown/)
+
+  const ui = await $.ui.mount(pane())
+  const seen: string[][] = []
+  const labels: string[] = []
+  for (let isMore = true; isMore; ) {
+    seen.push((await ui.findAll({ type: 'Markdown' })).map((one: any) => one.text))
+    labels.push((await ui.find({ type: 'Text', text: /^Page / }))?.text ?? '')
+    expect(await ui.find({ type: 'Text', text: /cannot be drawn/ })).toBeUndefined()
+    isMore = (await ui.find({ key: 'page:Next page' })) !== undefined
+    if (isMore) await ui.press({ key: 'page:Next page' })
+  }
+  expect(labels[0]).toBe(`Page 1 of ${seen.length}`)
+  expect(labels.at(-1)).toBe(`Page ${seen.length} of ${seen.length}`)
+  const all = new Set(seen.flat().join('\n').match(/\d{5}/g))
+  for (const from of [10_000, 20_000, 30_000, 40_000, 50_000])
+    expect(numbers(from).filter(one => !all.has(String(one)))).toEqual([])
+  const code = seen.flat().filter(one => one.includes('code('))
+  expect(code.length > 1 && code.every(one => /^```js\n[^]*\n```$/.test(one))).toBe(true)
+
+  await ui.press({ key: 'page:Previous page' })
+  expect((await ui.find({ type: 'Text', text: /^Page / }))?.text).toBe(labels.at(-2))
+  await ui.unmount()
+  await show($, SCOPE)
+  expect(await words($, /^Page /)).toBe(labels[0])
+})
+
+test('a table that would lay out as millions of cells is drawn as written', async ($, on) => {
+  const table = [`|${'a|'.repeat(1000)}`, `|${'-|'.repeat(1000)}`, ...Array(9000).fill('|')]
+  const { marks } = await draw($, on, table.join('\n'))
+
+  expect(marks[0]).toBe(`~~~\n${table.join('\n')}\n~~~`)
+})
+
+test('lines broken at the file’s width run on as a paragraph', async ($, on) => {
+  const { marks } = await draw(
+    $,
+    on,
+    [
+      'A paragraph that was broken because the file is wrapped at about here,',
+      'runs on.',
+      'Short on purpose.',
+      '- A list item that was also broken because the file is wrapped at here,',
+      '  runs on.',
+      '- The next item, which is long enough to have been wrapped at this width',
+      '- stays an item, and this line ends in a break that the writer marked  ',
+      'so this one stays.',
+      '',
+      '    indented code that is long enough to have been wrapped at this width',
+      '    stays code',
+      '',
+      '**Status:** a label line that is long enough to have been wrapped at here',
+      '**Owner:** AI',
+    ].join('\n'),
+  )
+
+  expect(marks[0]?.split('\n')).toEqual([
+    'A paragraph that was broken because the file is wrapped at about here, runs on.',
+    'Short on purpose.',
+    '- A list item that was also broken because the file is wrapped at here, runs on.',
+    '- The next item, which is long enough to have been wrapped at this width',
+    '- stays an item, and this line ends in a break that the writer marked  ',
+    'so this one stays.',
+    '',
+    '    indented code that is long enough to have been wrapped at this width',
+    '    stays code',
+    '',
+    '**Status:** a label line that is long enough to have been wrapped at here',
+    '**Owner:** AI',
+  ])
+})
+
+test('a table after an inline code line is still laid out', async ($, on) => {
+  const { marks } = await draw(
+    $,
+    on,
+    '```a``` b\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n  ```\n    x\n  | 1 |\n  ```\nend',
+  )
+
+  expect(marks).toEqual(['```a``` b\n', '1', '2', '```\n  x\n| 1 |\n```', 'end'])
 })
 
 test('a quoted title keeps its number sign', async ($, on) => {
   engine($, on, {
-    files: { [SCOPE]: '---\ntitle: "Fix issue #12 \\"now\\"" # note\n---\n\n# Other\n' },
+    files: { [SCOPE]: '---\ntitle: "Say \\"go\\" #12 now" # note\n---\n\n# Other\n' },
   })
   await show($, SCOPE)
 
-  expect(await words($, /^Fix/)).toBe('Fix issue #12 "now"')
+  expect(await words($, /^Say/)).toBe('Say "go" #12 now')
 })

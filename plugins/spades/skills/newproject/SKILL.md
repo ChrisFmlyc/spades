@@ -61,8 +61,7 @@ proposal until the human confirms it:
 
 - **Title** — *"Closed Door Security Website"*. The slug derives
   from it.
-- **Description** — two or three sentences: what it is, why it
-  exists, who owns it.
+- **Description** — what it is, why it exists, who owns it.
 - **Repos** — the repository URLs that compose the project, at least
   one.
 - **Owners** — email addresses or handles, at least one.

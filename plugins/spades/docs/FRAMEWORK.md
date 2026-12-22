@@ -479,7 +479,7 @@ linear_label_id: <id>              # the outcome/O-<slug> label; only if linear 
 ```
 
 The body is deliberately **minimal**: a single `## Objective` section
-holding the name plus a 2–4 sentence description of the coherent strategic
+holding the name plus a description of the coherent strategic
 action/outcome. No acceptance criteria, no target date, no owner, no
 priority — the strategy and roadmap already live upstream, and the Objective
 is the downstream anchor. `strategy_link` is the only optional pointer back
@@ -2081,12 +2081,13 @@ In CLI mode, review-form content shows in a pane beside the chat, and the
 question about it is asked in the chat. Every skill that presents
 review-form content in CLI mode does it in these steps:
 
-1. **Write the content to a Markdown file.** A saved record is shown from
-   its own path. A draft goes to `.spades/.tmp/`, under the file name its
-   record will have: `.spades/.tmp/S-add-ai-helper-bot.md`,
-   `.spades/.tmp/INTENT.md`. A view or a results table goes to the path in
-   `.spades/.tmp/` that its skill names. A draft is the Markdown as it will
-   be saved, frontmatter included.
+1. **Write the content to a Markdown file, in full.** The pane scrolls and
+   gives a long file pages, so the text is as long as the decision needs. A
+   saved record is shown from its own path. A draft goes to `.spades/.tmp/`,
+   under the file name its record will have:
+   `.spades/.tmp/S-add-ai-helper-bot.md`, `.spades/.tmp/INTENT.md`. A view or
+   a results table goes to the path in `.spades/.tmp/` that its skill names.
+   A draft is the Markdown as it will be saved, frontmatter included.
 2. **Show the file** with the harness's tool for it (§ Asking in each
    harness). The tool answers whether the person can see it.
 3. **Put the text in the chat when it is not shown**: the tool answers

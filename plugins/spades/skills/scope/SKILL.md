@@ -135,8 +135,7 @@ A field with nothing to support a proposal is open. Ask about all open
 fields together in one message, then draft them from the answers.
 
 ### 1. Statement of Intent
-What is achieved and why it matters — outcome, not activity. One to
-three sentences.
+What is achieved and why it matters — outcome, not activity.
 
 ✓ *"Device telemetry is flowing into the intelligence platform and
 available for threat analysis."*
@@ -282,7 +281,7 @@ linear_issue_id: <id>             # only when backend: linear, injected in Step 
 
 ## Statement of Intent
 
-<one to three sentences>
+<what is achieved and why it matters>
 
 ## Acceptance Criteria
 

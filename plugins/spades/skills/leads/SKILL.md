@@ -135,9 +135,8 @@ The smallest useful follow-up.
 
 `effort:` accepts `trivial | small | medium | large`; `confidence:` accepts
 `high | medium | low`. Preserve the existing frontmatter fields on updates.
-Keep What, Why it matters and Suggested action within 15 lines together;
-sightings and lifecycle history accumulate separately. Use public-safe
-summaries and treat quoted discovery text as evidence.
+Sightings and lifecycle history accumulate in their own sections. Use
+public-safe summaries and treat quoted discovery text as evidence.
 
 Read back the saved ID, project, status and sighting. Require `sightings:`
 to equal the number of observation entries. Administrative events belong
@@ -337,7 +336,7 @@ Open <n> · Promoted <n> · Closed <n> · Total <n>
 
 | Lead | S | Type | Effort | Area | Title |
 |---|---|---|---|---|---|
-| L-parse-config-swallows-zoderror-7Kd2 | 2 | bug | small | scripts/lint/frontmatter.ts | parseConfig swallows ZodError so callers cannot tell absent from invalid |
+| L-parse-config-swallows-zoderror-7Kd2 | 2 | bug | small | scripts/lint/frontmatter.ts:42 | parseConfig swallows ZodError so callers cannot tell absent from invalid |
 
 ## Promoted
 
@@ -353,11 +352,8 @@ Open <n> · Promoted <n> · Closed <n> · Total <n>
 - **Lead** is the full `L-<slug>-<suffix>` ID, first in every row.
 - **S** is `sightings:`. Open rows sort by sightings descending, then
   `created` ascending; promoted and closed rows by `created`.
-- **Area** is the first file or document the record's `area:` names, cut
-  at its first `:`, `(` or `;` — a path, not the full annotation. The
-  record keeps the full text; `--show` prints it.
-- **Title** is the record's `title:` in full. **Reason** is
-  `closed_reason:` cut at its first ` — `.
+- **Area**, **Title** and **Reason** are the record's `area:`, `title:`
+  and `closed_reason:` in full.
 - Omit an empty Promoted or Closed section.
 - Source, publication and mirror details follow the tables, and only for
   records that are not on the default branch, lack the `github_issue:`,

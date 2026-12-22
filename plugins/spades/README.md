@@ -399,6 +399,8 @@ asks its questions in the chat.
   opened the pane yourself, 110 columns are enough.
 - **`/pane`** opens it. `/pane <file>` shows any Markdown file in it.
 - **Tabs** along the top hold the last five files.
+- **Files of any length** show in full. A very long one has pages, with
+  *Next page* and *Previous page* under the text.
 - **To comment,** select text in the pane, type a comment and press Enter,
   then press *Send 1 comment to Claude*. While SPADES is asking something,
   type the change into the question instead.
