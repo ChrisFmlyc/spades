@@ -1,7 +1,7 @@
 ---
 name: intent
 description: Creates or maintains INTENT.md, the project's durable statement of intent (the problem it solves, who it serves, what it does, what success looks like, and its non-goals). Use when someone says "set up INTENT.md", "capture our project intent", "what is this project for", "update the intent doc", "review our non-goals", or when INTENT.md is missing, still an unfilled template, or flagged stale. Helps the human express the intent and requires their confirmation before recording each section.
-version: 4.4.6
+version: 4.4.7
 ---
 
 # /spades:intent
@@ -93,7 +93,8 @@ last_reviewed: YYYY-MM-DD
 ## Success
 
 <!-- Outcomes, not features. What signals show this project is achieving
-     its purpose? Push back on feature lists here. -->
+     its purpose, and how is each one checked? Push back on feature
+     lists here. -->
 
 ## Non-goals
 
@@ -153,7 +154,7 @@ The set is a locked schema.
 3. **What it does** — capabilities as outcomes for those users, in
    product terms.
 4. **Success** — outcomes, not features: the signals that show the
-   project achieving its purpose.
+   project achieving its purpose, and how each is checked.
 5. **Non-goals** — explicit, checkable statements. Good:
    *"Argus does not take automated remediation
    action on devices — it informs human decisions; it never
@@ -218,7 +219,7 @@ section was already reviewed in the pane.
 - [ ] All six sections present and filled; no placeholders remain.
 - [ ] Every section's content came from the human.
 - [ ] Non-goals are specific and checkable.
-- [ ] Success is stated as outcomes.
+- [ ] Success is stated as outcomes, each with how it is checked.
 - [ ] Nothing duplicates `ARCHITECTURE.md` or reads like a
       quarterly OKR.
 - [ ] `last_reviewed` is today.

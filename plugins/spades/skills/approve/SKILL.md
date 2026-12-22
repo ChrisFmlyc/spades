@@ -1,7 +1,7 @@
 ---
 name: approve
 description: Presents a SPADES Plan for human review against the approval checklist, then records the routing decision (AI / human / hybrid) on the Plan. Use when a Plan has been drafted and needs approval, when someone says "approve this plan" or "approve P-…", or when a Plan is in status `draft`.
-version: 3.4.4
+version: 3.4.5
 ---
 
 # /spades:approve
@@ -46,8 +46,8 @@ reuses that context; it does not create the intended delivery branch.
    `.html`. CLI mode: present the Plan body in the CLI review pane on
    the questions that follow.
 
-Before the checklist, name the second opinion in one line and continue:
-*"For an independent review first, run `/spades:review P-<id>`, then
+Before the checklist, name the panel review in one line and continue:
+*"For a second opinion first, run `/spades:review P-<id>`, then
 re-run `/spades:approve`."*
 
 ## The checklist
@@ -63,10 +63,12 @@ pattern it introduces.
 
 ### 2. Completeness
 Covers the Scope's acceptance criteria; handles the obvious edge
-cases and errors; tests match the risk level.
+cases and errors; the checking matches the risk, as
+`docs/FRAMEWORK.md § Working Practice → How much to check` sets out.
 
 ### 3. Feasibility
-Buildable as described; realistic effort; task dependencies and
+Each task states an outcome and the check that decides it; an approach
+within its limits works; realistic effort; task dependencies and
 external dependencies (APIs, services, access) accounted for.
 
 ### 4. Risk

@@ -1,7 +1,7 @@
 ---
 name: patterns
 description: Creates or maintains PATTERNS.md, the project's APPROVED conventions (code organisation, error handling, testing, naming) and the verification steps that prove a change works. Use when someone says "set up PATTERNS.md", "document our conventions", "update the patterns doc", "add verification steps to PATTERNS.md", or when PATTERNS.md is missing, unfilled or stale. Runs the project's build and test commands only on the human's yes, and records each section once they confirm it.
-version: 1.5.0
+version: 1.6.0
 ---
 
 # /spades:patterns
@@ -80,7 +80,8 @@ last_reviewed: YYYY-MM-DD
 
 <!-- Test-first? Characterization-first? Which layer of the
      pyramid (unit/integration/e2e) carries the most weight?
-     What's a "good" test in this codebase? -->
+     What's a "good" test in this codebase? Which changes need more
+     checking than the rest, such as a migration? -->
 
 ## Naming
 
@@ -136,7 +137,8 @@ A locked schema.
 2. **Error Handling** — result types or exceptions, where errors are
    logged versus surfaced, validation at trust boundaries.
 3. **Testing** — the approach, the layer that carries the weight,
-   what a good test looks like concretely.
+   what a good test looks like concretely, and the changes that need
+   more checking than the rest.
 4. **Naming** — files, functions, types, variables, branches,
    commits.
 5. **Verification** — the steps that prove a change works, drafted as
@@ -151,7 +153,8 @@ repository and the human.
    (`package.json` scripts, a `Makefile`, `pyproject.toml` and the
    like), the CI configuration, and the README's build and run
    instructions. Draft one step for each command and say where it came
-   from. Propose `(human)` for a step `docs/FRAMEWORK.md § Project
+   from. Where two sources give different commands for one step, show
+   both and ask which is right. Propose `(human)` for a step `docs/FRAMEWORK.md § Project
    Verification → Who runs a step` names, going by the script or
    recipe behind an alias such as `npm test` or a `make` target. In a
    blank start the human gives the commands, and the steps below apply

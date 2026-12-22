@@ -1,7 +1,7 @@
 ---
 name: architecture
 description: Creates or maintains ARCHITECTURE.md, the project's durable statement of how the system is built (components, tech stack, data flow, security posture, operational posture). Use when someone says "set up ARCHITECTURE.md", "document our architecture", "update the architecture doc", or when ARCHITECTURE.md is missing, still an unfilled template, or flagged stale. Helps the human express the architecture and requires their confirmation before recording each section.
-version: 1.4.7
+version: 1.5.0
 ---
 
 # /spades:architecture
@@ -40,8 +40,10 @@ your job is to capture them. You may ask, reflect back, propose
 structure, suggest wording for what the human has said, and, in
 Create mode, offer an explicitly labelled draft inferred from the
 dependency manifests (`package.json`, `pyproject.toml`, `go.mod`,
-`Cargo.toml`), READMEs, and `docker-compose.yml`. Every section
-lands only after the human actively confirms it; content the human
+`Cargo.toml`), READMEs, `docker-compose.yml`, and any diagram the
+human supplies, opened and read itself. Where two of those sources
+disagree, show what does not match and ask which is right. Every
+section lands only after the human actively confirms it; content the human
 has not said is a question to ask.
 
 ## What `ARCHITECTURE.md` is

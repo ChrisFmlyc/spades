@@ -1,7 +1,7 @@
 ---
 name: quick
 description: Delivers trivial work through the SPADES fast-track path — small fixes, one-line tweaks and docs typos that pass every fast-track gate criterion. Use when a requested change passes the gate, or when someone asks for "the SPADES quick path" or "a quick SPADES fix". Work that touches architecture, auth or schemas, breaks a public API, or needs more than one commit takes /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
-version: 2.9.1
+version: 2.9.2
 ---
 
 # /spades:quick
@@ -10,8 +10,8 @@ Deliver a trivial change through **Identify → Fix → Verify → Publish**,
 using a quick-item marker file as the audit record and no Scope or Plan.
 Every fast-track criterion must pass; otherwise use `/spades:scope`.
 
-Read `docs/FRAMEWORK.md` § Fast-Track Path, § ID Format, and
-§ Carry-Forward of SPADES-Owned Artefacts before running.
+Read `docs/FRAMEWORK.md` § Fast-Track Path, § ID Format, § Working
+Practice, and § Carry-Forward of SPADES-Owned Artefacts before running.
 
 ## Pre-Flight
 
@@ -110,12 +110,13 @@ Make the approved fix and marker in a single commit, following
 `docs/FRAMEWORK.md § Carry-Forward → Commit contents`.
 
 Nearby code stays as it is; tidying "while you're there" is a
-second concern.
+second concern. A defect you notice there goes to `/spades:leads`.
 
 ### 3. Verify
 
-Run the existing test suite. A behavioural change extends an
-existing test or adds one small assertion. A visible change (UI,
+A behavioural change extends an existing test or adds one small
+assertion. Run the existing tests as `docs/FRAMEWORK.md § Working
+Practice → How much to check` sets out. A visible change (UI,
 output format, CLI help) is checked by hand in the relevant
 environment, and what was checked is recorded.
 

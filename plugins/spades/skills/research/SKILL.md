@@ -1,7 +1,7 @@
 ---
 name: research
 description: Researches a topic through an isolated researcher subagent and returns a structured findings report; with explicit human consent it posts the report to a Linear parent issue. Use when the human says "properly research this", "look into X", "check the prior art", "what does the SOTA look like for X", or asks an open question that needs external fact-finding (libraries, frameworks, benchmarks, postmortems, comparisons). Callable at any point, inside or outside a SPADES phase.
-version: 2.3.6
+version: 2.4.0
 ---
 
 # /spades:research
@@ -48,9 +48,10 @@ to post it as a comment on the Scope's issue.
    spawned; clarification is composition, not a fixed-option choice.
 2. **Identify the Scope context**, if any, for the consent prompt.
 3. **Spawn the researcher** via the Agent tool, `subagent_type:
-   researcher`, in the foreground. Pass the question verbatim, the
-   Scope ID and a brief summary when scoped, and any local repo
-   paths the question implies (*"compare our X to library Y"*).
+   researcher`, in the foreground. Pass the question verbatim, what
+   the answer will be used to decide, the Scope ID and its file's path
+   when scoped, and any local repo paths the question implies
+   (*"compare our X to library Y"*).
 4. **Display the report** exactly as emitted; the shape is locked
    and consumers read it positionally.
 5. **Standalone, or scoped with `backend: local`** → the report stays in

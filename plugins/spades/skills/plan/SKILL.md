@@ -1,7 +1,7 @@
 ---
 name: plan
 description: Generates a structured SPADES Plan from a Scope. A Plan is a unit of executable work with an ID like `P-<description-slug>-<4-char-suffix>[-<dep-suffix>…]`. Plans can depend on prior plans within the same scope. Use when a Scope exists and the human wants to move to planning, when someone says "plan this", "break this down", "generate a plan", or when a scope is in status `scoped`/`planning`.
-version: 3.9.0
+version: 3.10.0
 ---
 
 # /spades:plan
@@ -13,8 +13,8 @@ can depend on earlier Plans in the same Scope; the dependency chain
 is encoded in the Plan ID and held authoritatively in `depends_on:`.
 
 Read `docs/FRAMEWORK.md` § ID Format, § .spades/ Local Layout,
-§ Target Resolution, § Execution Posture, § Project Verification, and
-§ Output Format before running.
+§ Target Resolution, § Asking the Human, § Execution Posture, § Working
+Practice, § Project Verification, and § Output Format before running.
 
 ### Output format
 
@@ -49,7 +49,8 @@ separate implementation branch; all Plans in the Scope share it.
 ## Step 1 — Read context
 
 1. **The Scope** — intent, acceptance criteria, constraints,
-   dependencies, risks.
+   dependencies, risks, and each source its Context lists, opened and
+   read in full.
 2. **`ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md`** — the
    Plan conforms to these; a conflict is flagged in Risks &
    Assumptions for the human to rule on at Approve.
@@ -99,10 +100,11 @@ The ID and filename head the draft.
 
 The Plan has these sections:
 
-- **Technical Approach** — two or three sentences on how the work
-  will be done.
+- **Technical Approach** — two or three sentences on the route to the
+  outcome and what fixes it.
 - **Risks & Assumptions** — what might go wrong, what is assumed,
-  any `ANTI-PATTERNS.md` conflict to flag.
+  any `ANTI-PATTERNS.md` conflict to flag, and each place where two
+  sources disagree, with the one the Plan follows.
 - **Prior Learnings Considered** — only when Step 1 matched
   something. Per learning: title verbatim, filename in parentheses,
   one line on how the Plan honours it, and `Match reason:
@@ -118,11 +120,19 @@ The Plan has these sections:
     be `delivery: hybrid`; single-routing Plans inherit the Plan
     level. Draft it as the planner's best guess; `/spades:approve`
     confirms per task.
-  - **Description**, **Approach**, **Tests**.
+  - **Description** — the outcome, and what must stay the same.
+  - **Approach** — what the Scope, a project document or another task
+    fixes about how the work is done, each with what fixes it. `Open`
+    when nothing does; delivery then chooses, per `docs/FRAMEWORK.md
+    § Working Practice → Choosing the approach`.
+  - **Tests** — the check that decides the task: the test that has to
+    pass, the figure to reach, or the picture to match.
 - **Delivery Sequence** — execution order, noting what can run in
   parallel.
 - **Testing & Verification** — what passes for code, what evidence
-  demonstrates completion otherwise.
+  demonstrates completion otherwise, and which tasks are hard cases
+  that `docs/FRAMEWORK.md § Working Practice → How much to check` gives
+  more checking.
 - **`deliverable_type`** — `code` (lands via a PR; the default for
   software work), `artefact` (a document, dataset, config), or
   `action` (a one-off human act). This drives `/spades:ship`.
@@ -196,9 +206,9 @@ linear_issue_id: <id>                            # backend: linear, injected in 
 - **Effort:** moderate
 - **Depends on:** none
 - **Routing:** ai                 # hybrid Plans only
-- **Description:** <what needs doing>
-- **Approach:** <how it will be done>
-- **Tests:** <what covers this>
+- **Description:** <the outcome, and what must stay the same>
+- **Approach:** <what is fixed and by what, or "Open">
+- **Tests:** <the check that decides this>
 
 ### Task 2: <title>
 …
@@ -211,7 +221,7 @@ linear_issue_id: <id>                            # backend: linear, injected in 
 
 ## Testing & Verification
 
-<overall strategy and what "shipped" looks like>
+<overall strategy, the hard cases, and what "shipped" looks like>
 
 ## Audit Trail
 
@@ -322,7 +332,9 @@ starts after approval.
 1. Read the Plan by ID.
 2. Show the current content and the parts the human wants changed.
 3. Iterate in the CLI review pane (CLI) or via targeted edits and
-   re-render (HTML).
+   re-render (HTML). The parts the human did not name stay as
+   `docs/FRAMEWORK.md § Asking the Human → Decisions and composition`
+   sets out.
 4. Write back, preserving `id`, `id_suffix`, `scope`, `created`,
    `depends_on`, `linear_issue_id`; set `updated`.
 5. When the Plan was `approved`, ask whether the revision goes back

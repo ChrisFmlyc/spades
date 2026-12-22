@@ -8,6 +8,48 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.17.0] — 2026-12-21
+
+- **Minor**: `docs/FRAMEWORK.md § Working Practice` holds how an agent
+  carries out its work, adapted from Anthropic's guidance for Opus 5.6:
+  who chooses the approach, how much to check, a critique and a second
+  pass for work people look at, when to report progress, and checking
+  another agent's report before acting on it. `§ Asking the Human` adds
+  that a draft is made from the supplied files themselves, shows where
+  sources disagree, and changes only the parts the human named.
+- A Scope's criteria say what decides them, and its Context lists the
+  supplied sources. A Plan's task states its outcome, what must stay the
+  same and the check that decides it, and its Approach holds only what
+  something fixes. Deliver chooses the rest, runs the tests for each
+  change once and the full suite once at the end. Evaluate runs each
+  check once at the evaluated revision, carries its rows over after a
+  rework, and says what is still weak.
+- The review panel reads the Scope, Plan and project documents
+  themselves in place of a summary. The researcher searches narrowly,
+  reports every finding that bears on the question and says where
+  sources disagree. `/spades:architecture` and `/spades:patterns` ask
+  which source is right when two disagree.
+- **Fix**: `/spades:scope` opens the reply that presents a draft with
+  Quick's failed-gate sentence; Step 6 points to the rule. The
+  `/spades:loop` 5A pause and its routing cover a check a project
+  document keeps for the human.
+- `AGENTS.md` and the consumer block carry the checking, progress and
+  other-agents' reports rules; `agents_version` 3.8.0 → 3.9.0.
+- The project-document templates ask for what the guidance needs: `REVIEW.md`
+  makes a missed outcome an Important finding, has a finding checked before
+  it is acted on, and names the changes that need a closer look;
+  `PATTERNS.md` names the changes that need more checking; `INTENT.md` asks
+  how each success signal is checked.
+- The diff reviewer checks that a change leaves alone what its record says
+  stays the same. The review panel judges a task whose approach is open on
+  its outcome, and reports every source it could not open.
+- `examples/example-plan.md` shows tasks that state an outcome, what stays
+  the same and the check that decides them.
+- Skills bumped: approve 3.4.5, architecture 1.5.0, deliver 4.4.0,
+  evaluate 3.15.0, intent 4.4.7, loop 1.20.0, patterns 1.6.0, plan 3.10.0,
+  quick 2.9.2, research 2.4.0, review 3.10.0, review-rules 1.3.0,
+  scope 4.3.0, setup 4.19.0.
+
 ## [6.16.2] — 2026-12-19
 
 - **Patch**: Delete the records of S-spades-v2-rework and its Plan

@@ -184,7 +184,13 @@ and the exemptions for closure and read-only views.
   worktree through `/repo:newbranch`, using the intended `branch:`
   recorded on the Scope. Every Plan in the Scope shares it.
 - For `delivery: ai`: run the work autonomously, honouring each task's
-  execution posture. Commit as you go.
+  execution posture. Commit as you go. `docs/FRAMEWORK.md § Working
+  Practice` says who chooses the approach, how much to check and when to
+  report progress: run the tests for each change once, and the full
+  suite once at the end. A bug that is hard to reproduce, or a risky
+  change such as a migration, gets as much checking as it needs.
+- Check what a subagent, a reviewer or a bot reports against its source
+  before acting on it.
 - For `delivery: human`: record the assignment in the backend and
   stand down.
 - For `delivery: hybrid`: split per the Plan's per-task routing.

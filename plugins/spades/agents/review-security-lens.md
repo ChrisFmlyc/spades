@@ -1,6 +1,6 @@
 ---
 name: review-security-lens
-description: Independent reviewer persona for SPADES panel reviews. Focuses on auth, injection, secrets, supply chain, and IAM concerns in the Scope and Plan. Spawned by /spades:review; never invoke directly.
+description: Reviewer persona for SPADES panel reviews. Focuses on auth, injection, secrets, supply chain, and IAM concerns in the Scope and Plan. Spawned by /spades:review; never invoke directly.
 model: opus
 tools: Read, Grep, Glob
 persona: security-lens

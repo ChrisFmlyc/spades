@@ -1,7 +1,7 @@
 ---
 name: review-rules
 description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, how findings cite their place and proof, re-review limits, and the paths a person signs off). Starts from SPADES defaults the human tunes, and requires their confirmation before recording each section. Use when someone says "set up REVIEW.md", "update the review rules", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
-version: 1.2.0
+version: 1.3.0
 ---
 
 # /spades:review-rules
@@ -74,6 +74,7 @@ review, by review bots, and by people.
 
 ## Important
 
+- **Missed outcome.** A change that leaves out part of what its Plan, work item or request asks for, or alters something it says stays the same.
 - **Correctness.** A wrong result, crash, lost or corrupted data, race, or unhandled failure path the change introduces.
 - **Docs and config that lie.** Documentation, configuration, or prompts that contradict what the code does, or route something to the wrong place.
 - **Security.** Injection, exposed secrets, missing authorisation, or unvalidated input crossing a trust boundary.
@@ -102,6 +103,7 @@ review, by review bots, and by people.
 ## Re-review
 
 - **New commits only.** After the first round, a review covers only the commits since the last review.
+- **Checked before it is acted on.** Whoever answers a finding, from a person or a bot, first reads the lines it cites and checks whether they show the problem.
 - **Every Important finding gets an answer.** Fixed, with the commit; contested, with evidence the reviewer can read; escalated to a person; or pre-existing, with where it is tracked.
 - **No repeats.** An earlier finding is not reported again once a review verifies its fix or accepts the evidence against it, or a person resolves it.
 - **Open Important findings stay.** An earlier Important finding, answered or not, stays in the result as Important until a review settles it or a person resolves it.
@@ -117,7 +119,8 @@ review, by review bots, and by people.
 ## Project Checks
 
 <!-- List the checks specific to this project that a reviewer makes
-     on every change, each with its reason. -->
+     on every change, each with its reason. Then list the changes that
+     need a closer look, such as a migration, each with its reason. -->
 ```
 
 Each rule is one bullet with a bold short title — `- **Title.**
@@ -155,8 +158,9 @@ inferred:
   authentication or secret handling, and the exceptions file of the
   configured `security_tool:` (`.wiz` for `wiz`).
 - **Project Checks** — recurring review findings: Leads and learnings
-  that describe the same class of problem more than once, and
-  `PATTERNS.md` conventions a diff can visibly break.
+  that describe the same class of problem more than once,
+  `PATTERNS.md` conventions a diff can visibly break, and the risky
+  areas that earn a closer look, such as a migrations directory.
 
 Probe vague rules. "Don't be noisy" cannot be checked; "five nits at
 most, none for formatting" can. A rule the team would not act on
@@ -174,14 +178,14 @@ A locked schema.
 4. **Writing Findings** — the shape of every finding, the proof it
    carries, what is reported as unconfirmed, and the review's opening
    line.
-5. **Re-review** — how later rounds narrow to new commits, take an
-   answer for each Important finding, avoid repeats, carry open
-   Important findings, and end.
+5. **Re-review** — how later rounds narrow to new commits, have each
+   finding checked and each Important finding answered, avoid repeats,
+   carry open Important findings, and end.
 6. **Human Sign-off** — paths whose changes a person approves.
    `/spades:evaluate` adds a Human row for any changed path listed
    here.
 7. **Project Checks** — checks particular to this project, each with
-   its reason.
+   its reason, and the changes that need a closer look.
 
 ## `last_reviewed`
 

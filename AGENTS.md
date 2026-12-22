@@ -23,6 +23,9 @@ and the plugin's own dogfooded `.spades/` state.
   output format, sub-agent dispatch, freshness) —
   `plugins/spades/docs/FRAMEWORK.md`. A skill references a
   contract rather than restating it.
+- **How work is carried out here** — `plugins/spades/docs/FRAMEWORK.md
+  § Working Practice`: who chooses the approach, how much to check, when
+  to report progress, and checking what another agent or a bot reports.
 - **Versioning and the release gate** — `plugins/spades/AGENTS.md`
   § Versioning. Every PR to the plugin bumps its version; a skill or
   `AGENTS.md` bumps its own version only when its content changes.
@@ -71,6 +74,9 @@ carries its rules at the highest fidelity. That covers skills and
 their references, agent definitions, `AGENTS.md`, `docs/`, templates
 and READMEs.
 
+- Say what result a step has to reach and what decides it. Prescribe
+  the method only where something depends on it: another skill, a file
+  format, a safety rule.
 - State each rule once, in positive terms, as the correct behaviour,
   in the one place it belongs. Everywhere else, point to it.
 - When a rule is wrong, rewrite or delete that line. A wrong "always

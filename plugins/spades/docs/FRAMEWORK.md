@@ -1132,6 +1132,16 @@ artefacts and the repo support, present the whole draft once, and
 iterate on what the human corrects. Ask about a part only when nothing
 supports a proposal, and ask about all such parts together.
 
+Draft from the sources themselves. Open each file, image and page the
+request supplies, and keep its repository path or link in the record so
+that later phases open the original too. For a source with neither, such
+as a pasted screenshot, the record says what it shows. Where two sources
+disagree, the draft shows what does not match, and the confirmation asks
+which one holds.
+
+A change to a draft or a record alters the parts the human named. Every
+other part, criteria and checks included, stays as it was.
+
 An optional step the human may want, such as a panel review, is named in
 one line while the skill continues.
 
@@ -1379,10 +1389,11 @@ what to do.
   existing behaviour in tests before refactoring it. **Non-code:**
   talk to stakeholders, read source material, scope vendors before
   picking an approach.
-- **`iterate`** — the deliverable improves in small passes. **Code:**
-  reshape an area in small refactor steps, or build incrementally.
-  **Non-code:** plan multiple short cycles (a draft, a recipe, a
-  routine), each producing a reviewable version.
+- **`iterate`** — the deliverable improves in small passes; the task
+  says how many, and what each one is judged on. **Code:** reshape an
+  area in small refactor steps, or build incrementally. **Non-code:**
+  plan multiple short cycles (a draft, a recipe, a routine), each
+  producing a reviewable version.
 - **`spike`** — the correct approach is genuinely unknown; the output
   is *learning* or *a decision*, not the deliverable. Time-boxed and
   not shippable as-is.
@@ -1393,6 +1404,68 @@ what to do.
 A task may declare mixed posture (e.g. `discover-first on the venue
 options; specify-first on the run-sheet`, or `discover-first on the
 existing module; specify-first on the new behaviour`).
+
+---
+
+## Working Practice
+
+How an agent carries out the work it is given: a Plan's task, a Quick
+item, an evaluation, a run of `/spades:loop`.
+
+### Choosing the approach
+
+A task states its outcome, the check that decides it and what must stay
+the same. Where the Plan leaves the approach open, whoever delivers the
+task chooses it, within the Scope's constraints and the project
+documents, and the commit message says what was chosen and why. A
+choice that changes the architecture (§ The human gate) belongs in the
+Plan, so delivery stops and has the Plan revised.
+
+### How much to check
+
+- **Each change.** Run the tests that cover it once the change is made.
+  Fix a failure and run those tests again.
+- **The finished work.** Run the full suite once, after the last
+  change.
+- **An evaluation.** Run each check once against the committed
+  revision, whatever delivery ran. Every row that uses the check takes
+  its result.
+- **A pass stands** until a file the check covers changes: one its
+  command builds, lints or exercises, or one an inspection names. Run
+  the check again when it is unclear whether it covers the change.
+- **Performance.** Measure when a criterion names a figure or the task
+  is to make something faster or smaller. Measure first, then fix the
+  biggest cause. Keep a change when it is clearly better and every test
+  still passes, and record the figures from before and after.
+- **Hard cases.** A bug that is hard to reproduce, a risky change such
+  as a migration, a data deletion or access control, and a change that
+  `PATTERNS.md § Testing` names as one get as much checking as it takes
+  to be sure.
+
+### Work people look at
+
+A Plan's task can produce something to look at, such as a page, a deck,
+a diagram or an animation. Open the result as its audience will see it
+and compare it with the picture the Scope supplies, where there is one.
+Then have a fresh-context subagent critique it as a demanding expert in
+that kind of work, naming each weakness and where it is, and make
+another full pass on what it finds. Stop after the number of rounds the
+task sets, or two when it sets none, and finish by saying what is still
+weak and what you could not check.
+
+### Progress
+
+Before starting, say in one or two sentences what you are about to do.
+While working, give a short update when you start a major part of the
+work, change the plan, or launch something slow, such as a long test
+suite or a wait on CI.
+
+### Reports from other agents
+
+What a subagent, a reviewer or a bot reports is evidence. Check a claim
+against the lines or the source it cites before acting on it, and carry
+on with the work when they do not bear it out. A diff review's findings
+are checked and answered as § Diff Review Findings sets out.
 
 ---
 
@@ -1428,7 +1501,8 @@ are run:
   repository root unless the step names another directory. It names
   where a credential comes from (an environment variable, a secret
   store) and never holds the value. An Exercise step with no single
-  command says what to do in words.
+  command says what to do in words, naming each screen and control it
+  uses and what that control does.
 - **Result.** After the dash: what a pass shows.
 - **`(unverified)`.** Ends a step that neither `/spades:patterns` nor
   the human has seen pass. `/spades:patterns` clears the mark, and a
@@ -1461,10 +1535,12 @@ An acceptance criterion about behaviour a person would see, such as
 what a page shows or what a command prints, gets a row that drives the
 product. Its method starts the product with the Run step where the
 project has one, does what the criterion describes in the way the
-Exercise step sets out, and checks the result the criterion names. The
-row is a Human row when one of its steps carries the `(human)` mark,
-or when no agent can run it and observe the result (§ The human gate),
-and an AI row otherwise.
+Exercise step sets out, and checks the result the criterion names.
+Where the Scope supplies a picture of that result, such as a sketch, a
+mock-up or a screenshot, the method opens the picture and compares the
+product with it. The row is a Human row when one of its steps carries
+the `(human)` mark, or when no agent can run it and observe the result
+(§ The human gate), and an AI row otherwise.
 
 Where `PATTERNS.md` is missing or its section is not filled,
 `/spades:plan` writes each check from the repository and
@@ -2351,7 +2427,7 @@ concurrent invocations.
 Use `subagent_type: general-purpose` (or `claude` as catch-all)
 with inline prompts. The work is parametric — file path + content,
 or Linear payload — so it does not need bundled persona files
-under `agents/`. The bundled agents serve independent judgement: the
+under `agents/`. The bundled agents judge from a fresh context: the
 `/spades:review` panel personas, the `/spades:research` researcher,
 and `review-diff`, the fresh-context diff reviewer `/spades:evaluate`
 and `/spades:quick` dispatch before a pull request opens.
@@ -2359,7 +2435,12 @@ and `/spades:quick` dispatch before a pull request opens.
 Each sub-agent's prompt should be self-contained and include:
 
 - **Scope** — exactly what file or external resource it owns.
-- **Inputs** — the full content to write or the Linear payload.
+- **Inputs** — the full content to write, the Linear payload, or the
+  paths of the records to read.
+- **Outcome** *(analysis and review work)* — what the result is for and
+  how the coordinator will judge it. The method is the sub-agent's.
+- **Rules** — the path of each project document that binds the work,
+  for the sub-agent to read itself.
 - **Return schema** — what the coordinator expects back
   (`{ ok: true }` for file writes, `{ linear_issue_id: "<uuid>" }`
   for Linear creates, plus an `error` field on failure).

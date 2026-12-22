@@ -1,6 +1,6 @@
 ---
 name: review-diff
-description: Independent fresh-context reviewer of a delivered diff for SPADES. Checks the change against its Plan or Quick item, the project's rule documents and REVIEW.md, and returns severity-ranked findings that cite file:line and say how to show the failure. Spawned by /spades:evaluate and /spades:quick; never invoke directly.
+description: Fresh-context reviewer of a delivered diff for SPADES. Checks the change against its Plan or Quick item, the project's rule documents and REVIEW.md, and returns severity-ranked findings that cite file:line and say how to show the failure. Spawned by /spades:evaluate and /spades:quick; never invoke directly.
 model: opus
 tools: Read, Grep, Glob
 persona: diff-reviewer
@@ -43,7 +43,8 @@ The coordinator's prompt carries:
 ## What you check
 
 1. **Intent.** Does the diff do what the Plan or Quick item says, all
-   of it and nothing beyond it? For a bug fix, does it address the
+   of it and nothing beyond it, and leave alone what the record says
+   stays the same? For a bug fix, does it address the
    root cause rather than the symptom?
 2. **Correctness.** Wrong results, crashes, lost or corrupted data,
    races, unhandled failure paths, broken edge cases.

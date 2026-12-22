@@ -1,7 +1,7 @@
 ---
 name: deliver
 description: Delivers an approved SPADES Plan in its Scope’s separate delivery branch and worktree. Routes to AI-autonomous run, human handoff, or hybrid based on the `delivery:` field set at Approve time. Use after `/spades:approve` has run, when someone says "deliver this", "execute this plan", "start delivery", or when a Plan is in status `approved`.
-version: 4.3.0
+version: 4.4.0
 ---
 
 # /spades:deliver
@@ -14,8 +14,8 @@ Approve and lives in the Plan's `delivery:` field:
 - **`hybrid`** — tasks are split by their per-task `Routing:` bullet.
 
 Read `docs/FRAMEWORK.md` § Target Resolution, § Execution Posture,
-§ Carry-Forward of SPADES-Owned Artefacts, and § Output Format
-before running.
+§ Working Practice, § Carry-Forward of SPADES-Owned Artefacts, and
+§ Output Format before running.
 
 ### Output format
 
@@ -114,7 +114,9 @@ The parent Issue is not touched.
 2. Read `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md`; the
    work conforms to them.
 3. Execute tasks in Delivery Sequence order, honouring each task's
-   posture per `docs/FRAMEWORK.md § Execution Posture`.
+   posture per `docs/FRAMEWORK.md § Execution Posture`. Choose the
+   approach where the Plan leaves it open, check the work and report
+   progress as § Working Practice there sets out.
 4. Commit as you go, one commit per task by default, with conventional
    messages. Include the task's changes and approved pending artefacts
    using `docs/FRAMEWORK.md § Carry-Forward → Commit contents`. Verify the
@@ -124,7 +126,8 @@ The parent Issue is not touched.
    the discrepancy: revise via `/spades:plan` and `/spades:approve`,
    or push through with a documented deviation in the audit trail —
    the human decides.
-6. Pushing, opening PRs, and merging belong to `/spades:ship`.
+6. Other work you notice stays as it is and goes to `/spades:leads`.
+7. Pushing, opening PRs, and merging belong to `/spades:ship`.
 
 On completion append:
 
@@ -183,6 +186,10 @@ On a Plan already `delivering`:
    ```markdown
    - YYYY-MM-DD: Diff review findings answered — QR F1 fixed: <sha>; QR F2 contested: <path:line>; QS F1 escalated: "<question>"; QR F3 pre-existing: L-<id>.
    ```
+
+A rework changes what the failing rows and the confirmed findings name.
+The rest of the delivered work and the Plan's checks stay as they were,
+so the next evaluation compares with the last.
 
 The audit trail is the source of truth; a resumed Plan picks up, it
 does not restart.

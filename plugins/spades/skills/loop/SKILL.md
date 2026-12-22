@@ -1,7 +1,7 @@
 ---
 name: loop
 description: Drives one existing Scope from Plan to closed-out — plan, approve, deliver, evaluate, ship, bot review, squash-merge, deploy, close — answering for the human at every step the AI can answer. On GitHub or GitLab it commits and pushes the Scope's branch, then opens and squash-merges its pull or merge request and the bookkeeping one into the default branch without a separate confirmation. Runs only on direct user invocation or delegation from a user-created goal or driver.
-version: 1.19.0
+version: 1.20.0
 ---
 
 # /spades:loop
@@ -12,8 +12,9 @@ otherwise put to a human. At the Approve and Evaluate gates you answer
 only where `docs/FRAMEWORK.md § The human gate` allows.
 
 Read `docs/FRAMEWORK.md` § Orchestration Order (`/spades:loop`),
-§ Target Resolution, § Scope Worktrees, § Freshness, § Carry-Forward of
-SPADES-Owned Artefacts, and § Audit Trail before running.
+§ Target Resolution, § Working Practice, § Scope Worktrees, § Freshness,
+§ Carry-Forward of SPADES-Owned Artefacts, and § Audit Trail before
+running.
 
 ## Who may invoke this
 
@@ -30,8 +31,9 @@ pauses end. When a Scope or draft Plan exists without that
 authorisation, offer the loop and wait for the human's decision.
 
 The loop's output is short CLI status lines: one per stage
-transition, one per question answered on the human's behalf, one
-block per pause. Child skills honour `review_format:` exactly as
+transition, one per question answered on the human's behalf, one for
+each update `docs/FRAMEWORK.md § Working Practice → Progress` asks for,
+one block per pause. Child skills honour `review_format:` exactly as
 when run by hand; in HTML mode their pages are the human's surface
 at the Stage 5A pause.
 
@@ -64,11 +66,12 @@ Default every task and every verification row to `ai`. Route to
 `human` only when the AI cannot do it: physical access,
 credentials or devices the agent can't hold, knowledge only the
 human has, an outward-facing act the human must own, a taste
-judgement with no criterion to check. Sensitivity is not a routing
-input: auth, secrets, schema migrations, and data deletion route on
-verifiability like anything else and earn more careful checking,
-not a different decision-maker. A mixed answer is *Hybrid*, with a
-one-line reason beside each `human` row.
+judgement with no criterion to check; or when a project document keeps
+the check for the human (`docs/FRAMEWORK.md § The human gate`).
+Sensitivity is not a routing input: auth, secrets, schema migrations,
+and data deletion route on verifiability like anything else and earn
+more careful checking, not a different decision-maker. A mixed answer
+is *Hybrid*, with a one-line reason beside each `human` row.
 
 ### What you answer
 

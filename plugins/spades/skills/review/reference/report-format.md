@@ -67,7 +67,7 @@ The digest is the CLI-mode review surface, presented as SKILL.md
 1. Banner and envelope.
 2. Section title.
 3. **Persona summaries** — each persona's prose verbatim, so the
-   human sees each independent view unfiltered.
+   human sees each view unfiltered.
 4. **Convergence** — every merged finding with a non-empty
    `also_flagged_by`, in full.
 5. **Blocking and major** — every `blocking` finding in full, always;
@@ -109,7 +109,7 @@ Summary from each persona (their own words, verbatim):
 
   <prose summary>
 
-Convergence — independent personas on the same concern:
+Convergence — separate personas on the same concern:
 
   [major, also_flagged_by ×2] security-lens — <message>
     refs: Plan Task 2
@@ -144,7 +144,7 @@ SINGLE-CONTEXT SIMULATION (degraded)
 
 This report was produced by re-prompting a single model context with
 each persona's priming in turn — it is NOT a multi-context review.
-Consumers relying on independence between reviewers should treat
+Consumers relying on separate reviewer contexts should treat
 findings as lower-confidence than the headline severity suggests.
 
 Summary from each persona-prompted run (verbatim):

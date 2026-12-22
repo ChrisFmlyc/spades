@@ -114,8 +114,8 @@ no helper binary on PATH owned by this framework.
    shipment records the commit directly. Artefact / action
    deliverables use their own recorded evidence.
 
-`/spades:review` is available throughout as an independent panel-based
-second opinion (advisory, never gating). `/spades:learn` captures
+`/spades:review` is available throughout as a panel-based second
+opinion (advisory, never gating). `/spades:learn` captures
 post-hoc knowledge under `.spades/learnings/`, which `/spades:plan`
 later surfaces automatically on related Scopes.
 
