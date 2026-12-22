@@ -4,9 +4,9 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
-evaluation: undecided
+evaluation: hybrid
 deliverable_type: code
 created: 2026-12-22
 updated: 2026-12-22
@@ -125,3 +125,20 @@ Other risks:
 - 2026-12-22: Loop — paused at stage 2: the Plan changes the architecture (display module, self-approved show tool, Codex manifest, CI job, PATTERNS.md); checks 2–6 pass, waiting for the human to accept.
 - 2026-12-22: Approved by human — routing: ai. Notes: architecture change accepted: one display module in the plugin that only reads and draws; the module approves its own show tool, with the person's deny and ask rules still winning; .codex-plugin/plugin.json; a CI job that installs Claude Code; PATTERNS.md additions.
 - 2026-12-22: Deliver phase started — routing: ai, branch: feat/show-review-text-in-the-claude-code-pane.
+- 2026-12-22: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 6de2e2e, b4c7b2f, f38913f, f75bd26, 3a0f7cc, 2f5d641.
+- 2026-12-22: Plan ready for evaluation — routing: ai.
+- 2026-12-22: Evaluation started — routing: hybrid.
+- 2026-12-22: Verification plan agreed:
+    - C1: AI (one live Claude Code session per kind of content, each skill run in a copy of the eval fixture with this branch's plugin) — pending
+    - C2: AI (search of `skills/` and `docs/` for option previews and pasted text; live `/spades:scope` at 170 columns) — pending
+    - C3: AI (live `/spades:approve` at 100 columns; Evals case `approve-puts-plan-in-chat-without-pane`; `claude -p`; install on Claude Code 2.1.280; Codex plugin listing) — pending
+    - C4: AI (Pane tests; one live session that selects text and sends a comment) — pending
+    - C5: AI (Lint, `lint-pane.sh` with its self-test; read the project documents) — pending
+    - C6: AI (Skill scan on every skill, `main` and branch) — pending
+    - C7: AI (Evals on `45c1b19` and on the branch; release gate) — pending
+    - Q : AI (Lint and Pane tests) — pending
+    - QR: AI (`review-diff`, 5868355..HEAD) — pending
+    - QS: AI (`review-diff` security mode, 5868355..HEAD) — pending
+    - QL: Human (look at the pane in their own terminal) — pending
+    - QH: Human (sign off `.github/workflows/lint.yml` and the self-approved `show` tool in `pane/register.tsx`, per `REVIEW.md § Human Sign-off`) — pending
+- 2026-12-22: Verification plan APPROVED by AI (/spades:loop).
