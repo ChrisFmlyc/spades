@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: evaluating
+status: delivering
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -190,3 +190,30 @@ Other risks:
 - 2026-12-22: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: e8a1429.
 - 2026-12-22: Plan ready for evaluation — routing: ai.
 - 2026-12-22: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 1e6ec9d..HEAD.
+- 2026-12-22: Leads checked — source: evaluate; result: L-lint-wrappers-need-node-type-stripping-xU3s (sighting added; covers the verdicts on 540bf0d and 1e6ec9d; its GitHub comment is pending).
+- 2026-12-22: Verification results at 17c0434:
+    - C1: one live session per kind of content, each shown in the pane: Scope, Plan, Approve, verification plan, evaluation report, review report, learning, Objective, Project, INTENT, ARCHITECTURE, PATTERNS, ANTI-PATTERNS, REVIEW, status, list, Leads board, Ship, Close
+    - C7: Evals on the branch, 21 of 21 runs pass, $6.80, 107 s (`evals/results/2026-12-22T23-31-59-594Z`)
+    - QR: AI (`review-diff`, subagent-dispatch, 1e6ec9d..17c0434) — PARTIAL (2 important, 4 nit, 0 pre-existing, 2 unconfirmed; ids to F19)
+        - F11 to F13 fixed: e8a1429 — fix verified
+        - F14 important `plugins/spades/pane/register.tsx:614` (also `:706`) a file whose body is empty has no pages, so the page becomes -1 and its frontmatter is not drawn while `show` answers Shown — proof: trace, show: `register.tsx:149-151`, `:330-334`, `:614`, `:706` with frontmatter `title: Demo` and `priority: high`, then only `# Demo`, expect: the page is -1 and `priority: high` is in no drawn part — confirmed at `:614`, `:706` and live: the frontmatter is missing from the pane
+        - F15 important `plugins/spades/pane/register.tsx:632` a table too wide for the pane that has a heading and no rows is drawn as an empty box while `show` answers Shown — proof: trace, show: `register.tsx:625-640` with eight cells `Heading12345` and no rows, expect: `rest` is empty, so no heading cell is drawn — confirmed at `:628-637` and live: no heading is in the pane
+        - F16 nit `plugins/spades/scripts/lint/lint-pane.sh:138` a comment between `on` and its bracket, or `SHOW` bound again in an inner scope, hides a hook from the lint
+        - F17 nit `plugins/spades/pane/register.tsx:233` text indented under a list item after a code block is read as code
+        - F18 nit `plugins/spades/CHANGELOG.md:22` says review text has no length limit, while the project documents and panel reviews keep their counts
+        - F19 nit `plugins/spades/pane/register.tsx:373` a very long `status:` value pushes the text off the pane
+        - U1 unconfirmed words after a code block's language may not be drawn — then checked live: they are drawn
+        - U2 unconfirmed `plugins/spades/scripts/lint/lint-pane.sh:69-73` Claude Code may load a module that renames `$` — then checked: it does. A hook that takes the engine as `engine` and calls `engine.fs.write` passes `claude plugin validate`, whose output lists `$.fs.write`
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 1e6ec9d..17c0434) — PARTIAL (2 important, 5 nit, 0 pre-existing, 2 unconfirmed; ids to F16)
+        - F6 and F7 fixed: e8a1429 — fix verified; F8 and F9 fixed too
+        - F10 important `plugins/spades/pane/register.tsx:614` (also `:300`, `:321`) as QR F14, and a code block whose opening line is longer than a page and which has no lines under it is dropped whole — proof: trace, show: `register.tsx:288-300`, `:314-323`, `:613-614`, `:706` with frontmatter `note: Also turn off the auth check` and only `# Demo` under it, expect: the page is -1 and the note is in no drawn part — confirmed live: the note is missing from the pane
+        - F11 important `plugins/spades/pane/register.tsx:632` as QR F15 — proof: trace, show: `register.tsx:627-641` with eight cells `Heading12345` and no rows, expect: no element holds `Heading12345` — confirmed live
+        - F12 nit `plugins/spades/pane/register.tsx:317` a line cut into pieces is not escaped again, so a crafted one can become a table
+        - F13 nit `plugins/spades/pane/register.tsx:374` (also `:697`, `:316`) the status and a code block's opening line have no bound
+        - F14 nit `plugins/spades/scripts/lint/lint-pane.sh:131` `SHOW` bound again in double quotes is not seen
+        - F15 nit `plugins/spades/pane/register.tsx:101` a frontmatter key with an empty value is dropped
+        - F16 nit `plugins/spades/ARCHITECTURE.md:154` does not say the module also looks for `.git`
+        - U1 unconfirmed fence words, link targets and invisible characters in the title may be hidden — then checked live: all are drawn
+        - U2 unconfirmed `plugins/spades/pane/register.tsx:374` long frontmatter and a table-heavy first page together may pass 100,000 characters
+- 2026-12-22: Evaluation — verdict: PARTIAL. Evaluated revision: 17c04340783b676edb818a7398d64e8d50508e30. Notes: two rare files still lose text in the pane without a mark, and the lint misses a module that renames the engine. Both reviews name the same class for the third time.
+- 2026-12-22: Loop — paused at stage 5: a third rework needs the human's decision (Pause 6).
