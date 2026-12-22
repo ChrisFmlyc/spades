@@ -55,3 +55,10 @@ node_modules/
 
 # Reports written by `claude plugin eval` (plugins/spades/evals/README.md).
 plugins/spades/evals/results/
+
+# Drafts, transient views and review inputs that skills write while they run.
+.spades/.tmp/
+
+# Types that Claude Code writes into a plugin it loads with `--plugin-dir`.
+plugins/spades/tsconfig.json
+plugins/spades/.claude-plugin/types/

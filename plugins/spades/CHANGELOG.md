@@ -8,6 +8,19 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.19.0] — 2026-12-22
+
+- **Minor**: In Claude Code, `review_format: cli` shows review text in a
+  pane beside the chat. The plugin ships one display module, `pane/`, with a
+  `show` tool that puts a Markdown file in the pane and answers whether the
+  person can see it, and a `/pane` command that opens it. The person can
+  switch between the last five files, comment on selected text and send the
+  comments to Claude.
+- Codex reads the plugin through its own manifest,
+  `.codex-plugin/plugin.json`, a fifth place that holds the plugin version.
+- CI checks what the display module may call, runs its tests on a pinned
+  Claude Code, and checks that the five plugin versions match.
+
 ## [6.18.0] — 2026-12-22
 
 - **Minor**: A `.coderabbit.yaml` that `/spades:review-rules` creates sets
