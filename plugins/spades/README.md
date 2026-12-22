@@ -402,6 +402,7 @@ asks its questions in the chat.
 - **To comment,** select text in the pane, type a comment and press Enter,
   then press *Send 1 comment to Claude*. While SPADES is asking something,
   type the change into the question instead.
+- **In plan mode** Claude Code asks you before the pane shows a file.
 - **Everywhere else,** the same text appears in the chat above the question:
   narrower windows, the default layout and other coding tools.
 

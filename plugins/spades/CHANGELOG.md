@@ -15,7 +15,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `show` tool that puts a Markdown file in the pane and answers whether the
   person can see it, and a `/pane` command that opens it. The person can
   switch between the last five files, comment on selected text and send the
-  comments to Claude. Tables are laid out to the pane's width.
+  comments to Claude. Tables are laid out to the pane's width. `show` runs
+  without a permission prompt unless one of the person's rules or hooks asks.
 - `docs/FRAMEWORK.md § CLI review pane` is the one rule for showing text in
   CLI mode: write it to a file, show the file, ask in the chat, and put the
   text in the chat when it is not shown. Drafts go to `.spades/.tmp/`. It
@@ -28,7 +29,9 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `.codex-plugin/plugin.json`, a fifth place that holds the plugin version.
 - A new eval case, `approve-puts-plan-in-chat-without-pane`, checks that the
   text reaches the chat when there is no pane.
-- CI checks what the display module may call, runs its tests on a pinned
+- `/spades:review` saves its report as Markdown with headings, so it reads
+  well in the pane, with the envelope's fields as frontmatter.
+- CI checks what the display module may call and hook, runs its tests on a pinned
   Claude Code, and checks that the five plugin versions match.
 - `agents_version` 3.9.1. Skills bumped: anti-patterns 1.6.0, approve 3.5.0,
   architecture 1.6.0, close 4.18.0, deliver 4.5.0, evaluate 3.16.0, intent

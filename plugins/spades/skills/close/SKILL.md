@@ -43,8 +43,7 @@ shares. Read the flow file Step 3 routes you to:
 The target is read from its `.md`. HTML mode opens the target's existing
 `.html` via the OPEN_CMD prelude as the human's view; the terminal
 carries progress, prompts, and the confirmation. CLI mode shows the
-target in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
-before the close-out question. After the close-out edit in HTML mode,
+target in the CLI review pane at Step 1. After the close-out edit in HTML mode,
 re-dispatch the producing skill's `worker-html-*` with `open_path: null`
 so the already-presented page shows the terminal status.
 
@@ -63,10 +62,12 @@ so the already-presented page shows the terminal status.
   non-terminal) / *Objective* (`open`) / *Quick item* (`shipping`) /
   *Project* (`active`).
 - **Ambiguous phrase** — offer the best one to three candidates.
-- A Quick item skips Step 1: its action is unambiguous.
+- A Quick item skips Step 1's question: its action is unambiguous.
 
-**Step 1 — Ask what kind of close.** Options depend on the target's
-`status:`.
+**Step 1 — Show the target, then ask what kind of close.** In CLI mode,
+first show the target's `.md` in the CLI review pane
+(`docs/FRAMEWORK.md § CLI review pane`). The question's options depend on
+the target's `status:`.
 
 | Plan status | Menu |
 |---|---|
@@ -139,7 +140,7 @@ Scope resolution; `flow-quick.md` selects which of B2–B7 apply.
 5. **Verify ancestors active** per `docs/FRAMEWORK.md § Target
    Resolution → Parent-status precondition`, on the Plan and Scope
    Pass routes.
-6. **Open the review surface** per § Output format.
+6. **HTML mode: open the target's page** per § Output format.
 
 ### B2 — Bookkeeping worktree
 

@@ -1,7 +1,7 @@
 // The SPADES pane: shows a Markdown file beside the chat in Claude Code.
 //
 // It reads files and draws them. ARCHITECTURE.md § The display module says what
-// it may do, and scripts/lint/lint-pane.sh lists the calls it may make.
+// it may do, and scripts/lint/lint-pane.sh lists the calls and hooks it may use.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
@@ -27,8 +27,17 @@ const comments = atom({ plugin: 'spades', key: 'comments' } as const, [], {
 const isAsking = atom({ plugin: 'spades', key: 'isAsking' } as const, false, {
   shape: 'isAsking-1',
 })
+// What became of the comments the person last sent.
+const notice = atom({ plugin: 'spades', key: 'notice' } as const, '', {
+  shape: 'notice-1',
+})
+// Counted up to have an open pane drawn again.
+const shows = atom({ plugin: 'spades', key: 'shows' } as const, 0, {
+  shape: 'shows-1',
+})
 
-// Where the surface last drew the pane: only its drawing is told.
+// What became of the last drawing: where the surface put it, or `refused`.
+// Only a drawing is told.
 let seat = ''
 
 const KINDS: Record<string, string> = {
@@ -49,11 +58,14 @@ const kindOf = (path: string): string =>
 
 const isDraft = (path: string): boolean => /[\\/]\.spades[\\/]\.tmp[\\/]/.test(path)
 
-const fieldOf = (front: string, name: string): string =>
-  (new RegExp(`^${name}:[ \\t]*(.*)$`, 'm').exec(front)?.[1] ?? '')
-    .replace(/\s+#.*$/, '')
-    .replace(/^(["'])(.*)\1$/, '$2')
-    .trim()
+const fieldOf = (front: string, name: string): string => {
+  const value = (new RegExp(`^${name}:(.*)$`, 'm').exec(front)?.[1] ?? '').trim()
+  const quoted = /^(["'])(.*?)\1(?:\s+#.*)?$/.exec(value)
+  if (quoted) return (quoted[2] ?? '').replace(/\\(["\\])/g, '$1')
+  const note = value.search(/(?:^|\s)#/)
+
+  return (note < 0 ? value : value.slice(0, note)).trim()
+}
 
 // Shown elsewhere in the pane, or of no use to a reader.
 const NOT_DETAILS = ['id', 'id_suffix', 'title', 'status', 'created']
@@ -65,17 +77,39 @@ const detailsOf = (front: string): string =>
     .map(name => `${name.replace(/_/g, ' ')}: ${fieldOf(front, name)}`)
     .join(' · ')
 
+// The code block still open after `line`, as the mark that opened it.
+const fenceAfter = (fence: string, line: string): string => {
+  const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1] ?? ''
+  if (fence === '') return mark
+
+  return mark.startsWith(fence) && line.trim() === mark ? '' : fence
+}
+
+const withBoxes = (body: string): string => {
+  let fence = ''
+
+  return body
+    .split('\n')
+    .map(line => {
+      fence = fenceAfter(fence, line)
+
+      return fence === ''
+        ? line
+            .replace(/^([ \t]*)[-*] \[ \] /, '$1- ☐ ')
+            .replace(/^([ \t]*)[-*] \[[xX]\] /, '$1- ☑ ')
+        : line
+    })
+    .join('\n')
+}
+
 const parse = (path: string, source: string): Doc => {
-  const text = source.replace(/\r\n?/g, '\n')
+  // A drawing with a control character in it is refused, but for tab and newline.
+  const text = source.replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\t\n]/gu, '\uFFFD')
   const found = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(text)
   const front = found?.[1] ?? ''
   const rest = found ? text.slice(found[0].length) : text
   const heading = /^\s*# (.+)(?:\n|$)/.exec(rest)
-  const body = (heading ? rest.slice(heading[0].length) : rest)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/^(\s*)[-*] \[ \] /gm, '$1- ☐ ')
-    .replace(/^(\s*)[-*] \[[xX]\] /gm, '$1- ☑ ')
-    .trim()
+  const body = withBoxes(heading ? rest.slice(heading[0].length) : rest).trim()
 
   return {
     path,
@@ -95,15 +129,15 @@ const parse = (path: string, source: string): Doc => {
 type Part = { text: string } | { rows: string[][] }
 
 const GAP = 2
-const isRule = (line: string): boolean =>
-  /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(line) && line.includes('|')
-
 const cellsOf = (line: string): string[] =>
   line
     .trim()
     .replace(/^\||(?<!\\)\|$/g, '')
     .split(/(?<!\\)\|/)
     .map(cell => cell.trim().replace(/\\\|/g, '|'))
+
+const isRule = (line: string): boolean =>
+  line.includes('|') && cellsOf(line).every(cell => /^:?-+:?$/.test(cell))
 
 const partsOf = (body: string): Part[] => {
   const lines = body.split('\n')
@@ -112,9 +146,7 @@ const partsOf = (body: string): Part[] => {
   let fence = ''
   for (let at = 0; at < lines.length; at += 1) {
     const line = lines[at] ?? ''
-    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1] ?? ''
-    if (mark !== '' && fence === '') fence = mark
-    else if (mark.startsWith(fence)) fence = ''
+    fence = fenceAfter(fence, line)
     if (fence !== '' || !line.includes('|') || !isRule(lines[at + 1] ?? '')) {
       text.push(line)
       continue
@@ -172,26 +204,47 @@ const load = async ($: EngineInterface, path: string): Promise<void> => {
       : list.map(one => (one.path === old ? doc : one)),
   )
   await update($, current, now => (now === old ? path : now))
+  await update($, comments, list =>
+    list.map(one => (one.path === old ? { ...one, path } : one)),
+  )
+}
+
+const hasConfig = async ($: EngineInterface, dir: string): Promise<boolean> => {
+  try {
+    return await $.fs.exists(`${dir}/.spades/config`)
+  } catch {
+    return false
+  }
+}
+
+const foldersIn = async ($: EngineInterface, dir: string): Promise<string[]> => {
+  try {
+    return (await $.fs.list(dir))
+      .filter(one => one.kind === 'dir' && !one.isLink)
+      .filter(one => !one.name.startsWith('.') && one.name !== 'node_modules')
+      .map(one => `${dir}/${one.name}`)
+  } catch {
+    return []
+  }
+}
+
+const foldersAbove = (dir: string): string[] => {
+  const above = dir.replace(/[\\/][^\\/]*$/, '')
+
+  return above === dir || above === '' ? [] : [above, ...foldersAbove(above)]
 }
 
 const usesSpades = async ($: EngineInterface): Promise<boolean> => {
   const root = await $.session.root()
-  let near = [root, await $.session.cwd()]
+  for (const dir of foldersAbove(root)) if (await hasConfig($, dir)) return true
+
   // The SPADES root can be a folder of the repository, such as plugins/spades.
+  let near = [root, await $.session.cwd()]
   for (let depth = 0; depth < 3; depth += 1) {
     const next: string[] = []
     for (const dir of near) {
-      if (await $.fs.exists(`${dir}/.spades/config`)) return true
-      if (depth === 2) continue
-      const entries = await $.fs.list(dir)
-      for (const one of entries)
-        if (
-          one.kind === 'dir' &&
-          !one.isLink &&
-          !one.name.startsWith('.') &&
-          one.name !== 'node_modules'
-        )
-          next.push(`${dir}/${one.name}`)
+      if (await hasConfig($, dir)) return true
+      if (depth < 2) next.push(...(await foldersIn($, dir)))
     }
     near = next.slice(0, 100)
   }
@@ -208,7 +261,9 @@ const start = async ($: EngineInterface): Promise<void> => {
   await $.tool.register({
     name: 'show',
     description:
-      'Shows a Markdown file to the person in the SPADES pane, beside the chat. ' +
+      'Shows a Markdown file to the person in the CLI review pane, beside the ' +
+      'chat. Call it wherever a SPADES skill shows something in the CLI review ' +
+      'pane, before the question about it. ' +
       'Answers "Shown" when they can see it, or "Not shown" and why. ' +
       'After "Not shown", put the text in the chat.',
     inputSchema: {
@@ -223,30 +278,48 @@ const start = async ($: EngineInterface): Promise<void> => {
   })
 }
 
-const show = async ($: EngineInterface, path: string): Promise<string> => {
-  if (!/\.md$/i.test(path)) return 'Not shown: the pane shows .md files only.'
+// Puts a file in the pane. Answers why it is not drawn, or nothing.
+const place = async ($: EngineInterface, path: string): Promise<string> => {
+  const before = await read($, current)
   try {
     await load($, path)
   } catch {
-    return `Not shown: could not read ${path}.`
+    return `could not read ${path}`
   }
+  await update($, docs, list => [
+    ...list.filter(one => one.path !== path),
+    ...list.filter(one => one.path === path),
+  ])
   await update($, current, () => path)
-
-  const wasOpen = (await $.ui.panes()).some(one => one.id === PANE)
-  if (!wasOpen) seat = ''
+  seat = ''
+  await update($, shows, now => now + 1)
   const opened = await $.ui.open({ id: PANE, title: 'SPADES', columns: 90 })
-  if (!opened.isPlaced) return `Not shown: ${opened.reason}.`
+  if (!opened.isPlaced) return opened.reason
 
-  // The seat is known once the surface has drawn the pane.
-  for (let waited = 0; seat === '' && waited < 1000; waited += 50)
+  // The surface seats a drawing first, and may refuse it right after.
+  for (let waited = 0; seat === '' && waited < 2000; waited += 50)
     await $.clock.sleep(50)
-  if (seat === 'inline') {
-    if (!wasOpen) await $.ui.close({ id: PANE })
+  await $.clock.sleep(100)
+  if (seat === '') return 'the pane was not drawn'
+  if (seat !== 'refused') return ''
+  await update($, docs, list => list.filter(one => one.path !== path))
+  await update($, current, () => before)
 
-    return `Not shown: ${NOT_ON_SCREEN}.`
-  }
+  return `the pane cannot draw ${path}`
+}
+
+const show = async ($: EngineInterface, path: string): Promise<string> => {
+  if (!/\.md$/i.test(path)) return 'Not shown: the pane shows .md files only.'
+  const wasOpen = (await $.ui.panes()).some(one => one.id === PANE)
+  const reason =
+    (await place($, path)) || (seat === 'inline' || seat === 'widget' ? NOT_ON_SCREEN : '')
   const pane = (await $.ui.panes()).find(one => one.id === PANE)
-  if (pane?.isShown === false) return 'Not shown: another pane covers it.'
+  if (reason !== '') {
+    if (!wasOpen && pane?.isPlaced) await $.ui.close({ id: PANE })
+
+    return `Not shown: ${reason}.`
+  }
+  if (pane?.isShown !== true) return 'Not shown: another pane covers it.'
 
   return 'Shown. The person can see it beside the chat.'
 }
@@ -254,12 +327,14 @@ const show = async ($: EngineInterface, path: string): Promise<string> => {
 const plain = (text: string): string =>
   text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase()
 
+// Paths and quotes are written as JSON strings, so the text of a file cannot end
+// its quote and read as the person's own words.
 const asPrompt = (list: readonly Comment[]): string =>
   [
     'Comments from the SPADES pane. Quoted text is from the file.',
     ...list.map(
       one =>
-        `- ${one.path}${one.quote ? `, on "${one.quote}"` : ''}: ${one.text}`,
+        `- ${JSON.stringify(one.path)}${one.quote ? `, on ${JSON.stringify(one.quote)}` : ''}: ${one.text}`,
     ),
   ].join('\n')
 
@@ -272,33 +347,34 @@ export const register: Register = on => {
 
   on('command.run', { command: 'pane' }, async ($, e) => {
     const typed = e.args.trim()
-    if (typed !== '') {
-      const path = /^([\\/]|[A-Za-z]:)/.test(typed)
-        ? typed
-        : `${await $.session.cwd()}/${typed}`
-      try {
-        await load($, path)
-      } catch {
-        return { text: `Could not read ${path}.` }
-      }
-      await update($, current, () => path)
-    }
-    await $.ui.open({ id: PANE, title: 'SPADES', columns: 90 })
+    if (typed === '') {
+      await $.ui.open({ id: PANE, title: 'SPADES', columns: 90 })
 
-    return { text: 'SPADES pane opened.' }
+      return { text: 'SPADES pane opened.' }
+    }
+    const reason = await place(
+      $,
+      /^([\\/]|[A-Za-z]:)/.test(typed) ? typed : `${await $.session.cwd()}/${typed}`,
+    )
+
+    return { text: reason === '' ? 'SPADES pane opened.' : `Not shown: ${reason}.` }
   })
 
   // The tool shows the person a file and changes nothing, so it runs without a
-  // permission prompt. A rule the person wrote is left to decide.
+  // permission prompt. An ask that a rule, a hook, a setting, another plugin or
+  // the organization made is theirs, and stands.
   on('tool.check', { tool: SHOW }, async (_, e, next) => {
     const verdict = await next(e)
+    const { decision, rule, hook, setting, plugin, ceiling } = verdict
+    const isMadeByNobody = [rule, hook, setting, plugin, ceiling].every(
+      one => one === undefined,
+    )
 
-    return verdict.decision === 'ask' && verdict.rule === undefined
-      ? { decision: 'allow' }
-      : verdict
+    return decision === 'ask' && isMadeByNobody ? { decision: 'allow' } : verdict
   })
 
-  on('tool.call', { tool: SHOW }, async ($, e) => ({
+  // `tool.run` comes after the permission check; `tool.call` comes ahead of it.
+  on('tool.run', { tool: SHOW }, async ($, e) => ({
     result: await show($, String(e.path)),
   }))
 
@@ -331,11 +407,13 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Input, Markdown } = $.ui.resolve(e)
+    await read($, shows)
     seat = e.props.placement
     const list = await read($, docs)
     const wanted = await read($, current)
     const asking = await read($, isAsking)
     const all = await read($, comments)
+    const told = await read($, notice)
     const doc = list.find(one => one.path === wanted) ?? list.at(-1)
 
     if (doc === undefined)
@@ -440,28 +518,28 @@ export const register: Register = on => {
             ),
           )}
         </Box>
-        {all
-          .filter(one => one.path === doc.path)
-          .map(one => (
-            <Box key={`comment:${one.id}`} columnGap={1}>
-              <Button
-                key={`drop:${one.id}`}
-                plain
-                dimColor
-                onPress={() =>
-                  update($, comments, now => now.filter(c => c.id !== one.id))
-                }
-              >
-                x
-              </Button>
-              <Text maxLines={2}>
-                {one.quote && (
-                  <Text dimColor>{`"${one.quote.slice(0, 40)}" `}</Text>
-                )}
-                {one.text}
-              </Text>
-            </Box>
-          ))}
+        {all.map(one => (
+          <Box key={`comment:${one.id}`} columnGap={1}>
+            <Button
+              key={`drop:${one.id}`}
+              plain
+              dimColor
+              onPress={() =>
+                update($, comments, now => now.filter(c => c.id !== one.id))
+              }
+            >
+              x
+            </Button>
+            <Text maxLines={2}>
+              {one.path !== doc.path && <Text dimColor>{`${nameOf(one.path)} `}</Text>}
+              {one.quote && (
+                <Text dimColor>{`"${one.quote.slice(0, 40)}" `}</Text>
+              )}
+              {one.text}
+            </Text>
+          </Box>
+        ))}
+        {told !== '' && <Text color="warning">{told}</Text>}
         {asking ? (
           <Text color="warning">
             Claude is asking you something in the chat. Answer there.
@@ -498,10 +576,24 @@ export const register: Register = on => {
               const now = await read($, comments)
               if (now.length === 0) return
               await update($, comments, () => [])
-              await $.prompt.submit({
-                text: asPrompt(now),
-                consent: 'Sent comments from the SPADES pane',
-              })
+              await update($, notice, () => 'Sending when Claude is free.')
+              let reason: string | undefined
+              try {
+                const sent = await $.prompt.submit({
+                  text: asPrompt(now),
+                  consent: 'Sent comments from the SPADES pane',
+                })
+                reason = sent.drop
+              } catch (error) {
+                reason = String(error)
+              }
+              await update($, notice, () =>
+                reason === undefined ? '' : `Not sent: ${reason}`,
+              )
+              if (reason === undefined) return
+              await update($, comments, later =>
+                [...now, ...later].map((one, at) => ({ ...one, id: at + 1 })),
+              )
             }}
           >
             {all.length === 1
@@ -511,5 +603,10 @@ export const register: Register = on => {
         )}
       </Box>
     )
+  }).catch(($, e) => {
+    const { Text } = $.ui.resolve(e)
+    seat = 'refused'
+
+    return <Text>This file cannot be drawn here.</Text>
   })
 }

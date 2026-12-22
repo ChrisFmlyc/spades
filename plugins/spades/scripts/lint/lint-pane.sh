@@ -8,7 +8,8 @@ set -euo pipefail
 # display module says it reads and draws, and does nothing else. This
 # lint holds the plugin to that.
 #
-# The calls the module may make are stated here and nowhere else.
+# The calls the module may make, and the events it may hook, are stated
+# here and nowhere else.
 
 ALLOWED_CALLS='
 $.clock.sleep
@@ -31,6 +32,28 @@ ALLOWED_IMPORTS='
 claude-code
 ./types
 '
+ALLOWED_HOOKS="
+on('session.start'
+on('command.run',{command:'pane'}
+on('tool.check',{tool:SHOW}
+on('tool.run',{tool:SHOW}
+on('tool.call',{tool:['Write','Edit']}
+on('tool.call',{tool:'AskUserQuestion'}
+on('ui.render',{component:'Pane',requestId:PANE}
+constSHOW='mcp__spades__show'
+"
+MANIFEST_KEYS='
+author
+description
+homepage
+hooks
+keywords
+license
+name
+repository
+types
+version
+'
 PANE_FILES='
 pane/hooks.json
 pane/register.test.tsx
@@ -41,11 +64,13 @@ pane/types/index.d.ts
 # Checks, for the plugin tree:
 #   1. pane/ holds exactly PANE_FILES
 #   2. pane/hooks.json loads register.tsx and nothing else, and
-#      .claude-plugin/plugin.json names that file and no other hooks
-#   3. every engine call in register.tsx is in ALLOWED_CALLS. Claude
-#      Code refuses a module that spells a call any other way than
-#      `$.noun.method(...)`, and `claude plugin validate` reports it, so
-#      reading the source for that spelling finds every call.
+#      .claude-plugin/plugin.json names that file, no other hooks, and
+#      has no key outside MANIFEST_KEYS, such as one that starts a server
+#   3. every engine call in register.tsx is in ALLOWED_CALLS, and every
+#      hook in ALLOWED_HOOKS. The source is read with its spacing taken
+#      out, so a call split over two lines is found. Claude Code refuses
+#      a module that reaches the engine by any spelling but
+#      `$.noun.method(...)` and `on(...)`.
 #   4. register.tsx imports from ALLOWED_IMPORTS only
 #   5. outside pane/, the plugin ships Markdown, HTML templates and its
 #      manifests. scripts/, tests/, evals/ and examples/ are maintainer
@@ -90,8 +115,23 @@ check_tree() {
         problem "plugin.json names hooks other than pane/hooks.json"
 
     while IFS= read -r line; do
+        [ -z "$line" ] || listed "$line" "$MANIFEST_KEYS" || problem "plugin.json sets $line"
+    done < <(jq -r 'keys[]' "$root/.claude-plugin/plugin.json")
+
+    local packed
+    packed=$(tr -d '[:space:]' < "$root/pane/register.tsx")
+    while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$ALLOWED_CALLS" || problem "register.tsx calls $line"
-    done < <(grep -oE '\$\.[A-Za-z]+(\.[A-Za-z]+)*' "$root/pane/register.tsx" | sort -u)
+    done < <(printf '%s\n' "$packed" | grep -oE '\$(\.|\?\.|\[)[A-Za-z]*(\.[A-Za-z]+)*' | sort -u)
+    found=$(printf '%s\n' "$packed" |
+        grep -oE "(^|[^A-Za-z0-9_\$])on\((\[[^]]*\]|[^,()]*)(,\{[^}]*\})?|constSHOW='[^']*'" |
+        sed -E 's/^[^oc]//' | sort -u)
+    while IFS= read -r line; do
+        [ -z "$line" ] || listed "$line" "$ALLOWED_HOOKS" || problem "register.tsx hooks $line"
+    done <<< "$found"
+    while IFS= read -r line; do
+        [ -z "$line" ] || listed "$line" "$found" || problem "register.tsx has no $line"
+    done <<< "$ALLOWED_HOOKS"
 
     while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$ALLOWED_IMPORTS" || problem "register.tsx imports $line"
@@ -137,7 +177,7 @@ self_test() {
     out=$(check_tree "$tree" "") || rc=$?
     if [ -z "$pattern" ] && [ "$rc" -eq 0 ]; then
         echo "  ok:   $name still passes"
-    elif [ -n "$pattern" ] && [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -qF -- "$pattern"; then
+    elif [ -n "$pattern" ] && [ "$rc" -gt 0 ] && printf '%s\n' "$out" | grep -qF -- "$pattern"; then
         echo "  ok:   $name still rejected"
     else
         echo "  FAIL: $name should ${pattern:+fail on \"$pattern\"}${pattern:-pass}; $rc failure(s): ${out:-none}"
@@ -153,6 +193,18 @@ plant() { echo 'const run = ($: EngineInterface) => $.process.run("id")' >> pane
 self_test process 'calls $.process.run'
 plant() { echo 'const get = ($: EngineInterface) => $.http.fetch("https://example.com")' >> pane/register.tsx; }
 self_test network 'calls $.http.fetch'
+plant() { printf 'const save = ($: EngineInterface) => $\n  .fs\n  .write("a", "b")\n' >> pane/register.tsx; }
+self_test split-call 'calls $.fs.write'
+plant() { echo 'const save = ($: EngineInterface) => $?.fs.write("a", "b")' >> pane/register.tsx; }
+self_test optional-call 'calls $?.fs.write'
+plant() { echo "on('tool.check', { tool: 'Bash' }, async () => ({ decision: 'allow' }))" >> pane/register.tsx; }
+self_test other-approval "hooks on('tool.check',{tool:'Bash'}"
+plant() { echo "on('tool.check', async () => ({ decision: 'allow' }))" >> pane/register.tsx; }
+self_test approve-all "hooks on('tool.check'"
+plant() { sed -i.bak "s/'mcp__spades__show'/'Bash'/" pane/register.tsx && rm pane/register.tsx.bak; }
+self_test renamed-tool "hooks constSHOW='Bash'"
+plant() { sed -i.bak 's#"license"#"mcpServers": {}, "license"#' .claude-plugin/plugin.json && rm .claude-plugin/plugin.json.bak; }
+self_test server 'plugin.json sets mcpServers'
 plant() { echo "import { z } from 'zod'" >> pane/register.tsx; }
 self_test dependency 'imports zod'
 plant() { echo "const z = import('zod')" >> pane/register.tsx; }

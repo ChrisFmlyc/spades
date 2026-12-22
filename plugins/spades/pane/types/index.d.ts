@@ -19,6 +19,8 @@ declare module 'claude-code' {
       current: Shaped<string>
       comments: Shaped<Comment[]>
       isAsking: Shaped<boolean>
+      notice: Shaped<string>
+      shows: Shaped<number>
     }
   }
 }

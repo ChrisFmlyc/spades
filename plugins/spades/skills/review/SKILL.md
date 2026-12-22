@@ -209,7 +209,13 @@ persona with finding 1 but not a concern. `findings_total: 4`.
 ## Presenting the report
 
 **Read [`reference/report-format.md`](reference/report-format.md) and
-follow it.**
+follow it**, in this order:
+
+1. Write the report to `.spades/reviews/<slug>-<date>.md`, with the
+   cross-model synthesis below in it.
+2. Present it. CLI mode shows that file in the CLI review pane
+   (`docs/FRAMEWORK.md § CLI review pane`); HTML mode opens the page.
+3. Ask the question in § Human decision question.
 
 ## Cross-model synthesis
 
@@ -241,6 +247,8 @@ Sources not read: <each source with its reason — omit when none>
 The synthesis appears in both the digest and the persisted report.
 
 ## Human decision question
+
+Ask what to do with the report, in one question:
 
 - **Act on specific findings** — by severity, persona, or message.
 - **Continue as-is** — noted, proceed without changes.

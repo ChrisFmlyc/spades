@@ -234,8 +234,9 @@ human says CodeRabbit reviews it, and that file does not list
 `REVIEW.md` yet, ask:
 **Add REVIEW.md to CodeRabbit's code guidelines**
 *(Recommended)* / **Leave CodeRabbit's configuration as it is**.
-When the repository has no CodeRabbit file, the question shows the full
-content of the `.coderabbit.yaml` that adding creates.
+When the repository has no CodeRabbit file, the message directly above
+the question holds the full content of the `.coderabbit.yaml` that adding
+creates.
 
 On add:
 

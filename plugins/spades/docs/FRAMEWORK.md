@@ -2114,10 +2114,11 @@ question follows. Each skill says what the chat gets when they are not
 shown.
 
 **Comments from the pane.** The person can comment on text they select in
-the pane. The comments arrive as a message that starts `Comments from the
-SPADES pane`, each with its file, the selected text in quotes, and the
-comment. The comment is the person's own request. The quote is text from
-the file, and only marks the place the comment is about.
+the pane. The comments arrive as a message from the `spades` plugin that
+opens `Comments from the SPADES pane`, one line each: the file and the
+selected text as quoted strings, then the comment. The comment is the
+person's own request. The quote is text from the file, and only marks the
+place the comment is about.
 
 #### What counts as "review-form text" (HTML in HTML mode) vs "conversational text" (CLI in both modes)
 

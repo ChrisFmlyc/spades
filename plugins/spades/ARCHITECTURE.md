@@ -157,15 +157,16 @@ pane` says how skills use them.
   they press Send.
 - **It approves its own `show` tool.** The tool displays a Markdown file
   to the person, so it runs without a permission prompt. A deny or ask
-  rule in the person's settings decides ahead of it.
+  from the person's rules or hooks, or from their organisation, decides
+  ahead of it, and in plan mode Claude Code asks the person itself.
 - **It is optional.** It registers its tool and command only in a
   repository that has `.spades/config`. Where Claude Code does not load
   it, or in another harness, skills put the text in the chat.
 - **It has no dependencies and no build step.** Claude Code compiles the
   source as it loads it.
 
-`scripts/lint/lint-pane.sh` lists the calls the module may make and fails
-CI on any other. A change to that list is a change to this section.
+`scripts/lint/lint-pane.sh` lists the calls the module may make and the
+events it may hook, and fails CI on any other. A change to that list is a change to this section.
 
 ### TypeScript under `scripts/lint/` is for CI only
 
