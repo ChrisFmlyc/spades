@@ -42,9 +42,9 @@ A complete `PATTERNS.md` that Step 15 reported with nothing under
 Verification adds `○ Verification:   nothing listed in PATTERNS.md
 (/spades:patterns adds the steps)`.
 
-A `.coderabbit.yaml` that was already there reads `✓ CodeRabbit:
-REVIEW.md added to .coderabbit.yaml`, or `(unchanged)` when it listed
-`REVIEW.md` before this run.
+A CodeRabbit file that was already there reads `✓ CodeRabbit:
+REVIEW.md added to <file name>`, or `(unchanged)` when this run left it
+as it was.
 
 When Step 10 leaves the chosen project inactive, its line names the
 project the config keeps (`none`, or the prior one marked

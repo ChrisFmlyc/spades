@@ -54,7 +54,7 @@ using `REVIEW.md` to decide which findings matter.
 | SPADES diff review (`/spades:evaluate`, `/spades:quick`) | Passed to the bundled `review-diff` agent on every review |
 | Agents working in the repo | The SPADES block in `AGENTS.md` points them at it |
 | Anthropic's Code Review on GitHub | Reads it automatically from the default branch |
-| CodeRabbit | Through the code guidelines list in `.coderabbit.yaml` (§ Connecting CodeRabbit) |
+| CodeRabbit | Through the code guidelines list in its configuration file (§ Connecting CodeRabbit) |
 
 ## Inline template
 
@@ -225,16 +225,19 @@ Required markers: the seven `*-rules` blocks.
 ## Connecting CodeRabbit
 
 CodeRabbit reads `AGENTS.md` and `CLAUDE.md` as code guidelines and
-reads further files only through `.coderabbit.yaml`. When
-`.spades/config` has `review_tool: coderabbit`, the repository has a
-`.coderabbit.yaml`, or the human says CodeRabbit reviews it, and that
-file does not list `REVIEW.md` yet, ask:
+reads further files only through its configuration file: the first of
+`.coderabbit.yaml`, `.coderabbit.yml` and `.coderabbit.config.ts` that
+exists, and that one alone. When `.spades/config` has
+`review_tool: coderabbit`, the repository has a CodeRabbit file, or the
+human says CodeRabbit reviews it, and that file does not list
+`REVIEW.md` yet, ask:
 **Add REVIEW.md to CodeRabbit's code guidelines**
 *(Recommended)* / **Leave CodeRabbit's configuration as it is**.
 
 On add:
 
-- **No `.coderabbit.yaml`** → create it with exactly this content:
+- **No CodeRabbit file** → create `.coderabbit.yaml` with exactly this
+  content:
 
   ```yaml
   inheritance: true
@@ -258,7 +261,10 @@ On add:
   - CodeRabbit reviews pull requests into the default branch on its own,
     and `base_branches` adds the ones into `staging`. Each push after the
     first review gets a review of its new commits only.
-- **A `.coderabbit.yaml`** → add `REVIEW.md` to the list its schema
+- **A file that sets only `remote_config`** → leave it as it is, and ask
+  the human to add `REVIEW.md` to the code guidelines in the file it
+  points to.
+- **Any other CodeRabbit file** → add `REVIEW.md` to the list its schema
   version uses, and keep every other key and pattern as it is, the
   review profile included:
   - `version: 3` → `reviews.behavior.code_guidelines.filePatterns`
@@ -279,7 +285,7 @@ With `open_path: null`, report the write only):
 ```
 ✓ REVIEW.md written (last reviewed YYYY-MM-DD)
 ✓ .coderabbit.yaml created: chill, incremental reviews into the default branch and staging, follows REVIEW.md   # when created
-✓ .coderabbit.yaml: REVIEW.md added to code guidelines   # when it existed
+✓ <CodeRabbit file>: REVIEW.md added to code guidelines   # when added to an existing file
 ○ .spades/.tmp/review-rules.html opened in browser
 Next: /spades:scope <title>
 ```
