@@ -26,7 +26,7 @@ node_modules/
 # the team but must never be committed — they may reference internal
 # systems, credentials paths, or security details that should not leak
 # into public forks. See .claude/skills/spades-learn/SKILL.md.
-.spades/learnings/private/
+**/.spades/learnings/private/
 
 # HTML renderings of Scopes and Plans are a regeneratable read-only view
 # produced by `bin/spades-render` (v1.6+). The Markdown is canonical; the
@@ -38,7 +38,7 @@ node_modules/
 # local audit artefact. They can carry repository and architectural
 # detail and are not committed — the inline digest is the shareable
 # view. See .claude/skills/spades-review/SKILL.md § Presenting the Report.
-.spades/reviews/
+**/.spades/reviews/
 
 # Machine-local handoff config written by `/spades-onboard` — holds the
 # terminal-emulator choice for `/spades-handoff`, which is specific to the
@@ -57,7 +57,7 @@ node_modules/
 plugins/spades/evals/results/
 
 # Drafts, transient views and review inputs that skills write while they run.
-.spades/.tmp/
+**/.spades/.tmp/
 
 # Types that Claude Code writes into a plugin it loads with `--plugin-dir`.
 plugins/spades/tsconfig.json
