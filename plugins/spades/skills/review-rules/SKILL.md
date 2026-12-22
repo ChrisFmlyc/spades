@@ -261,8 +261,8 @@ On add:
   - The profile of a file this skill creates is always `chill`:
     `REVIEW.md` decides which findings matter.
   - CodeRabbit reviews pull requests into the default branch on its own,
-    and `base_branches` adds the ones into `staging`. Each push after the
-    first review gets a review of its new commits only.
+    and `base_branches` adds the ones into `staging`. After the first
+    review of a pull request, a later one covers only the new commits.
 - **A file that sets only `remote_config`** → leave it as it is, and ask
   the human to add `REVIEW.md` to the code guidelines in the file it
   points to.
