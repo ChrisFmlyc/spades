@@ -445,7 +445,8 @@ For each, in that order:
 With `review_tool: coderabbit`, connect CodeRabbit once `REVIEW.md` is
 in place, as § Connecting CodeRabbit of `/spades:review-rules` sets
 out. The question that offers the `REVIEW.md` scaffold says that it
-also adds `REVIEW.md` to `.coderabbit.yaml`, and a yes covers both. A
+also adds `REVIEW.md` to CodeRabbit's code guidelines and shows the
+file content that section's question shows, and a yes covers both. A
 `REVIEW.md` that was already complete gets that section's own question.
 
 The facilitator skills fill or tune the content later, when the human

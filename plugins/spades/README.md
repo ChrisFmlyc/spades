@@ -122,7 +122,7 @@ This walks you through:
    `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md` and
    `REVIEW.md`, setup offers scaffolding for missing or incomplete
    documents and preserves complete ones. With CodeRabbit chosen, it
-   also points CodeRabbit at `REVIEW.md` in `.coderabbit.yaml`. A file
+   also points CodeRabbit at `REVIEW.md` in its config file. A file
    it creates keeps your CodeRabbit dashboard settings, uses the `chill`
    profile, and has pull requests into `staging` reviewed as well as
    those into the default branch.
@@ -134,7 +134,7 @@ Once setup is done, commit the generated files in the worktree it
 used:
 
 ```bash
-for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .coderabbit.yaml .gitignore .spades/; do
+for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .coderabbit.yaml .coderabbit.yml .coderabbit.config.ts .gitignore .spades/; do
   if [ -e "$file" ]; then
     git add -- "$file"
   fi
