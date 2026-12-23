@@ -272,3 +272,30 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 6842165, c2e60c9.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 96dcb81..HEAD.
+- 2026-12-23: Verification results at 082394b:
+    - C1: live, shown: setup's list of changes, Lead under promotion. Lead promotion with `review_format: html` leaves the pane alone
+    - C7: Evals on the branch, 21 of 21 runs pass, $7.09, 112 s (`evals/results/2026-12-23T00-45-43-338Z`)
+    - QR: AI (`review-diff`, subagent-dispatch, 96dcb81..082394b) — PARTIAL (1 important, 3 nit, 0 pre-existing, 1 unconfirmed; ids to F33)
+        - F24 to F29 and U3 fixed: 6842165, c2e60c9 — fix verified
+        - F30 important `plugins/spades/pane/register.tsx:648` (also `:902`) text selected in one file is quoted in a comment on another that has the same words anywhere — proof: trace, show: `register.tsx:834`, `:900-908`, `:643-650`, `:656-659` with `select text and comment on it` selected in the Scope, then the Plan's tab pressed and a comment typed, expect: the comment names the Plan and quotes the Scope — confirmed live
+        - F31 nit `plugins/spades/skills/leads/SKILL.md:242` promotion does not say what the chat gets when the Lead is not shown
+        - F32 nit `plugins/spades/skills/deliver/SKILL.md:80` "that path" reads as the page's path, and only a resumed run is told to open the page
+        - F33 nit `plugins/spades/docs/FRAMEWORK.md:2015` the list of text without a page reads as complete
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:311-325` the 100,000 characters may count more than text and keys — then checked live: the sentence under 3,980 blank rows is drawn
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 96dcb81..082394b) — PARTIAL (2 important, 3 nit, 0 pre-existing, 4 unconfirmed; ids to F25)
+        - F19 and F20 fixed: 6842165 — fix verified
+        - F21 important `plugins/spades/pane/register.tsx:413` (also `:375`, `:803`) a table's headings lose their asterisks and backticks, which can also join U+2800 to a combining mark — proof: trace, show: `register.tsx:375`, `:405-413`, `:438-451`, `:801-804` with the heading `Bash(*)` in backticks, expect: `Bash()` is drawn — confirmed live
+        - F22 important `plugins/spades/pane/register.tsx:815` a table cell that opens with a block mark is drawn as that block — proof: trace, show: `register.tsx:195-200`, `:290-301`, `:412-413`, `:811-817` with the cells `> 200 ms` and `+ 5%`, expect: neither sign is drawn as written — confirmed live: `+ 5%` is drawn as `- 5%`
+        - F23 nit `plugins/spades/pane/register.tsx:122` (also `:836`) a title or status of unseen characters is counted at one column each and drawn at eight
+        - F24 nit `plugins/spades/scripts/lint/lint-pane.sh:156` an import after a comment that a carriage return, U+2028 or U+2029 ends is missed
+        - F25 nit `plugins/spades/pane/register.tsx:648` as QR F30, for a selection across two rows of the chat
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:313-325` the marks for unseen characters may count towards the 100,000 — then checked live: the text after 13,000 of them is drawn
+        - U2 unconfirmed `plugins/spades/pane/register.tsx:115-120` variation selectors, fillers and line separators may leave no mark — then checked live: each is marked, and a table joined by U+2028 stays text
+        - U3 unconfirmed `plugins/spades/pane/register.tsx:120` Markdown may form a refused character from an entity or from U+2800 before bold text — then checked live: entities are drawn as written; the second is refused
+        - U4 unconfirmed `plugins/spades/pane/types/index.d.ts` code in the types file may run — then checked: `claude plugin validate`, which lint-pane.sh runs, refuses it
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: 082394b82496786c0aea39b16e12f422535ca9d3. Notes: a table could show a sign or heading other than the file's, and a comment could quote another file.
+- 2026-12-23: Loop — rework 3 continued. The reviews keep finding places where the laid-out view differs from the file, so the pane also gets a view of the file as written.
+- 2026-12-23: Diff review findings answered — QR F30 fixed: 8a6603f; QR F31 to F33 fixed: c09d0f2; QS F21 to F25 fixed: 8a6603f; QS U3 fixed: 8a6603f.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 8a6603f, c09d0f2.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 082394b..HEAD.
