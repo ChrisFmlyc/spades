@@ -654,12 +654,14 @@ const plain = (text: string): string =>
 
 const asQuote = (picked: string): string => picked.replace(/\s+/g, ' ')
 
-// Is a selection made of the file's words? In a table they can come in another order.
+// Is a selection made of the file's words, or of its marks where it has no words?
+// In a table they can come in another order.
 const isFrom = (doc: Doc, picked: string): boolean => {
-  const [words, text] = [plain(picked), plain(doc.text)]
-  if (words === '' || (picked === kept.text && doc.path !== kept.path)) return false
+  if (picked === '' || (picked === kept.text && doc.path !== kept.path)) return false
+  const words = plain(picked)
+  const [parts, text] = words === '' ? [picked, doc.text] : [words, plain(doc.text)]
 
-  return words.split(' ').every(word => text.includes(word))
+  return parts.split(/\s+/).every(part => text.includes(part))
 }
 
 // Paths and quotes are written as JSON strings, so the text of a file cannot end

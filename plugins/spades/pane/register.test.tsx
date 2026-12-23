@@ -558,6 +558,38 @@ test('text selected in one file is not quoted from another', async ($, on) => {
   expect(await comment(second)).toBe(line(second))
 })
 
+test('a selection of marks alone is quoted, from its own file only', async ($, on) => {
+  const second = '/repo/.spades/scopes/S-second.md'
+  const table = '| a | b |\n|---|---|\n| ✓ | ✗ |'
+  let text = ''
+  const { seen } = engine($, on, {
+    files: {
+      [SCOPE]: `# Demo\n\nWhy is it [] here?\n\n${table}\n`,
+      [second]: '# Second\n\nIt is [] here too.\n',
+    },
+    pick: () => (text === '' ? undefined : { text }),
+  })
+  await show($, second)
+  await show($, SCOPE)
+  const ui = await $.ui.mount(pane())
+  for (const picked of ['', '{}', '✓  ✗', '[]']) {
+    text = picked
+    await ui.input({ key: 'comment', text: 'why' })
+  }
+  await ui.press({ key: `doc:${second}` })
+  await ui.input({ key: 'comment', text: 'why' })
+  await ui.press({ key: 'send' })
+  await ui.unmount()
+
+  expect(seen.sent[0]?.split('\n').slice(1)).toEqual([
+    `- ${JSON.stringify(SCOPE)}: why`,
+    `- ${JSON.stringify(SCOPE)}: why`,
+    `- ${JSON.stringify(SCOPE)}, on "✓ ✗": why`,
+    `- ${JSON.stringify(SCOPE)}, on "[]": why`,
+    `- ${JSON.stringify(second)}: why`,
+  ])
+})
+
 test('a passage can be quoted again once its comment is dropped', async ($, on) => {
   const text = 'The gate\nholds'
   let selected: any
