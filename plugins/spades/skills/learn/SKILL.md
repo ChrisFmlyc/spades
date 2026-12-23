@@ -82,6 +82,9 @@ for. Link code, docs, or prior issues where helpful.
 2. **Draft the whole learning** from the conversation so far.
    CLI mode shows it in the CLI review pane before the correction
    question; HTML mode presents it on the page written at Step 4.
+   The CLI draft can hold private detail, so before writing it make
+   sure `.spades/.tmp/.gitignore` holds the line `*`. Git then ignores
+   the whole folder, with or without SPADES setup.
 3. **Classify** — ask:
    - **Public-safe — commit to `.spades/learnings/`** — fine in a
      public fork.
@@ -89,6 +92,9 @@ for. Link code, docs, or prior issues where helpful.
      systems, customers, credential paths, security detail. In
      doubt, private; downgrading later is cheap.
    - **Skip — don't capture.**
+
+   Once the human has chosen, delete the CLI draft: straight away on
+   Skip, otherwise when Step 4 has written the record.
 4. **Write.** Choose a slug that reads well
    (`onboarding-must-be-idempotent`). Write the `.md` at the public
    or private path. In HTML mode dispatch `worker-html-learning` in
