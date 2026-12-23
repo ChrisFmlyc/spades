@@ -299,3 +299,29 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 8a6603f, c09d0f2.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 082394b..HEAD.
+- 2026-12-23: Verification results at 9004d47:
+    - C7: Evals on the branch, 21 of 21 runs pass, $6.60, 101 s
+    - Q : Pane tests 62 of 62; all 9 lints pass; SkillSpector equals `main` for each edited skill
+    - QR: AI (`review-diff`, subagent-dispatch, 082394b..9004d47) — PASS (0 important, 5 nit, 0 pre-existing, 1 unconfirmed; ids to F38)
+        - F30 to F33 fixed: 8a6603f, c09d0f2 — fix verified
+        - F34 nit `plugins/spades/pane/register.tsx:680` (also `:624`) the module remembers a selection but not its file, so a phrase that is in both is quoted on the wrong one, and a selection across cells loses its quote after a look at another tab
+        - F35 nit `plugins/spades/pane/register.tsx:952` a second comment typed without selecting carries the first one's quote
+        - F36 nit `plugins/spades/skills/leads/SKILL.md:246` the chat fallback is narrower than FRAMEWORK.md's
+        - F37 nit `plugins/spades/README.md:404` (also `CHANGELOG.md:21`) "exact characters" leaves out the characters that are marked
+        - F38 nit `plugins/spades/pane/register.tsx:620` the comment for `place` stands above `turnTo`
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:391` escapes in headings may count towards the 100,000 characters — then checked live: 70 rows of such headings and a file of quotes and backslashes are drawn to the last word
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 082394b..9004d47) — PARTIAL (1 important, 5 nit, 0 pre-existing, 1 unconfirmed; ids to F31)
+        - F21 to F25 and U3 fixed: 8a6603f — fix verified
+        - F26 important `plugins/spades/pane/register.tsx:171` (also `:174`, `:183`, `:226`, `:271`, `:492`) the pane and Markdown place some code blocks differently, so code is read as Markdown and `+ allow Bash` is drawn as `- allow Bash` while `show` answers Shown — proof: trace, show: `register.tsx:171`, `:259`, `:269-291`, `:462`, `:469-473`, `:492`, `:800-801` with a block opened on a list item's line, a mark four spaces in inside a block, or indented code right under the title, expect: a Markdown element that begins `+ allow Bash` — confirmed live for all three
+        - F27 nit `plugins/spades/scripts/lint/lint-pane.sh:156` an import after a space outside ASCII is missed
+        - F28 nit `plugins/spades/pane/register.tsx:151` (also `:471`) an id is left out of the details when it is only part of the file name
+        - F29 nit `plugins/spades/pane/register.tsx:357` (also `:367`) a break forced into a line of over 10,000 characters can start a line with a list mark
+        - F30 nit as QR F37
+        - F31 nit as QR F38
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:488` As written may change tabs or runs of spaces where a line wraps — then checked live: both keep their width
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: 9004d47f927983125c1d87bf0237c2ccee6237c2. Notes: code in an unusual place could be drawn as a list.
+- 2026-12-23: Loop — rework 3 continued. The pane lays out a file only where it and Markdown agree on every code block. Checked against the `commonmark` and `marked` parsers: 1,128 real files are all laid out with the same blocks, and none of 1.8 million random files differs.
+- 2026-12-23: Diff review findings answered — QR F34, F35, F36, F37 and F38 fixed: 9b3aa98; QS F26, F27, F28, F29, F30 and F31 fixed: 9b3aa98.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 9b3aa98.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 9004d47..HEAD.
