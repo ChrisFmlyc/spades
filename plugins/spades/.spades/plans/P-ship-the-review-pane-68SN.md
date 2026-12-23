@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -402,3 +402,9 @@ Other risks:
 - 2026-12-23: Leads checked — source: evaluate; result: L-lint-wrappers-need-node-type-stripping-xU3s (already recorded; covers the verdicts on d8b2e4d, 96dcb81, 082394b, 9004d47, 4430ce3, a3dcd56 and 28d7863; its GitHub comment is pending).
 - 2026-12-23: Loop — trial, not delivered: a block with a table cell or a `<br>` keeps its lines apart, and only spaces and tabs count as white space. Checked against a parser that knows tables: the current code joins lines wrongly in 3,107 of 43,600 random files made for this, the trial in none of 264,600. In 1,128 real files the trial still joins 96% of the lines that the current code joins.
 - 2026-12-23: Loop — paused at stage 5: rework cap. The human approved one more round, and it leaves two Important findings (QS F40 and F41).
+- 2026-12-23: Loop — rework 5, on the human's go-ahead after the pause: the drafted fix for QS F40 and F41, applied and tested.
+- 2026-12-23: Diff review findings answered — QS F40 and F41 fixed: 49977d5; QS U1 fixed: 49977d5; QR F49, F50 and F51 fixed: 49977d5; QR U1 fixed: 49977d5.
+- 2026-12-23: Loop — checks of the fix against a Markdown parser that knows tables: no line wrongly joined in 1,128 real files and 157,000 random ones. Seen live at 170 columns on the shapes of F40, F41 and both U1.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 49977d5.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 28d7863..HEAD.
