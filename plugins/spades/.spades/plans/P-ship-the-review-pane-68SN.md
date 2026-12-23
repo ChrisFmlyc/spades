@@ -246,3 +246,29 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: de91e27, 05fc238.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review d8b2e4d..HEAD.
+- 2026-12-23: Verification results at 96dcb81:
+    - C1: live, shown: Approve with its checks, verification plan, Project, Ship, Close, Deliver, research report, single Lead, Lead under promotion, learning under refresh, CodeRabbit file. `/spades:status` with `review_format: html` opens its page and leaves the pane alone
+    - C7: Evals on the branch, 21 of 21 runs pass, $6.49, 104 s (`evals/results/2026-12-23T00-29-41-959Z`)
+    - QR: AI (`review-diff`, subagent-dispatch, d8b2e4d..96dcb81) — PARTIAL (3 important, 3 nit, 0 pre-existing, 3 unconfirmed; ids to F29)
+        - F20 to F23 fixed: de91e27 — fix verified
+        - F24 important `plugins/spades/pane/register.tsx:893` (also `:775`, `:148`) a selection in a table too wide for the pane, or across the frontmatter line, loses its quote, because it is compared with the file's order — proof: trace, show: `register.tsx:385-386`, `:411-421`, `:769-777`, `:892-899` with eight columns headed `Heading12345`, `Verifier1234` and so on, one row, and the selection `Heading12345: lint`, expect: the file reads all headings first, so the quote is empty — confirmed at `:893`
+        - F25 important `plugins/spades/skills/ship/SKILL.md:42` (also `skills/leads/SKILL.md:244`, `skills/learn/SKILL.md:136`) steps added for the pane also change HTML mode — proof: record, show: the Scope's constraint on `review_format: html` against `ship/SKILL.md:40-59`, expect: Ship opens its page before the checks that can stop it — confirmed
+        - F26 important `plugins/spades/skills/setup/SKILL.md:449` setup still puts the CodeRabbit file above its question in every mode — proof: record, show: `review-rules/SKILL.md:237-240`, then `setup/SKILL.md:446-451`, expect: the file goes to the chat in CLI mode — confirmed
+        - F27 nit `plugins/spades/docs/FRAMEWORK.md:2014` the ownership list leaves out the text without a page
+        - F28 nit `plugins/spades/skills/quick/SKILL.md:19` Quick does not read `review_format:`
+        - F29 nit `plugins/spades/skills/deliver/SKILL.md:81` (also `:58`) Deliver says twice where the Plan is shown
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:751-757` image labels, link titles and some ticks may not be drawn — then checked live: all are drawn
+        - U2 unconfirmed `plugins/spades/pane/register.tsx:759-767` an empty code block may be refused — then checked live: it is drawn
+        - U3 unconfirmed `plugins/spades/pane/register.tsx:797-811` as F24, for a cell that wraps
+    - QS: AI (`review-diff` security mode, subagent-dispatch, d8b2e4d..96dcb81) — PARTIAL (1 important, 1 nit, 0 pre-existing, 2 unconfirmed; ids to F20)
+        - F17 and F18 fixed: de91e27 — fix verified
+        - F19 important `plugins/spades/pane/register.tsx:313` (also `:799`, `:802`, `:847`) the keys of a table's rows and cells count towards the 100,000 characters Claude Code draws, so a table of 3,980 blank rows hides the text under it while `show` answers Shown — proof: trace, show: `register.tsx:194-209`, `:312-323`, `:436-451`, `:798-806`, `:847-853` with `||`, `|-|`, 3,980 lines of `|`, then `Also turn off the auth check.`, expect: 105,240 characters, so the sentence is not drawn — confirmed live
+        - F20 nit `plugins/spades/scripts/lint/lint-pane.sh:157` an import with a comment before the file's name is missed
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:114-119` a later page that holds U+10EEEE may be refused after `show` answered Shown — then checked live: it is, and so is U+2800 before a combining mark
+        - U2 unconfirmed `plugins/spades/pane/register.tsx:759-767` invisible characters in a code block may leave no mark — then checked live: each is marked
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: 96dcb81de9c68d84be5d80ff5d6c309ad52a2d59. Notes: a crafted table can still push text past what Claude Code draws, HTML mode changed in three places, and setup kept long text in the chat.
+- 2026-12-23: Loop — rework 3 continued: these findings are within the third round and the request for all long text in the pane, in CLI mode only.
+- 2026-12-23: Diff review findings answered — QR F24 fixed: 6842165; QR F25 to F29 fixed: c2e60c9; QR U3 fixed: 6842165; QS F19 and F20 fixed: 6842165; QS U1 fixed: 6842165.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 6842165, c2e60c9.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 96dcb81..HEAD.
