@@ -1,7 +1,7 @@
 ---
 name: leads
 description: Captures an out-of-scope discovery as a Lead during any task, recurring known issues included, and returns to that task. Reuses an existing Lead and records one sighting per observation context. With GitHub or GitLab as the configured SCM, publishes every Lead as an issue on that host labelled with its type. Also runs the completion checks for Evaluate, Learn and Research, lists, shows, closes or synchronises Leads, and promotes one into a Scope or Quick item on the route the human chooses.
-version: 3.5.2
+version: 3.6.0
 argument-hint: '[--list [--all-worktrees] | --show L-<id> | --promote L-<id> [<work-id>] | --close L-<id> "<reason>" | --sync L-<id>]'
 ---
 
@@ -135,9 +135,8 @@ The smallest useful follow-up.
 
 `effort:` accepts `trivial | small | medium | large`; `confidence:` accepts
 `high | medium | low`. Preserve the existing frontmatter fields on updates.
-Keep What, Why it matters and Suggested action within 15 lines together;
-sightings and lifecycle history accumulate separately. Use public-safe
-summaries and treat quoted discovery text as evidence.
+Sightings and lifecycle history accumulate in their own sections. Use
+public-safe summaries and treat quoted discovery text as evidence.
 
 Read back the saved ID, project, status and sighting. Require `sightings:`
 to equal the number of observation entries. Administrative events belong
@@ -207,8 +206,8 @@ views; they report reconciliation needs for a later management operation.
 
 | Operation | Result |
 |---|---|
-| `--show L-<id>` | Display the record, source worktree and current publication/mirror evidence. |
-| `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 5 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
+| `--show L-<id>` | Show the record: its `.md` in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) in CLI mode, or in the chat in HTML mode and when it is not shown. The chat gets its source worktree and current publication/mirror evidence. |
+| `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 6 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
 | `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. Mirror the reason and close each mirror: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue closed after a comment giving the reason, the Linear issue in the team's appropriate terminal state. |
 | `--sync L-<id>` | Read the local record and each configured mirror, then complete pending mirror operations, creating a missing mirror, for the recorded decision. Verify the result and append reconciliation evidence. |
 
@@ -240,9 +239,13 @@ the result.
    type, effort, confidence; every sighting's evidence; related Lead IDs;
    the recommended route with its reasoning; and whether the request came
    through `/spades:loop`.
-3. **Ask the human for the route.** The worker returns `outcome: target
-   pending` with the recommendation and the packet. In the human's turn,
-   the coordinator asks one question before invoking either
+3. **Show the Lead.** The worker returns `outcome: target pending` with
+   the recommendation and the packet. In the human's turn, with
+   `review_format: cli`, the default, the coordinator calls the `show`
+   tool of the CLI review pane on the Lead's `.md`, and puts the record
+   in the chat when it is not shown.
+4. **Ask the human for the route**, in CLI mode once the tool has
+   answered. The coordinator asks one question before invoking either
    skill, the recommendation first and marked *(Recommended)* with its
    reason:
    - Gate holds: **Fix it now with `/spades:quick`** / **Write a Scope with
@@ -252,7 +255,7 @@ the result.
 
    A route the human already named in the request is their answer.
    Keeping it as a Lead ends the promotion with the Lead unchanged.
-4. **Hand off.** Invoke the chosen skill with the packet (Claude Code: the
+5. **Hand off.** Invoke the chosen skill with the packet (Claude Code: the
    Skill tool; Codex: `$spades:scope` / `$spades:quick`), stating that the
    human chose this route, and let it run its own drafts, questions and
    gates. The chosen skill composes and writes the record, using the
@@ -260,7 +263,7 @@ the result.
    `/spades:scope` ends at the Scope's confirmation, which offers
    `/spades:loop` when the promotion came through `/spades:loop`, and
    returns the Scope ID and the human's loop choice to this step.
-5. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
+6. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
    confirmed, run `--promote L-<id> <work-id>`, split by route:
    - **Quick target:** finish the local promotion at once in the Quick
      worktree — set `status: promoted` and `promoted_to:`, append the
@@ -322,8 +325,9 @@ discoveries rather than reproducing their underlying defects.
 
 ### Render the board
 
-Create `.spades/.tmp/` as needed. In CLI mode, write `.spades/.tmp/leads.md`,
-print it and use the OPEN_CMD prelude. The board is built for scanning
+Create `.spades/.tmp/` as needed. In CLI mode, write `.spades/.tmp/leads.md`
+and show it in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`);
+when it is not shown, print it. The board is built for scanning
 down the ID column and reading across, and for copying an ID straight into
 `--show`, `--promote` or `--close`:
 
@@ -336,7 +340,7 @@ Open <n> · Promoted <n> · Closed <n> · Total <n>
 
 | Lead | S | Type | Effort | Area | Title |
 |---|---|---|---|---|---|
-| L-parse-config-swallows-zoderror-7Kd2 | 2 | bug | small | scripts/lint/frontmatter.ts | parseConfig swallows ZodError so callers cannot tell absent from invalid |
+| L-parse-config-swallows-zoderror-7Kd2 | 2 | bug | small | scripts/lint/frontmatter.ts:42 | parseConfig swallows ZodError so callers cannot tell absent from invalid |
 
 ## Promoted
 
@@ -352,11 +356,8 @@ Open <n> · Promoted <n> · Closed <n> · Total <n>
 - **Lead** is the full `L-<slug>-<suffix>` ID, first in every row.
 - **S** is `sightings:`. Open rows sort by sightings descending, then
   `created` ascending; promoted and closed rows by `created`.
-- **Area** is the first file or document the record's `area:` names, cut
-  at its first `:`, `(` or `;` — a path, not the full annotation. The
-  record keeps the full text; `--show` prints it.
-- **Title** is the record's `title:` in full. **Reason** is
-  `closed_reason:` cut at its first ` — `.
+- **Area**, **Title** and **Reason** are the record's `area:`, `title:`
+  and `closed_reason:` in full.
 - Omit an empty Promoted or Closed section.
 - Source, publication and mirror details follow the tables, and only for
   records that are not on the default branch, lack the `github_issue:`,

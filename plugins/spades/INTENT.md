@@ -50,7 +50,9 @@ and captured learnings inform later Plans.
 ## Non-goals
 
 - SPADES is **not** a runtime, service, or package — there is no server, no
-  database, no daemon, no compiled artefact. It will never become one.
+  database, no daemon, no compiled artefact. The one piece of code it ships
+  shows a Markdown file to the person inside their coding tool; what the
+  agent does stays written in Markdown.
 - SPADES does **not** plan strategy. Deciding *what* to build and *why it
   matters to the business* is human-owned; SPADES consumes the output of
   strategic thinking as Scopes, it does not generate it.

@@ -1,7 +1,7 @@
 ---
 name: status
 description: Shows the current SPADES phase, progress, and dependency graph for active work. Use when someone asks where SPADES work stands — "where are we on this Scope", "what's the SPADES status", "show Plan progress". Renders the Plan dependency graph so the human can see which plans are unblocked vs waiting.
-version: 3.6.7
+version: 3.7.0
 ---
 
 # /spades:status
@@ -15,7 +15,9 @@ detection, and § Output Format before running.
 
 ### Output format
 
-A transient view. CLI mode prints the overview and graph. HTML mode
+A transient view. CLI mode writes the overview and graph to
+`.spades/.tmp/status.md` and shows it in the CLI review pane
+(`docs/FRAMEWORK.md § CLI review pane`). HTML mode
 renders from `${CLAUDE_PLUGIN_ROOT}/skills/status/template.html` to
 `.spades/.tmp/status.html` via `worker-html-status`, auto-opens it,
 and prints a one-line brief with the path.
@@ -69,7 +71,7 @@ branch unblocks delivery without counting as shipped.
 ## Step 2 — Summary header
 
 ```
-## SPADES Status — Project: closed-door-security-website
+# SPADES Status — Project: closed-door-security-website
 
 | Scope | Phase | Plans |
 |-------|-------|-------|
@@ -170,8 +172,11 @@ No active SPADES work for project "<slug>".
 
 ## Step 6 — Output
 
-**CLI mode** — print Steps 2–5. For 50+ Scopes, print the summary
-first and stream the detail.
+**CLI mode** — write Steps 2–5 to `.spades/.tmp/status.md` as Markdown,
+with each Scope's Plan list and the commands of the empty state in fenced
+code blocks, show the file in the CLI review pane, and print Step 4's
+recommendation as the brief. When it is not shown, print Steps 2–5; for 50+
+Scopes, print the summary first and stream the detail.
 
 **HTML mode** — dispatch `worker-html-status` per
 `docs/FRAMEWORK.md § worker-html-*`, running the drift probe in

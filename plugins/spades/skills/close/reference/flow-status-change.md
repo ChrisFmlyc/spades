@@ -1,6 +1,6 @@
 # Flow — status changes (reject, roll-up, archive, complete, abandon)
 
-Reached from `SKILL.md` Step 3 for every close that sets a terminal
+Reached from `SKILL.md` Step 4 for every close that sets a terminal
 status on one artefact, records why, and lands it via a bookkeeping
 PR. Seven routes share one shape; the table supplies the values and
 the pre-checks below supply the route-specific judgement.

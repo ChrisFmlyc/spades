@@ -1,7 +1,7 @@
 ---
 name: close
 description: Closes a SPADES Plan, Scope, Project, Objective or Quick item. Finalises it as shipped, done, archived or complete, rejects a Plan, or abandons a Scope, Project or Objective. Records the result on the default branch through a bookkeeping pull request (a merge request on GitLab) that it commits, pushes and opens. Use when someone says "close this Plan", "close S-…", "complete this objective", "abandon this scope", "reject this plan", or that a Quick item's PR or MR closed without merging.
-version: 4.17.1
+version: 4.18.0
 ---
 
 # /spades:close
@@ -30,7 +30,7 @@ before running.
 
 **Flow bodies live in `reference/`.** This file owns the entry
 menus, the routing, and the bookkeeping-PR machinery every flow
-shares. Read the flow file Step 3 routes you to:
+shares. Read the flow file Step 4 routes you to:
 
 | Route | Read |
 |---|---|
@@ -41,10 +41,9 @@ shares. Read the flow file Step 3 routes you to:
 ### Output format
 
 The target is read from its `.md`. HTML mode opens the target's existing
-`.html` via the OPEN_CMD prelude as the human's view; the terminal
-carries progress, prompts, and the confirmation. CLI mode presents the
-target in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on
-the close-out question. After the close-out edit in HTML mode,
+`.html` via the OPEN_CMD prelude as the human's view; the terminal carries
+progress, prompts, and the confirmation. CLI mode shows the target in the
+CLI review pane at Step 1. After the close-out edit in HTML mode,
 re-dispatch the producing skill's `worker-html-*` with `open_path: null`
 so the already-presented page shows the terminal status.
 
@@ -63,10 +62,16 @@ so the already-presented page shows the terminal status.
   non-terminal) / *Objective* (`open`) / *Quick item* (`shipping`) /
   *Project* (`active`).
 - **Ambiguous phrase** — offer the best one to three candidates.
-- A Quick item skips Step 1: its action is unambiguous.
+- A Quick item skips Step 2: its action is unambiguous.
 
-**Step 1 — Ask what kind of close.** Options depend on the target's
-`status:`.
+**Step 1 — Show the target.** Read `review_format:` from `.spades/config`.
+With `cli`, the default, call the `show` tool of the CLI review pane
+(`docs/FRAMEWORK.md § CLI review pane`) on the target's `.md`. Its answer
+opens Step 2: `Shown`, and the human reads the target beside the question;
+`Not shown`, and the target's text goes in the message above the question.
+
+**Step 2 — Ask what kind of close**, once Step 1's answer is in. Options
+depend on the target's `status:`.
 
 | Plan status | Menu |
 |---|---|
@@ -91,11 +96,11 @@ so the already-presented page shows the terminal status.
 | `open` | *Pass — mark complete* / *Abandon* |
 | `complete`, `abandoned` | abort: already terminal |
 
-**Step 2 — Capture the reason (Reject and Abandon).** Free-form:
+**Step 3 — Capture the reason (Reject and Abandon).** Free-form:
 *"Brief reason (one line) — why are you rejecting / abandoning?"*
 An empty answer re-prompts: the audit trail needs the why.
 
-**Step 3 — Route.** *Leave in draft* exits with *"Plan `<id>` left at
+**Step 4 — Route.** *Leave in draft* exits with *"Plan `<id>` left at
 `draft`. Run `/spades:approve` when ready."* Pass on a Plan →
 `flow-plan-pass.md`. A Quick item → `flow-quick.md`. Everything else →
 `flow-status-change.md`.
@@ -139,7 +144,7 @@ Scope resolution; `flow-quick.md` selects which of B2–B7 apply.
 5. **Verify ancestors active** per `docs/FRAMEWORK.md § Target
    Resolution → Parent-status precondition`, on the Plan and Scope
    Pass routes.
-6. **Open the review surface** per § Output format.
+6. **HTML mode: open the target's page** per § Output format.
 
 ### B2 — Bookkeeping worktree
 

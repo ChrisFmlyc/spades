@@ -1,7 +1,7 @@
 ---
 name: newproject
 description: Creates a new SPADES Project record — the long-lived container above Scopes (a repo, a set of repos, a service). Use when a new initiative needs its own SPADES Project, when someone says "new SPADES project", "create a SPADES project" or "set up a SPADES project for X", or after /spades:setup asks for an active project that doesn't exist yet. Writes .spades/projects/<slug>.md and (when backend is Linear) creates or binds the corresponding Linear Project.
-version: 3.8.3
+version: 3.9.0
 ---
 
 # /spades:newproject
@@ -22,8 +22,10 @@ running.
   `${CLAUDE_PLUGIN_ROOT}/skills/newproject/template.html` via
   `worker-html-project`, auto-opened as the review surface;
   iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — the record is presented in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on the confirmation
-  question before the write.
+- **CLI mode** — the draft is written to `.spades/.tmp/<slug>.md` and
+  shown in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+  before the confirmation question; the record is written once the human
+  confirms it.
 
 ## Pre-Flight
 
@@ -59,8 +61,7 @@ proposal until the human confirms it:
 
 - **Title** — *"Closed Door Security Website"*. The slug derives
   from it.
-- **Description** — two or three sentences: what it is, why it
-  exists, who owns it.
+- **Description** — what it is, why it exists, who owns it.
 - **Repos** — the repository URLs that compose the project, at least
   one.
 - **Owners** — email addresses or handles, at least one.
@@ -81,7 +82,7 @@ Ask about the fields with nothing to support a proposal together in one
 message. Then confirm the draft, slug included, with one
 question: *Use `<slug>` as drafted* *(Recommended)* / *Change
 something*, the change arriving through *Other* or a short follow-up.
-CLI mode presents the draft in the CLI review pane on that question
+CLI mode shows the draft in the CLI review pane, then asks that question
 before the write and says that confirming writes
 `.spades/projects/<slug>.md` and, with `backend: linear`, creates or
 binds its Linear Project. HTML mode asks it once Step 3 has opened the

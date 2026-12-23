@@ -1,7 +1,7 @@
 ---
 name: review
 description: Provides a second opinion on a SPADES Scope, Plan, or both. Spawns a panel of four persona subagents in parallel, merges their findings into one tiered report under `.spades/reviews/` and, for a Plan, stamps the finding counts on its frontmatter. Use when someone says "review this Scope", "review P-…", "second opinion on this Plan", "challenge this Plan", or when offered during /spades:approve. Advisory, so it never gates shipping.
-version: 3.10.0
+version: 3.11.0
 ---
 
 # /spades:review
@@ -21,10 +21,10 @@ you reach § Presenting the report.
 
 - **Both modes** — `.spades/reviews/<slug>-<date>.md`, the
   complete record.
-- **CLI mode** — the tiered digest is presented in the CLI review pane
-  (`docs/FRAMEWORK.md § CLI review pane`) on the human-decision
-  question. The report is a record: it is written first, then
-  presented, then the human decides what to do with it.
+- **CLI mode** — the report is a record, so it is written first, then
+  shown in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`),
+  then the human-decision question asks what to do with it. When the
+  report is not shown, the chat gets the tiered digest.
 - **HTML mode** — additionally `.spades/reviews/<slug>-<date>.html`
   from `${CLAUDE_PLUGIN_ROOT}/skills/review/template.html` via
   `worker-html-review`; the coordinator selects that report's absolute
@@ -209,7 +209,13 @@ persona with finding 1 but not a concern. `findings_total: 4`.
 ## Presenting the report
 
 **Read [`reference/report-format.md`](reference/report-format.md) and
-follow it.**
+follow it**, in this order:
+
+1. Write the report to `.spades/reviews/<slug>-<date>.md`, with the
+   cross-model synthesis below in it.
+2. Present it. CLI mode shows that file in the CLI review pane
+   (`docs/FRAMEWORK.md § CLI review pane`); HTML mode opens the page.
+3. Ask the question in § Human decision question.
 
 ## Cross-model synthesis
 
@@ -242,6 +248,8 @@ The synthesis appears in both the digest and the persisted report.
 
 ## Human decision question
 
+Ask what to do with the report, in one question:
+
 - **Act on specific findings** — by severity, persona, or message.
 - **Continue as-is** — noted, proceed without changes.
 - **Discuss further** — work through the tension points.
@@ -259,8 +267,7 @@ Plan only on their instruction.
 Next: /spades:approve P-<id>   — apply or override findings
 ```
 
-**CLI mode:** the write confirmation and the same `Next:` line; the
-merged digest was already presented in the pane.
+**CLI mode:** the write confirmation and the same `Next:` line.
 
 ## With `/spades:approve`
 

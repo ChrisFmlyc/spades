@@ -107,7 +107,7 @@ This walks you through:
    `.spades/` only). Re-runnable to switch later.
 
 2. **Review format and SCM** — reviews on rendered HTML pages or in
-   the CLI; local git, GitHub or GitLab.
+   the CLI, where § The review pane applies; local git, GitHub or GitLab.
 
 3. **Review tool and security tool** — both optional, one of each:
    the bot that reviews pull requests (CodeRabbit, Greptile, GitLab
@@ -387,6 +387,35 @@ holds.
 SPADES defines a workflow in Markdown. Its skills need the tools
 required by each phase; supported integrations and fallback modes
 are documented in `docs/FRAMEWORK.md`.
+
+### The review pane
+
+With `review_format: cli` in Claude Code, Scopes, Plans, evaluation tables,
+reviews, research reports, Leads and project documents show in a pane beside
+the chat, and SPADES asks its questions in the chat.
+
+- **When it shows:** Claude Code 2.1.356 or later in the fullscreen layout
+  (`/tui fullscreen`), in a window at least 144 columns wide. Once you have
+  opened the pane yourself, 110 columns are enough.
+- **`/pane`** opens it. `/pane <file>` shows any Markdown file in it.
+- **Tabs** along the top hold the last five files.
+- **Files of any length** show in full. A very long one has pages, with
+  *Next page* and *Previous page* under the text.
+- **The title and frontmatter** stand on top. Under them, the text shows as the
+  file has it, Markdown marks included, with headings, bold text and code
+  picked out. Wrapped lines are joined to fit the pane and tables are lined up.
+  A character that Claude Code cannot draw shows as `�`.
+- ***As written***, beside the file's name, shows the file line by line.
+  *Formatted* goes back.
+- **To comment,** select text in the pane, type a comment and press Enter,
+  then press *Send 1 comment to Claude*. While SPADES is asking something,
+  type the change into the question instead.
+- **In plan mode** Claude Code asks you before the pane shows a file.
+- **Everywhere else,** the same text appears in the chat above the question:
+  narrower windows, the default layout and other coding tools.
+
+The pane only reads and displays files. `ARCHITECTURE.md § The display
+module` has its limits.
 
 ### AI Agents
 

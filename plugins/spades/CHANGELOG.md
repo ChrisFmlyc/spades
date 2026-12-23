@@ -8,6 +8,56 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.19.0] — 2026-12-23
+
+- **Minor**: In Claude Code, `review_format: cli` shows review text in a
+  pane beside the chat. The plugin ships one display module, `pane/`, with a
+  `show` tool that puts a Markdown file in the pane and answers whether the
+  person can see it, and a `/pane` command that opens it. The person can
+  switch between the last five files, comment on selected text and send the
+  comments to Claude. The pane draws a file's own characters, Markdown marks
+  included, and picks out headings, bold text and code. It joins wrapped
+  lines to fit its width and lines up tables, and an *As written* button
+  shows the file line by line. A file of any length shows in full, with pages
+  when it is very long. `show` runs without a permission prompt unless one of
+  the person's rules or hooks asks.
+- The sentence and line counts are gone from the Scope, Plan, evaluation,
+  Objective, Project, learning, Lead and research formats, and the Leads board
+  gives each area and closing reason in full. The project documents, which
+  agents load every session, and the panel reviewers' reports keep theirs.
+- `docs/FRAMEWORK.md § CLI review pane` is the one rule for showing text in
+  CLI mode: write it to a file, show the file, ask in the chat, and put the
+  text in the chat when it is not shown. Drafts go to `.spades/.tmp/`. The
+  text is Markdown without HTML tags. The rule covers every record and view
+  that HTML mode renders as a page, `/spades:status`, `/spades:list` and the
+  Leads board included, and the long text that has no page: a research report, a single Lead, Approve's checklist, diff-review
+  findings to decide, the learnings `--refresh` puts to the person, the
+  `.coderabbit.yaml` that `/spades:review-rules` and `/spades:setup` offer to
+  create, the changes a new setup run would make, and any other text of more
+  than about ten lines. Close, Ship and Deliver show their
+  record as a step of its own, before the question or the work. HTML mode is
+  unchanged.
+- `INTENT.md`, `ARCHITECTURE.md`, `ANTI-PATTERNS.md` and `PATTERNS.md` allow
+  the one display module and state its limits: it reads and draws, writes no
+  files, starts no processes, makes no network calls and has no dependencies.
+- Codex reads the plugin through its own manifest,
+  `.codex-plugin/plugin.json`, a fifth place that holds the plugin version.
+- A new eval case, `approve-puts-plan-in-chat-without-pane`, checks that the
+  text reaches the chat when there is no pane.
+- `/spades:review` saves its report as Markdown with headings, so it reads
+  well in the pane. The title names the Scope or Plan. The findings come
+  first, grouped by severity, then each persona's summary and the cross-model
+  synthesis.
+- CI holds the display module to a list of what it may call and hook, by
+  Claude Code's own report of it, runs its tests on a pinned Claude Code, and
+  checks that the five plugin versions match.
+- `agents_version` 3.9.1. Skills bumped: anti-patterns 1.6.0, approve
+  3.5.0, architecture 1.6.0, close 4.18.0, deliver 4.5.0, evaluate 3.16.0,
+  intent 4.5.0, leads 3.6.0, learn 5.1.0, list 3.7.0, loop 1.20.1,
+  newproject 3.9.0, objective 1.5.0, patterns 1.7.0, plan 3.11.0, quick
+  2.9.3, research 2.5.0, review 3.11.0, review-rules 1.5.0, scope 4.4.0,
+  setup 4.21.0, ship 3.9.0, status 3.7.0.
+
 ## [6.18.0] — 2026-12-22
 
 - **Minor**: A `.coderabbit.yaml` that `/spades:review-rules` creates sets

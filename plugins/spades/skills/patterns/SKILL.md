@@ -1,7 +1,7 @@
 ---
 name: patterns
 description: Creates or maintains PATTERNS.md, the project's APPROVED conventions (code organisation, error handling, testing, naming) and the verification steps that prove a change works. Use when someone says "set up PATTERNS.md", "document our conventions", "update the patterns doc", "add verification steps to PATTERNS.md", or when PATTERNS.md is missing, unfilled or stale. Runs the project's build and test commands only on the human's yes, and records each section once they confirm it.
-version: 1.6.0
+version: 1.7.0
 ---
 
 # /spades:patterns
@@ -26,10 +26,11 @@ Read `docs/FRAMEWORK.md` § Asking the Human, § Project Verification and
   `.spades/.tmp/patterns.html` opened as the review surface for the
   assembled document. The per-section conversation stays in the
   terminal.
-- **CLI mode** — each section is drafted to fit one page of the CLI
-  review pane (`docs/FRAMEWORK.md § CLI review pane`) where the
-  content allows, and presented there on its confirmation question;
-  the brief prints the write confirmation and the `Next:` line.
+- **CLI mode** — each section, as it will read, is written to
+  `.spades/.tmp/PATTERNS.md` and shown in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) before its confirmation
+  question, and `PATTERNS.md` is shown once it is written. The brief prints the
+  write confirmation and the `Next:` line.
 
 A committed root document; no backend mirror.
 
@@ -226,5 +227,5 @@ requested but failed, link that selected page for manual opening. With
 Next: /spades:anti-patterns · /spades:scope <title>
 ```
 
-**CLI mode:** the write confirmation and the same `Next:` line; every
-section was already reviewed in the pane.
+**CLI mode:** the write confirmation and the same `Next:` line, with the
+written document in the pane.

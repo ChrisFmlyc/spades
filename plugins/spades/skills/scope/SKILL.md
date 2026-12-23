@@ -1,7 +1,7 @@
 ---
 name: scope
 description: Creates or edits a SPADES Scope in the current documentation session and records its intended delivery branch for later execution. Use when a human asks for a change too large for /spades:quick ("add X", "we need a Y"), when starting new work, when someone says "scope X", "create a scope", "edit a scope", or when work needs a written outcome and acceptance criteria. Fuzzy-matches existing scopes by slug or title to avoid duplicates; argument is the scope description.
-version: 4.3.0
+version: 4.4.0
 ---
 
 # /spades:scope
@@ -26,8 +26,9 @@ Format`:
   human's review surface: Step 6 writes the working draft, the
   human reviews it in the browser, and iteration is a targeted edit
   to the `.md` followed by a re-render.
-- **CLI mode** — the draft is presented in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) for review before Step 6
-  writes it.
+- **CLI mode** — the draft is written to `.spades/.tmp/S-<slug>.md` and
+  shown in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+  for review before Step 6 writes the record.
 
 ## Hand-off from `/spades:quick`
 
@@ -134,8 +135,7 @@ A field with nothing to support a proposal is open. Ask about all open
 fields together in one message, then draft them from the answers.
 
 ### 1. Statement of Intent
-What is achieved and why it matters — outcome, not activity. One to
-three sentences.
+What is achieved and why it matters — outcome, not activity.
 
 ✓ *"Device telemetry is flowing into the intelligence platform and
 available for threat analysis."*
@@ -217,9 +217,9 @@ when nothing supports a fix.
 
 Present the whole draft once and confirm it with one call. On a hand-off
 from `/spades:quick`, the reply that presents the draft opens with the
-sentence in § Hand-off from `/spades:quick`. In CLI mode, present the
-draft in the CLI review pane, with question 1 of that call as its
-closing decision, and write once the human approves it. In HTML mode,
+sentence in § Hand-off from `/spades:quick`. In CLI mode, show the draft
+in the CLI review pane before the call, and write once the human approves
+it. In HTML mode,
 write the draft once Step 5 is complete and ask the call once Step 7 has
 opened the rendered page, which carries the review.
 
@@ -281,7 +281,7 @@ linear_issue_id: <id>             # only when backend: linear, injected in Step 
 
 ## Statement of Intent
 
-<one to three sentences>
+<what is achieved and why it matters>
 
 ## Acceptance Criteria
 

@@ -1,7 +1,7 @@
 ---
 name: loop
 description: Drives one existing Scope from Plan to closed-out — plan, approve, deliver, evaluate, ship, bot review, squash-merge, deploy, close — answering for the human at every step the AI can answer. On GitHub or GitLab it commits and pushes the Scope's branch, then opens and squash-merges its pull or merge request and the bookkeeping one into the default branch without a separate confirmation. Runs only on direct user invocation or delegation from a user-created goal or driver.
-version: 1.20.0
+version: 1.20.1
 ---
 
 # /spades:loop
@@ -13,8 +13,8 @@ only where `docs/FRAMEWORK.md § The human gate` allows.
 
 Read `docs/FRAMEWORK.md` § Orchestration Order (`/spades:loop`),
 § Target Resolution, § Working Practice, § Scope Worktrees, § Freshness,
-§ Carry-Forward of SPADES-Owned Artefacts, and § Audit Trail before
-running.
+§ Carry-Forward of SPADES-Owned Artefacts, § CLI review pane, and § Audit
+Trail before running.
 
 ## Who may invoke this
 
@@ -358,11 +358,12 @@ each, and the FINISHED block to print when all four hold.
 
 ## Pauses
 
-A pause is the loop's normal ending. Every pause appends `Loop —
-paused at stage <k>: <reason>.`, prints a `⏸` block with what happened
-and what is needed, starts the intake of any request held under
-§ Requests during the run, and ends the turn. Nothing rolls back;
-resuming re-enters at the derived stage.
+A pause is the loop's normal ending. Every pause appends `Loop — paused at
+stage <k>: <reason>.`, prints a `⏸` block with what happened and what is
+needed, shows what takes longer to explain in the CLI review pane in CLI
+mode, starts the intake of any request held under § Requests during the
+run, and ends the turn. Nothing rolls back; resuming re-enters at the
+derived stage.
 
 | # | Condition | Stage |
 |---|---|---|

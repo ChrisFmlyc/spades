@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configures SPADES in a repository. Records the backend, review format, SCM, review and security tools and active project in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES" or "configure SPADES".
-version: 4.20.0
+version: 4.21.0
 ---
 
 # /spades:setup
@@ -150,7 +150,8 @@ artefacts?*
 - **HTML** *(Recommended)* — every producing skill writes its `.md`
   and additionally an `.html` companion rendered from the bundled
   template; review happens on the rendered page in the browser.
-- **CLI** — the `.md` only; review happens in the CLI review pane
+- **CLI** — the `.md` only; review text shows in a pane beside the chat in
+  Claude Code, and in the chat in other harnesses
   (`docs/FRAMEWORK.md § CLI review pane`).
 
 Recorded as `review_format:`. The choice changes the presentation
@@ -275,7 +276,9 @@ record, its `linear_project_id` decides:
   prompts)?"*
   Ask: **Yes, refresh** / **Cancel — exit without
   writes**.
-- **Something changed** → show the diff and confirm:
+- **Something changed** → show the diff and confirm. With CLI chosen in
+  Step 2, the diff goes in a code block in `.spades/.tmp/setup-changes.md`
+  and shows in the CLI review pane:
 
 ```
 Detected pre-existing SPADES config. Confirm these changes
@@ -379,8 +382,8 @@ Create when missing, empty: `projects/`, `objectives/`, `scopes/`,
 
 ## Step 13 — Ignore transient scratch
 
-`.spades/.tmp/` holds regenerated HTML for `/spades:status`,
-`/spades:list`, `/spades:leads`, and the doc skills' previews.
+`.spades/.tmp/` holds drafts under review and the views that
+`/spades:status`, `/spades:list` and `/spades:leads` regenerate.
 Idempotently:
 
 1. No `.gitignore` → create it with the one line `.spades/.tmp/`.
@@ -388,7 +391,7 @@ Idempotently:
 3. Otherwise append:
 
    ```
-   # SPADES transient HTML scratch — regenerated on every status/list/intent run
+   # SPADES drafts under review and regenerated views
    .spades/.tmp/
    ```
 
@@ -445,9 +448,10 @@ For each, in that order:
 With `review_tool: coderabbit`, connect CodeRabbit once `REVIEW.md` is
 in place, as § Connecting CodeRabbit of `/spades:review-rules` sets
 out. The question that offers the `REVIEW.md` scaffold says that it
-also adds `REVIEW.md` to CodeRabbit's code guidelines and shows the
-file content that section's question shows, and a yes covers both. A
-`REVIEW.md` that was already complete gets that section's own question.
+also adds `REVIEW.md` to CodeRabbit's code guidelines, and a yes covers
+both. A file that this creates is shown before the question, the way that
+section shows it. A `REVIEW.md` that was already complete gets that
+section's own question.
 
 The facilitator skills fill or tune the content later, when the human
 runs them; Step 16 lists them as next steps.

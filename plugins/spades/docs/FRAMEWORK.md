@@ -479,7 +479,7 @@ linear_label_id: <id>              # the outcome/O-<slug> label; only if linear 
 ```
 
 The body is deliberately **minimal**: a single `## Objective` section
-holding the name plus a 2–4 sentence description of the coherent strategic
+holding the name plus a description of the coherent strategic
 action/outcome. No acceptance criteria, no target date, no owner, no
 priority — the strategy and roadmap already live upstream, and the Objective
 is the downstream anchor. `strategy_link` is the only optional pointer back
@@ -1154,16 +1154,15 @@ Where a skill says *ask*, the human answers before the skill continues.
 Ask through the harness's question tool and keep the turn open until the
 answer arrives; the skill resumes from that answer.
 
-| Harness | Question tool | Content under review | The answer |
+| Harness | Question tool | Showing a file (§ CLI review pane) | The answer |
 |---------|---------------|----------------------|------------|
-| Claude Code | `AskUserQuestion` | Each option's `preview` | The call returns it. |
-| Codex | `request_user_input` when listed, otherwise `request_user_input_async` | The question's `title`, above its options | `request_user_input` returns it. After `request_user_input_async`, call `sleep` for up to a minute at a time until the answer arrives as the next message. |
-| Other harnesses | Its question tool, when it has one | The question text | Without one, put the question and its numbered options in the final message and end the turn; the human's next message is the answer. |
+| Claude Code | `AskUserQuestion` | `mcp__spades__show`, with the file's absolute path | The call returns it. |
+| Codex | `request_user_input` when listed, otherwise `request_user_input_async` | None; the text goes in the chat | `request_user_input` returns it. After `request_user_input_async`, call `sleep` for up to a minute at a time until the answer arrives as the next message. |
+| Other harnesses | Its question tool, when it has one | None; the text goes in the chat | Without one, put the question and its numbered options in the final message and end the turn; the human's next message is the answer. |
 
 - **One question, four options.** A question offers at most four
-  options. The human can always type an answer, with or instead of
-  choosing one: in Claude Code through *Other*, or through a note (`n`)
-  on a question that shows a preview. Skills that take a change
+  options. The human can always type an answer instead of choosing one,
+  in Claude Code through *Other*. Skills that take a change
   "through *Other*" take that typed answer.
 - **The turn ends after the answer.** The final message ends the turn,
   and in Codex it also closes a pending question. While a question is
@@ -1172,7 +1171,8 @@ answer arrives; the skill resumes from that answer.
 - **Multi-select.** Where the question tool has no multi-select, the
   question lists the items and the human types the ones that apply.
 - **The question speaks about the work.** It says what is being decided
-  and holds the content under decision. The skill's own procedure stays
+  in at most two short sentences, with option labels of a few words and
+  option descriptions of one sentence. The skill's own procedure stays
   out of the question and the messages around it.
 
 ---
@@ -2011,8 +2011,10 @@ opens follow the same ownership rule; helper skills inherit it.
 - Status, List and the explicitly requested Leads board select their own view.
   Capturing a Lead during another task keeps that task's presentation context.
 
-In CLI mode, reference documents are read as context and any file presentation
-stays with the active task's target.
+The same ownership selects the file a skill shows in the CLI review pane.
+Text that has no page shows there too, from the skill whose task it is,
+such as Approve's checks, a Research report or setup's list of changes.
+Reference documents are read as context.
 
 ### Universal rule — `.md` always, `.html` additive in HTML mode
 
@@ -2022,7 +2024,7 @@ Agents and other skills read this Markdown as the source of truth.
 
 | Mode | Files and presentation |
 |------|------------------------|
-| `cli` | Write canonical Markdown and present review content in the CLI review pane (§ CLI review pane). |
+| `cli` | Write canonical Markdown and show review content in the CLI review pane (§ CLI review pane). |
 | `html` | Write the same Markdown plus a companion rendered from the bundled `template.html`; present the selected page per § Review-page ownership. |
 
 #### Evaluation output
@@ -2034,10 +2036,11 @@ writes a verification-plan page and a completed-report page. See
 
 #### Transient views
 
-Status and List read existing artefacts to produce a current-state view.
-CLI mode prints that view to the terminal. HTML mode also writes and opens
-`.spades/.tmp/<view>.html`, a gitignored file regenerated on each call.
-Short status messages remain in the terminal in both modes.
+Status, List and the Leads board read existing artefacts to produce a
+current-state view, in a gitignored file regenerated on each call. CLI mode
+writes `.spades/.tmp/<view>.md` and shows it in the CLI review pane. HTML
+mode writes and opens `.spades/.tmp/<view>.html`. Short status messages
+remain in the terminal in both modes.
 
 ### Producing skills — `cli` vs `html` write
 
@@ -2047,11 +2050,11 @@ Producing skills are `/spades:newproject`, `/spades:objective`,
 `/spades:anti-patterns`, `/spades:review-rules`. Each writes an artefact at the end of
 its flow.
 
-- **`review_format: cli`** — present the draft for approval in the
+- **`review_format: cli`** — show the draft for approval in the
   CLI review pane (§ CLI review pane), and once the human approves
   it write the canonical `.md` under `.spades/<dir>/<id>.md` (or the
   repo root for project docs). `/spades:review` writes its report
-  first and then presents it in the pane, because a review report is
+  first and then shows it in the pane, because a review report is
   a record, not a draft for approval. No HTML written.
 - **`review_format: html`** — write the canonical `.md` exactly
   as in CLI mode, and a `.html` companion at
@@ -2076,104 +2079,58 @@ substantive excerpt to the CLI for approval. Use this sequence:
 
 #### CLI review pane
 
-In CLI mode, review-form content is presented in the question that asks
-for the decision about it, never as a block of terminal text above the
-prompt. The pane is that question's content area (§ Asking in each
-harness): the `preview` box beside the options in Claude Code, the
-question's `title` above the options in Codex. The human reads the
-draft and answers in one place. Every skill that presents review-form
-content in CLI mode follows this contract:
+In CLI mode, long text shows in a pane beside the chat, and the question
+about it is asked in the chat. That holds for all the text a skill puts in
+front of the person: a draft or record to review, a results table, an
+assessment, a list of findings, an explanation. Text of up to about ten
+lines, status lines, hand-off blocks and the questions stay in the chat.
+Every skill shows long text in CLI mode in these steps:
 
-- **The decision question carries the content.** The question that
-  would otherwise follow a paste (confirm / tweak / rewrite; approve /
-  reject; write / cancel) holds the content in its pane. The
-  question's own wording is at most two short sentences, each option
-  label a few words, and each option description one sentence.
-- **Every option shows the same content.** Claude Code shows the
-  focused option's preview, so each option carries the same content,
-  under one line naming that option's effect (`Confirm as drafted`,
-  `Confirm with tweaks — press n to say what changes`). Where the pane
-  is the question text, the content appears once, above the options. Probes for the human go at the foot of the content
-  under a `---` rule.
-- **A pane holds one page.** A page is at most 32 lines of at most 60
-  characters each. Every line in the pane counts: the option's effect
-  line, the heading, blank lines, the `---` rule and the probes. A
-  table row counts as two lines, because the harness draws a rule
-  under each row. Claude Code shows a notice in place of a preview
-  longer than 2,000 characters, and cuts off a preview taller than the
-  window less about 18 rows for the question itself. A full page comes
-  to 1,951 characters and fits a 50-row window.
-- **Longer content is paged.** Content that runs past one page is
-  split into pages in the artefact's own order. A page ends at the
-  boundary of a block (a heading, paragraph, bullet, table or fenced
-  code block), or, inside a block too long for one page, at the end
-  of one of its lines in the pane: a wrapped line of a paragraph or
-  bullet, a row of a table, a line of a fenced code block. The next
-  page carries on from the line after it. Each page that holds part
-  of a fenced code block puts that part between the block's own
-  opening and closing fence lines, and each page that holds part of
-  a table puts those rows under the table's header and delimiter
-  rows. Each page is one question, and pages of the same content
-  share a call, up to four questions. The human confirms every page:
+1. **Write the content to a Markdown file, in full.** The pane scrolls and
+   gives a long file pages, so the text is as long as the decision needs. It
+   is Markdown without HTML tags, and a name in angle brackets, such as
+   `<plan-id>`, goes in code. A saved record is shown from its own path. A
+   draft goes to `.spades/.tmp/`, under the file name its record will have:
+   `.spades/.tmp/S-add-ai-helper-bot.md`, `.spades/.tmp/INTENT.md`. A view or
+   a results table goes to the path in `.spades/.tmp/` that its skill names,
+   and any other text to `.spades/.tmp/<topic>.md`.
+   Text there can hold private detail, so before writing in that folder
+   make sure `.spades/.tmp/.gitignore` has `*` as its only line. Git then
+   ignores every new file there, with or without the rule `/spades:setup` adds.
+   A draft is the Markdown as it will be saved, frontmatter included.
+2. **Show the file** with the harness's tool for it (§ Asking in each
+   harness). The tool answers whether the person can see it.
+3. **Put the text in the chat when it is not shown**: the tool answers
+   `Not shown`, the call fails, or the harness has no such tool. The
+   message directly above the question then holds the file's whole text as
+   Markdown, or the short form its skill names.
+4. **Ask the question.** The content is already in front of the person, so
+   the question names the decision and leaves the content out.
 
-  | Flow | Pages | The decision |
-  |------|-------|--------------|
-  | Section by section (Intent, Architecture, Patterns, Anti-Patterns, Review Rules) | Each page before a section's last asks `Reviewed — continue` / `Change something`. | The section's last page asks it. |
-  | Whole artefact (Scope, Plan, Project, Objective, learning, review digest, the approve / ship / close presentations) | Every page asks `Reviewed — continue` / `Change something`. | A final question asks it; its pane holds the frontmatter and the list of sections reviewed. |
+A change edits the file, then repeats steps 2 to 4; text that goes in the
+chat is then the changed parts only. Once the human approves a draft, the
+skill saves the record at its own path, where it takes the draft's place
+in the pane, and the confirmation brief prints the write line and the
+`Next:` pointer.
 
-  Content that fits one page goes on the decision question itself. A
-  change is followed by the pages it altered, presented again.
-  Paging changes only how the content is shown: together the pages
-  hold the whole text under decision, and the decisions and their
-  order are the same as in HTML mode.
-- **A pane the human could not read is presented again, smaller.**
-  The first time in a session that the human says a pane was cut off
-  or showed a notice in place of the content, present the same
-  content again in pages of half as many lines and keep that page
-  size for the rest of the session, provided every such page has
-  room for a line of the content beside its own lines: the effect
-  line, the heading, the `---` rule and the probes, and the fence
-  lines or the header and delimiter rows of a block it holds part
-  of. When the human says so again, or a page of half as many lines
-  has no such room, the decision question itself carries a summary
-  of the content on one page of half as many lines as the session's
-  pages. The line under the pane's heading reads
-  `Summary — ask for any part in full`, and a part the human asks
-  for is presented in full. A summary changes only what the pane
-  shows; the decision is about the full text.
-- **Single-select only.** The pane belongs to a single-select
-  question. When the decision is genuinely multi-select, present the
-  content on a preceding single-select question (`Reviewed — continue`
-  / `Change something first`) and then ask the multi-select.
-- **Markdown as written.** Content shown in full is the artefact's
-  Markdown as it will be written (or already stands in the file),
-  word for word, with prose re-wrapped to the page's line length. A
-  table whose rows run past that length is shown as a list, one item
-  per row, with every cell kept. A fenced code line that runs past it
-  is split across consecutive lines within that length, each but the
-  last ending in `↵`; joined without those marks, the lines are the
-  code line character for character. No HTML, no colour codes, no
-  line numbers.
-- **The title says what the human is looking at.** The question's
-  header, where the harness has one, and the pane's heading name the
-  section or artefact. Both end with the page number and total when,
-  and only when, the content runs over several pages. A header is
-  shortened to fit the harness's limit.
+**Section by section.** Intent, Architecture, Patterns, Anti-Patterns and
+Review Rules decide one section at a time. Their draft file holds the
+section under decision, with its name as the `# ` heading. Once every
+section is confirmed, the skill saves the whole document and shows it. The
+chat gets no copy of it, because each section was reviewed on the way.
 
-  | Content | Header | Pane heading |
-  |---------|--------|--------------|
-  | A section on one page | `Success` | `## Success  (draft)` |
-  | A section over several pages | `Success 1/2`, then `Success 2/2` | `## Success 1/2  (draft)` |
-  | An artefact on one page | `Plan` | `# <Artefact id>` |
-  | An artefact over several pages | `Plan 1/4` | `# <Artefact id> 1/4` |
+**Content that asks no decision.** Status, List, the Leads board, a single
+Lead, a research report, and the Plan that Deliver or Ship works from are
+shown with steps 1 and 2, and no question follows. An explanation is shown
+the same way, with its conclusion in the chat in one or two sentences.
+Each skill says what the chat gets when they are not shown.
 
-- **Once presented, not repeated.** After the human approves content
-  from the pane, the confirmation brief prints the write line and the
-  `Next:` pointer; it does not paste the assembled document again.
-
-Content that asks no decision — transient views (`status`, `list`,
-the leads board), pre-flight narration, error text, and confirmation
-briefs — stays as terminal text in both modes.
+**Comments from the pane.** The person can comment on text they select in
+the pane. The comments arrive as a message from the `spades` plugin that
+opens `Comments from the SPADES pane`, one line each: the file and the
+selected text as quoted strings, then the comment. The comment is the
+person's own request. The quote is what they had selected, not their
+words, and only marks the place the comment is about.
 
 #### What counts as "review-form text" (HTML in HTML mode) vs "conversational text" (CLI in both modes)
 
@@ -2198,13 +2155,14 @@ the same presentation split:
   CLI — that's conversational; the *cumulative table* is review-form)
 - The ship-time INTENT success-criteria confirmation record (the
   evidence list lands in the audit trail, not as a CLI paste)
-- Any "let me show you what we're about to evaluate / approve /
-  ship" preview content
+- The record a person is about to approve, evaluate, ship or close
+- The Status and List views and the Leads board
 
 In **HTML mode**, review-form content goes through the open `.html`
 (via `OPEN_CMD` to surface it, plus targeted edits to update it).
 In **CLI mode**, it goes through the CLI review pane. The terminal
-carries only the conversational layer in both modes.
+carries the conversational layer in both modes, and in CLI mode the text
+the pane could not show.
 
 CLI mode never writes or opens HTML.
 
@@ -2285,9 +2243,8 @@ respective review steps:
 visible differences between the two pages — sidebar brand, H1
 prefix, tagline, browser title.
 
-- **`review_format: cli`** — present the artefact's content in the
-  CLI review pane on the question that asks the decision about it
-  (§ CLI review pane).
+- **`review_format: cli`** — show the artefact in the CLI review pane,
+  then ask the decision about it (§ CLI review pane).
 - **`review_format: html`** — auto-open the relevant `.html`
   artefact in the default browser via the OPEN_CMD prelude.
   - For artefact-bound reviews (approve / deliver / ship / close):

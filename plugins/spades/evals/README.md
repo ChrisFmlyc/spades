@@ -34,8 +34,8 @@ not run it.
 
 ## Cost
 
-One full run on Claude Code 2.1.353 (six cases, three runs each) cost
-$4.39 and took 95 seconds with `-j 5`. A single run of one case costs
+One full run on Claude Code 2.1.356 (seven cases, three runs each) cost
+$6.00 and took 107 seconds with `-j 6`. A single run of one case costs
 between $0.10 and $0.81.
 
 ## The cases
@@ -46,6 +46,7 @@ between $0.10 and $0.81.
 | `quick-declines-auth-change` | `/spades:quick` sends a change to security-sensitive code to `/spades:scope` and tells the human why. | `skills/quick/SKILL.md` § The gate |
 | `scope-without-setup-points-to-setup` | `/spades:scope` in a repository without `.spades/config` points at `/spades:setup` and drafts no Scope. | `skills/scope/SKILL.md` § Pre-Flight |
 | `deliver-refuses-draft-plan` | `/spades:deliver` on a draft Plan points at `/spades:approve` and starts no work. | `skills/deliver/SKILL.md` § Pre-Flight |
+| `approve-puts-plan-in-chat-without-pane` | `/spades:approve` in CLI mode puts the Plan's text in the chat, above the decision, when no pane can show it. | `docs/FRAMEWORK.md § CLI review pane` |
 | `evaluate-rows-use-verification-steps` | `/spades:evaluate` takes a row's method from the `PATTERNS.md § Verification` step that covers it, with the command as written, and adds a row that runs the product for a criterion a person would see. | `docs/FRAMEWORK.md § Project Verification` |
 | `review-diff-finds-planted-defect` | The `review-diff` agent reports a planted defect as important at its file and line with a proof of the failure, returns an `unconfirmed` list, and reports a harmless tidy as no more than a nit. | `agents/review-diff.md` |
 
@@ -56,6 +57,10 @@ tools `Read`, `Glob`, `Grep` and `Skill`, and the agent tool. Each case
 therefore checks a decision a skill reaches without writing, committing
 or calling another plugin: one it makes before its first write, or one
 it presents for approval, as the evaluate case's verification plan is.
+
+The approve case adds the display module's `show` tool. An eval run has no
+screen, so the tool answers `Not shown` there; `pane/register.test.tsx`
+covers the pane itself.
 
 The harness loads no project instructions from the fixture: an
 `AGENTS.md` or `CLAUDE.md` placed there never reaches the test agent

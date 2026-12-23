@@ -1,7 +1,7 @@
 ---
 name: review-rules
 description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, re-review limits, and the paths a person signs off), and points CodeRabbit at it in .coderabbit.yaml. Starts from SPADES defaults; the human confirms each section before it is recorded. Use when someone says "set up REVIEW.md", "set up .coderabbit.yaml", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
-version: 1.4.0
+version: 1.5.0
 ---
 
 # /spades:review-rules
@@ -25,10 +25,11 @@ before running.
   `.spades/.tmp/review-rules.html` opened as the review surface for
   the assembled document. The per-section conversation stays in the
   terminal.
-- **CLI mode** — each section is drafted to fit one page of the CLI
-  review pane (`docs/FRAMEWORK.md § CLI review pane`) where the
-  content allows, and presented there on its confirmation question;
-  the brief prints the write confirmation and the `Next:` line.
+- **CLI mode** — each section, as it will read, is written to
+  `.spades/.tmp/REVIEW.md` and shown in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) before its confirmation
+  question, and `REVIEW.md` is shown once it is written. The brief prints the
+  write confirmation and the `Next:` line.
 
 A committed root document; no backend mirror.
 
@@ -233,8 +234,10 @@ human says CodeRabbit reviews it, and that file does not list
 `REVIEW.md` yet, ask:
 **Add REVIEW.md to CodeRabbit's code guidelines**
 *(Recommended)* / **Leave CodeRabbit's configuration as it is**.
-When the repository has no CodeRabbit file, the question shows the full
-content of the `.coderabbit.yaml` that adding creates.
+When the repository has no CodeRabbit file, first show the full content of
+the `.coderabbit.yaml` that adding creates. CLI mode writes it in a code
+block to `.spades/.tmp/coderabbit.md` and shows that file in the CLI review
+pane; HTML mode puts it in the message directly above the question.
 
 On add:
 
@@ -295,5 +298,5 @@ With `open_path: null`, report the write only):
 Next: /spades:scope <title>
 ```
 
-**CLI mode:** the write confirmation and the same `Next:` line; every
-section was already reviewed in the pane.
+**CLI mode:** the write confirmation and the same `Next:` line, with the
+written document in the pane.

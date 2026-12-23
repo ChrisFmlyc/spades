@@ -1,7 +1,7 @@
 ---
 name: quick
 description: Delivers trivial work through the SPADES fast-track path — small fixes, one-line tweaks and docs typos that pass every fast-track gate criterion. Use when a requested change passes the gate, or when someone asks for "the SPADES quick path" or "a quick SPADES fix". Work that touches architecture, auth or schemas, breaks a public API, or needs more than one commit takes /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
-version: 2.9.2
+version: 2.9.3
 ---
 
 # /spades:quick
@@ -11,12 +11,13 @@ using a quick-item marker file as the audit record and no Scope or Plan.
 Every fast-track criterion must pass; otherwise use `/spades:scope`.
 
 Read `docs/FRAMEWORK.md` § Fast-Track Path, § ID Format, § Working
-Practice, and § Carry-Forward of SPADES-Owned Artefacts before running.
+Practice, § CLI review pane, and § Carry-Forward of SPADES-Owned Artefacts
+before running.
 
 ## Pre-Flight
 
-Read `.spades/config` for `backend:`, `scm:`, and `project:`; a
-missing config points at `/spades:setup`.
+Read `.spades/config` for `backend:`, `scm:`, `review_format:`, and
+`project:`; a missing config points at `/spades:setup`.
 
 ## The gate — all ten must hold
 

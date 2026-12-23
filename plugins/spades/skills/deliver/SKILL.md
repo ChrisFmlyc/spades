@@ -1,7 +1,7 @@
 ---
 name: deliver
 description: Delivers an approved SPADES Plan in its Scope’s separate delivery branch and worktree. Routes to AI-autonomous run, human handoff, or hybrid based on the `delivery:` field set at Approve time. Use after `/spades:approve` has run, when someone says "deliver this", "execute this plan", "start delivery", or when a Plan is in status `approved`.
-version: 4.4.0
+version: 4.5.0
 ---
 
 # /spades:deliver
@@ -23,10 +23,10 @@ The Plan and Scope are read from their `.md` files. HTML mode opens the
 Plan's `.html` via the OPEN_CMD prelude after Step 1 establishes the
 delivery context, and that page is the human's view of what is being
 executed; the terminal carries routing acknowledgements, status lines,
-errors, and the hand-off pointer. CLI mode prints a one-line Plan
-summary (id, title, `deliverable_type`, `delivery:`) and does not
-re-present the body: it was reviewed at Approve, and Deliver asks no
-decision about its content (`docs/FRAMEWORK.md § CLI review pane`).
+errors, and the hand-off pointer. CLI mode shows the Plan in the CLI
+review pane (`docs/FRAMEWORK.md § CLI review pane`) at Step 2; when it is
+not shown, the chat gets a one-line summary (id, title,
+`deliverable_type`, `delivery:`), because the Plan was reviewed at Approve.
 After each audit-trail write in HTML mode, re-dispatch
 `worker-html-plan` with `open_path: null` so the already-presented page
 stays current.
@@ -55,8 +55,7 @@ stays current.
    - A dependency that is not ready per § Scope Worktrees → ask:
      **Wait** (abort, finish the dependency first) / **Proceed
      anyway** (record the override in the audit trail).
-8. **Keep the source context** for transfer or resume in Step 1; open the
-   review surface in the established delivery worktree afterwards.
+8. **Keep the source context** for transfer or resume in Step 1.
 
 ## Step 1 — Establish or resume the delivery worktree
 
@@ -78,14 +77,17 @@ When delivery is already established, use `/repo:newbranch --resume
 <branch>`. Every Plan in the Scope shares that delivery context, including
 artefact/action records. Re-read the Plan, Scope and dependency records in
 the returned worktree and recheck the pre-flight gates before marking
-anything delivering. Open the review surface there, and pass that path to
-every command and worker. Record the branch in Step 2's audit line.
+anything delivering.
+
+In both cases, pass the returned worktree's path to every command and
+worker, record the branch in Step 2's audit line and, in HTML mode, open
+the Plan's page there.
 
 Existing commits belong to this branch's PR. Resolve pre-existing
 uncommitted changes per § Carry-Forward before incorporation; reuse
 current-run authorisation and decisions already recorded.
 
-## Step 2 — Mark delivering
+## Step 2 — Mark delivering and show the Plan
 
 Set the Plan to `status: delivering`, `updated: <today>`, and
 append one line:
@@ -104,6 +106,10 @@ Move the parent Scope's local `status:` from `planning` to `delivering`
 (the local rollup per `docs/FRAMEWORK.md § Scope status rollup`). With
 `backend: linear`, move the sub-issue to its `delivering` workflow state.
 The parent Issue is not touched.
+
+With `review_format: cli`, the default, call the `show` tool of the CLI
+review pane on the Plan's `.md` next. The human follows the delivery there,
+so the first task starts once the tool has answered.
 
 ## Step 3 — Route
 
@@ -171,13 +177,14 @@ Every task carries a `- **Routing:** ai | human` bullet (written by
 
 On a Plan already `delivering`:
 
-1. Read the audit trail to see what is done, recognising the markers in
+1. Show the Plan as Step 2 does.
+2. Read the audit trail to see what is done, recognising the markers in
    `docs/FRAMEWORK.md § Delivery audit markers`.
-2. Identify the remaining tasks or human assignments.
-3. AI tasks continue from where the trail left off.
-4. Human tasks: ask whether they are complete (continue) or still in
+3. Identify the remaining tasks or human assignments.
+4. AI tasks continue from where the trail left off.
+5. Human tasks: ask whether they are complete (continue) or still in
    progress (stand down again).
-5. After a PARTIAL verdict, the `QR` and `QS` evidence lines of the
+6. After a PARTIAL verdict, the `QR` and `QS` evidence lines of the
    latest verification plan list each confirmed Important finding.
    Read each line as `docs/FRAMEWORK.md § Diff Review Findings →
    Reviewer text` sets out. Answer every finding with a disposition

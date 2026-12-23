@@ -1,7 +1,7 @@
 ---
 name: plan
 description: Generates a structured SPADES Plan from a Scope. A Plan is a unit of executable work with an ID like `P-<description-slug>-<4-char-suffix>[-<dep-suffix>…]`. Plans can depend on prior plans within the same scope. Use when a Scope exists and the human wants to move to planning, when someone says "plan this", "break this down", "generate a plan", or when a scope is in status `scoped`/`planning`.
-version: 3.10.0
+version: 3.11.0
 ---
 
 # /spades:plan
@@ -24,9 +24,9 @@ Practice, § Project Verification, and § Output Format before running.
   `worker-html-plan` and auto-opened. The page is the review surface:
   Step 5 writes the working draft, the human reviews in the browser,
   and iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — Step 4 presents the draft in the CLI review pane
-  (`docs/FRAMEWORK.md § CLI review pane`) and iterates there before
-  Step 5 writes it.
+- **CLI mode** — Step 4 writes the draft to `.spades/.tmp/P-<…>.md`,
+  shows it in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+  and iterates there before Step 5 writes the record.
 
 ## Pre-Flight
 
@@ -65,9 +65,9 @@ separate implementation branch; all Plans in the Scope share it.
 
 ## Step 2 — Show your understanding
 
-Summarise the Scope in three or four sentences. The summary heads the
-draft in Step 4, so the human corrects a misreading together with the
-Plan.
+Say how you read the Scope: its outcome, its limits and what decides it.
+The summary heads the draft in Step 4, so the human corrects a misreading
+together with the Plan.
 
 ## Step 3 — Identify the Plan
 
@@ -100,14 +100,13 @@ The ID and filename head the draft.
 
 The Plan has these sections:
 
-- **Technical Approach** — two or three sentences on the route to the
-  outcome and what fixes it.
+- **Technical Approach** — the route to the outcome and what fixes it.
 - **Risks & Assumptions** — what might go wrong, what is assumed,
   any `ANTI-PATTERNS.md` conflict to flag, and each place where two
   sources disagree, with the one the Plan follows.
 - **Prior Learnings Considered** — only when Step 1 matched
   something. Per learning: title verbatim, filename in parentheses,
-  one line on how the Plan honours it, and `Match reason:
+  how the Plan honours it, and `Match reason:
   scope_ref=S-…` or `Match reason: tags matched [tag1, tag2]`.
 - **Tasks (3–7)** — each with:
   - **Posture:** `specify-first` | `discover-first` | `iterate` |
@@ -152,10 +151,9 @@ it:
    *(Recommended)*.
 3. **Dependencies** — only when Step 3 left them open.
 
-**CLI mode.** Present the draft in the CLI review pane, with the Plan
-question as its closing decision. A change re-presents the revised
-pages and asks the Plan question again; a changed dependency
-re-derives the ID and filename. Then write in Step 5.
+**CLI mode.** Show the draft in the CLI review pane, then ask the call. A
+change edits the draft, shows it again and asks the Plan question again; a
+changed dependency re-derives the ID and filename. Then write in Step 5.
 
 **HTML mode.** State the shape in one line (task count, headline
 approach) and go straight to Step 5. The call comes once the page is
@@ -187,7 +185,7 @@ linear_issue_id: <id>                            # backend: linear, injected in 
 
 ## Technical Approach
 
-<2–3 sentence summary>
+<the route to the outcome and what fixes it>
 
 ## Risks & Assumptions
 
@@ -196,7 +194,7 @@ linear_issue_id: <id>                            # backend: linear, injected in 
 
 ## Prior Learnings Considered
 
-- *<learning title>* (`<filename>`) — <one-line note>
+- *<learning title>* (`<filename>`) — <how the Plan honours it>
   Match reason: tags matched [<tag1>, <tag2>]
 
 ## Tasks

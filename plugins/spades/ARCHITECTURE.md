@@ -19,7 +19,8 @@ a package.
 - **Surface area** is a set of Markdown skill files
   (`plugins/spades/skills/<name>/SKILL.md`), six subagent definitions
   (`plugins/spades/agents/*.md`), framework reference docs under
-  `plugins/spades/docs/`, CI-only lint scripts, and maintainer-run
+  `plugins/spades/docs/`, one display module for Claude Code
+  (`plugins/spades/pane/`), CI-only lint scripts, and maintainer-run
   behavioural eval cases under `plugins/spades/evals/`.
 - **Core loop** is six phases with explicit ownership:
   Scope (H) → Plan (AI) → Approve (gate) → Deliver (routed) →
@@ -74,7 +75,9 @@ means writing a driver against the contract in `docs/FRAMEWORK.md`
   marketplace at the root of this repo
   (`.claude-plugin/marketplace.json`). The plugin tree under
   `plugins/spades/` contains everything the framework needs at
-  runtime — skills, agent definitions, docs, examples.
+  runtime — skills, agent definitions, docs, examples, and the
+  display module. Codex reads the same tree through its own manifest,
+  `.codex-plugin/plugin.json`, which leaves the display module out.
 - **Storage:** per-repo state in `.spades/` (`config`, `version`,
   `projects/`, `objectives/`, `scopes/`, `plans/`, `quick/`,
   `learnings/`, `reviews/`, `leads/`).
@@ -86,7 +89,8 @@ means writing a driver against the contract in `docs/FRAMEWORK.md`
   filesystem. Other MCP backends are extension points.
 - **Runtime:** any coding agent that honours `AGENTS.md`. Skills are
   pure-Markdown prose the agent reads and follows; behaviour is
-  described, not coded. Zero bash in the runtime path.
+  described, not coded. Zero bash in the runtime path. In Claude Code
+  the display module adds a place to read, per § The display module.
 
 There is no cloud provider, no orchestration, no container runtime,
 no helper binary on PATH owned by this framework.
@@ -126,18 +130,54 @@ later surfaces automatically on related Scopes.
 | Skill format     | Markdown with YAML frontmatter           | `plugins/spades/skills/<name>/SKILL.md`. Plugin-namespaced as `/spades:<name>`. |
 | Distribution     | Claude Code plugin marketplace           | `.claude-plugin/marketplace.json` at repo root; plugin at `plugins/spades/`. |
 | Bundled resources| `agents/`, `docs/`, `examples/`          | All siblings of `skills/` in the plugin tree. The runtime loads agents by name; skills read their bundled templates and references by explicit path. |
+| Display module   | TSX, loaded by Claude Code as a plugin hooks module | `pane/`. Shows review text in a pane beside the chat. See § The display module. |
 | Backend drivers  | Linear MCP, local filesystem             | Linear is the only MCP-backed driver shipped; local is filesystem-only. Other MCPs (Notion, Confluence) are extension points documented in `docs/EXTENDING-BACKENDS.md`. |
 | Agents           | Any AGENTS.md-honouring coding agent     | Skills target Claude Code first because of the plugin surface, but the rules in `AGENTS.md` apply to every agent. |
 | Versioning       | Marker block + `.spades/version`          | `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->` delimits the framework-owned block inside consumer `AGENTS.md`. The marker uses `agents_version` from `.spades/version`; the plugin version comes from `.claude-plugin/plugin.json`. |
-| CI               | GitHub Actions (`.github/workflows/lint.yml`) | Parallel lint jobs — see `scripts/lint/README.md` for the list. Node 22.18+ (built-ins only) for the frontmatter parser. |
+| CI               | GitHub Actions (`.github/workflows/lint.yml`) | Parallel lint jobs — see `scripts/lint/README.md` for the list. Node 22.18+ (built-ins only) for the frontmatter parser, and a pinned Claude Code from npm for the display module's checks. |
 
 ## External Toolchain Policy
 
-CI lint uses TypeScript on Node and Bash, and the eval fixture uses
-Bash, under the conditions below. New toolchain additions require a new
-Scope.
+The display module uses TSX, CI lint uses TypeScript on Node and Bash,
+and the eval fixture uses Bash, under the conditions below. New toolchain
+additions require a new Scope.
 
-### TypeScript is allowed for CI lint only — never at runtime
+### The display module
+
+`pane/register.tsx` is the only code the plugin runs on a consumer's
+machine. Claude Code loads it through `pane/hooks.json`, which
+`.claude-plugin/plugin.json` names. It gives the agent one tool, `show`,
+and the person one command, `/pane`; `docs/FRAMEWORK.md § CLI review
+pane` says how skills use them.
+
+- **It reads and draws.** It reads the Markdown files it is told to
+  show and draws them in the pane. To see whether the repository uses
+  SPADES, it looks for `.spades/config` in the session's folder and the
+  folders under and above it, and for the `.git` that marks where the
+  repository ends. It writes no files, starts no processes and makes no
+  network calls. The one thing it sends is the person's own comments, into
+  their own session, when they press Send.
+- **It shows the file's own characters.** The title and the frontmatter
+  stand on top. Under them it draws every mark, such as `**` or `##`, as the
+  file has it, and only adds bold type and colour. It joins lines that were
+  broken at the file's width and lines up tables, whose borders it draws
+  itself. *As written* shows the whole file line by line.
+- **It approves its own `show` tool.** The tool displays a Markdown file
+  to the person, so it runs without a permission prompt. A deny or ask
+  from the person's rules or hooks, or from their organisation, decides
+  ahead of it, and in plan mode Claude Code asks the person itself.
+- **It is optional.** It registers its tool and command only in a
+  repository that has `.spades/config`. Where Claude Code does not load
+  it, or in another harness, skills put the text in the chat.
+- **It has no dependencies and no build step.** Claude Code compiles the
+  source as it loads it.
+
+`scripts/lint/lint-pane.sh` lists the calls the module may make, the
+events it may hook, and the tool and command it adds. It compares that
+list with Claude Code's own report of the module, and fails CI on any
+difference. A change to the list is a change to this section.
+
+### TypeScript under `scripts/lint/` is for CI only
 
 `scripts/lint/frontmatter.ts` and any other `scripts/lint/*.ts` use
 **Node built-ins only**. No `package.json`, no `node_modules`, no
@@ -152,9 +192,9 @@ acceptable because:
 - No build step: Node 22.18+ runs `.ts` files directly via native
   type-stripping (`node frontmatter.ts`), so there is no transpiler,
   no `tsconfig.json`, and no compiled artefact in the tree.
-- Bounded: confined to `scripts/lint/`. Any proposal to use Node
-  outside this directory is a runtime dependency and forbidden by
-  `ANTI-PATTERNS.md#dependency-anti-patterns`.
+- Bounded: Node runs `scripts/lint/` and nothing else here. Any
+  proposal to use Node outside this directory is a runtime dependency
+  and forbidden by `ANTI-PATTERNS.md#dependency-anti-patterns`.
 
 Because Node strips types rather than compiling them, lint sources
 must stay within **erasable** TypeScript syntax: type annotations,
@@ -198,7 +238,8 @@ the directory layout and reference rules.
   Plugin distribution is handled by Claude Code itself.
 - **Backend MCP permissions** must be declared in
   `.claude/settings.local.json` per consumer project; the framework
-  does not auto-grant.
+  does not auto-grant. The display module's `show` tool is the only
+  permission the framework grants, per § The display module.
 - **Setup must be safe to re-run.** Idempotency is a security property
   here: non-idempotent setup can duplicate configuration and hide
   malicious insertions on re-run.
@@ -221,7 +262,9 @@ the directory layout and reference rules.
 
 ## Testing Requirements
 
-- **No runtime unit tests** are expected — there is no runtime to test.
+- **The display module** has unit tests beside it,
+  `pane/register.test.tsx`, run by `claude plugin test`. Skills and
+  agents are prose, so evals test them.
 - **Framework validation tests** cover: (a) every skill's frontmatter
   parses and carries required fields; (b) every reviewer/researcher
   agent's frontmatter parses and carries the persona fields;

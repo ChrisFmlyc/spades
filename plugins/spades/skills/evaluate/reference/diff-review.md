@@ -152,14 +152,16 @@ decides` lists which findings these are. Mark each `awaiting the
 human` on its evidence line and treat its row as a Human row: Step 5's
 hand-off names the row and each finding that awaits a decision.
 
-On resume, ask one single-select question for each such finding,
-giving its message, its proof as the evidence line records it, a
-`command` proof's mark included, and its disposition or the check
-that disputed it: *Accept the change as it stands* / *Have it fixed* /
-*Not decided yet*. An acceptance carries the human's reason. Record the
-answer on the evidence line, then map the row as § 3 does: an accepted
-finding no longer counts, and one to be fixed is a confirmed Important
-finding.
+On resume, ask one single-select question for each such finding, giving
+its message, its proof as the evidence line records it, a `command`
+proof's mark included, and its disposition or the check that disputed it.
+In CLI mode, all of that goes in
+`.spades/.tmp/<plan_id_lower>-findings.md`, shown in the CLI review pane,
+and each question names its finding by id and class. The options: *Accept
+the change as it stands* / *Have it fixed* / *Not decided yet*. An
+acceptance carries the human's reason. Record the answer on the evidence
+line, then map the row as § 3 does: an accepted finding no longer counts,
+and one to be fixed is a confirmed Important finding.
 
 ```markdown
         - F2 escalated: "Is a 30-day retention default acceptable?" — accepted by <human>: matches the data policy

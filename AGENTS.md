@@ -36,8 +36,9 @@ and the plugin's own dogfooded `.spades/` state.
 
 `.claude-plugin/marketplace.json` carries the plugin version twice —
 `metadata.version` and the `spades` entry's `version` — and both
-match `plugins/spades/.claude-plugin/plugin.json` and
-`plugins/spades/.spades/version`. The release gate checks all four.
+match `plugins/spades/.claude-plugin/plugin.json`,
+`plugins/spades/.codex-plugin/plugin.json` and
+`plugins/spades/.spades/version`. The release gate checks all five.
 
 ## SCM drivers move together
 

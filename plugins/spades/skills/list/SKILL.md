@@ -1,7 +1,7 @@
 ---
 name: list
 description: Lists active SPADES Scopes (and Objectives), optionally filtered by phase or project. Use when someone says "show my scopes", "list scopes", "list objectives", "what's active", "what needs planning", or wants to see what work is in progress across the SPADES pipeline. Accepts a `--project <slug>` filter; defaults to the active project from `.spades/config`.
-version: 3.6.5
+version: 3.7.0
 ---
 
 # /spades:list
@@ -15,8 +15,9 @@ Read `docs/FRAMEWORK.md` § Hierarchy, § .spades/ Local Layout,
 
 ### Output format
 
-This is a transient view. CLI mode prints it to the terminal. HTML
-mode renders it from `${CLAUDE_PLUGIN_ROOT}/skills/list/template.html`
+This is a transient view. CLI mode writes it to `.spades/.tmp/list.md`
+and shows it in the CLI review pane (`docs/FRAMEWORK.md § CLI review
+pane`). HTML mode renders it from `${CLAUDE_PLUGIN_ROOT}/skills/list/template.html`
 to `.spades/.tmp/list.html` via `worker-html-list`, auto-opens it,
 and prints a one-line brief with the path.
 
@@ -94,7 +95,7 @@ branch unblocks delivery without counting as shipped.
 Group by phase, one row per Scope:
 
 ```
-## Active Scopes — Project: closed-door-security-website
+# Active Scopes — Project: closed-door-security-website
 
 ### Scoped (ready for planning)
 
@@ -199,7 +200,10 @@ or `/spades:close P-…`.
 
 ## Step 6 — Output
 
-**CLI mode** — print Steps 2–5.
+**CLI mode** — write Steps 2–5 to `.spades/.tmp/list.md` as Markdown, with
+each warning and the commands of the empty state in fenced code blocks, show
+the file in the CLI review pane, and print Step 5's next actions as the
+brief. When it is not shown, print Steps 2–5.
 
 **HTML mode** — dispatch `worker-html-list` per
 `docs/FRAMEWORK.md § worker-html-*`, using the wave to run the

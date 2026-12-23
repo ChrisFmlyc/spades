@@ -18,37 +18,24 @@ scripts=(
     "lint-learnings.sh"
     "lint-local-frontmatter.sh"
     "lint-context-budgets.sh"
+    "lint-pane.sh"
+    "lint-plugin-version.sh"
     "../test/scm-snippets.sh"
 )
 
 overall=0
-skipped=0
 for s in "${scripts[@]}"; do
     echo
     echo "=== $s ==="
-    # `set -e` is on; capture exit without aborting via `||` then inspect.
-    set +e
-    "$LINT_DIR/$s"
-    rc=$?
-    set -e
-    if [ $rc -eq 2 ]; then
-        # Documented skip signal — no lint currently emits this since
-        # the render smoke-test was removed in v2.0.0. Reserved for
-        # future opt-out behaviour.
-        skipped=$((skipped + 1))
-    elif [ $rc -ne 0 ]; then
-        overall=$((overall + 1))
-    fi
+    # Any non-zero exit is a failure, including the 2 a lint returns when
+    # a file or directory it needs is missing.
+    "$LINT_DIR/$s" || overall=$((overall + 1))
 done
 
 echo
 echo "=========================================="
 if [ "$overall" -eq 0 ]; then
-    if [ "$skipped" -gt 0 ]; then
-        echo "All ${#scripts[@]} lint checks passed ($skipped skipped)."
-    else
-        echo "All ${#scripts[@]} lint checks passed."
-    fi
+    echo "All ${#scripts[@]} lint checks passed."
 else
     echo "$overall lint check(s) failed."
     exit 1

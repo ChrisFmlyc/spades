@@ -1,7 +1,7 @@
 ---
 name: evaluate
 description: Checks delivered output against the Scope's acceptance criteria. Returns PASS / PARTIAL / FAIL. Use after `/spades:deliver` has completed delivery, when someone says "evaluate this plan", "evaluate P-…" or "check this against the acceptance criteria", or when a Plan is in status `evaluating`. Quick-path items (`/spades:quick`) skip the full evaluation and validate the PR directly.
-version: 3.15.0
+version: 3.16.0
 ---
 
 # /spades:evaluate
@@ -21,8 +21,9 @@ verification plan before any check runs (Step 3) and the report
 after (Step 6). The verdict itself lives as audit-trail lines on the
 Plan's `.md`; that is the AI-readable record.
 
-- **CLI mode** — the table built in each step is the surface,
-  presented in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on that step's decision question.
+- **CLI mode** — each surface is a table, written to `.spades/.tmp/` and
+  shown in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`)
+  before that step's decision question.
 - **HTML mode** — each surface is a page rendered from
   `${CLAUDE_PLUGIN_ROOT}/skills/evaluate/template.html` by
   `worker-html-evaluation` into `.spades/evaluations/` and
@@ -143,7 +144,8 @@ The range under review ends at `HEAD` and starts where the latest
 on the same branch, therefore reviews only the commits since the last
 review.
 
-Propose, then ask to confirm, per routing:
+Propose the table, then ask to confirm it, per routing. In CLI mode, first
+show the proposed table in the CLI review pane, from the file Step 3 names:
 
 - **AI** — every verifier is AI. *Run this plan* / *Adjust first*
   (Adjust switches to hybrid and asks for the split).
@@ -169,12 +171,10 @@ Append the agreed plan:
 
 ## Step 3 — Present the locked plan
 
-**CLI mode** — carry the Step 2 table in the CLI review pane of the
-Step 4 approve / edit / reject question, and print one anchor:
-
-```
-○ Verification plan locked — approve, edit, or reject at the prompt next.
-```
+**CLI mode** — write the Step 2 table under the heading
+`# Verification plan: <plan-id>` to
+`.spades/.tmp/<plan_id_lower>-verification-plan.md`, show it in the CLI
+review pane, and go on to Step 4's question.
 
 **HTML mode — page 1.** Dispatch `worker-html-evaluation` per
 `docs/FRAMEWORK.md § worker-html-*`:
@@ -321,12 +321,12 @@ verification complete.` and continue.
 ## Step 6 — Compile, derive, present
 
 Derive the overall verdict from the rows: any FAIL → **FAIL**; all
-PASS → **PASS**; otherwise **PARTIAL**. Draft a two- or
-three-sentence rationale the next reader should take away, including
-what is still weak and what no row could check.
+PASS → **PASS**; otherwise **PARTIAL**. Draft the rationale the next
+reader should take away, including what is still weak and what no row
+could check.
 
 ```markdown
-## Evaluation: P-rag-pipeline-lookup-3HyD
+# Evaluation: P-rag-pipeline-lookup-3HyD
 
 Routing: hybrid (AI verified C1, C3, Q; Human verified C2, C4)
 
@@ -340,12 +340,10 @@ Routing: hybrid (AI verified C1, C3, Q; Human verified C2, C4)
 Overall: PARTIAL — C4 needs a follow-up.
 ```
 
-**CLI mode** — carry the results table in the CLI review pane of the
-Step 7 verdict confirmation question, and print one anchor:
-
-```
-○ Verdict (proposed): <PASS|PARTIAL|FAIL>. Confirm or override below.
-```
+**CLI mode** — write this report to
+`.spades/.tmp/<plan_id_lower>-evaluation-report.md`, show it in the CLI
+review pane, and go on to Step 7's question, which names the proposed
+verdict.
 
 **HTML mode — page 2.** Dispatch `worker-html-evaluation` again
 with `output_path` ending `-report.html`, `open_path` selecting that

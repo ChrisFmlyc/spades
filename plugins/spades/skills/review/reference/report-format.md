@@ -61,8 +61,8 @@ review" in an audit trail know what produced it.
 
 ## Tiered digest
 
-The digest is the CLI-mode review surface, presented as SKILL.md
-§ Output format describes. Order:
+The digest is the short form of the report that goes in the chat, when
+SKILL.md § Output format or § Failure fallback below calls for it. Order:
 
 1. Banner and envelope.
 2. Section title.
@@ -179,9 +179,48 @@ presented.
   `YYYY-MM-DD`.
 - **Collision:** a repeat run on the same date appends `-2`, `-3`, …
   Each run is its own audit record.
-- **Contents:** banner, envelope, section title, every persona's
-  prose verbatim, every merged finding at every severity in full,
-  and the cross-model synthesis.
+- **Contents:** banner, envelope, section title, every merged finding
+  at every severity in full, every persona's prose verbatim, and the
+  cross-model synthesis, as Markdown that reads well in the review
+  pane. The section title is a `# ` heading that ends with the reviewed
+  artefact's ID, or its title without one. In a `degraded` report the
+  framing prose of its digest shape follows that heading.
+
+  ````markdown
+  Dispatch mode: subagent-dispatch
+
+  ```json
+  {"schema_version":"2.0.0","dispatch_mode":"subagent-dispatch",
+   "personas_spawned":4,"personas_completed":4,"findings_total":14}
+  ```
+
+  # PANEL SECOND OPINION: S-add-ai-helper-bot
+
+  ## Findings
+
+  ### Blocking
+
+  - **architecture-strategist** — <message>
+    Refs: ANTI-PATTERNS.md#…, Plan Task 4. Also flagged by:
+    adversarial-reviewer.
+
+  ### Major
+
+  ### Minor
+
+  ## Summaries
+
+  ### scope-guardian
+
+  <prose summary>
+
+  ## Cross-model synthesis
+
+  <the synthesis of SKILL.md § Cross-model synthesis>
+  ````
+
+  A severity with no finding has no heading, and a panel with no
+  finding at all says so under `## Findings`.
 - `.spades/reviews/` is gitignored by default and created lazily on
   first write.
 
@@ -226,6 +265,5 @@ Required markers: `persona-cards`, `findings`, `convergence-cards`.
 ### Failure fallback
 
 A failed persistence write never aborts the review. Say so inline
-(`Full report: write failed — <reason>`) and continue. In HTML mode,
-when the `.md` or `.html` write failed, present the digest in the CLI
-review pane as the backup surface.
+(`Full report: write failed — <reason>`) and continue. When the `.md`,
+or in HTML mode the `.html`, was not written, the digest goes in the chat.

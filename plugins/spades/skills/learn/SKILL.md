@@ -1,7 +1,7 @@
 ---
 name: learn
 description: Captures a learning from completed work and stores it under .spades/learnings/ so future Plans can reference it. Use when someone says "capture a learning", "record what we learned", "log this learning", "we should remember this", or after an Evaluate phase reveals something worth carrying forward. Also use with `--refresh` to archive stale or contradictory learnings.
-version: 5.0.8
+version: 5.1.0
 ---
 
 # /spades:learn
@@ -23,8 +23,10 @@ schema), § Asking the Human, and § Output Format before running.
   path, rendered from `${CLAUDE_PLUGIN_ROOT}/skills/learn/template.html`
   by `worker-html-learning` and auto-opened as the review surface;
   iteration is a targeted `.md` edit plus a re-render.
-- **CLI mode** — the draft is presented in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) on the correction
-  question before the write.
+- **CLI mode** — the draft is written to
+  `.spades/.tmp/YYYY-MM-DD-<slug>.md` and shown in the CLI review pane
+  (`docs/FRAMEWORK.md § CLI review pane`) before the correction
+  question; the record is written after it.
 
 ## Pre-Flight
 
@@ -64,8 +66,8 @@ plan_ref: P-rag-pipeline-lookup-3HyD    # optional
 ```markdown
 ## What we learned
 
-One paragraph. Specific: "X has property Y that bit us because Z",
-not "be more careful with X".
+Specific: "X has property Y that bit us because Z", not "be more
+careful with X".
 
 ## Why it matters for future work
 
@@ -77,9 +79,11 @@ for. Link code, docs, or prior issues where helpful.
 
 1. **Read the context.** A Scope or Plan ID in the request becomes
    `scope_ref` / `plan_ref`; a file path or area pre-fills `area`.
-2. **Draft the whole learning** from the conversation so far.
-   CLI mode presents it in the CLI review pane on the correction
-   question; HTML mode presents it on the page written at Step 4.
+2. **Draft the whole learning** from the conversation so far, and
+   choose a slug that reads well (`onboarding-must-be-idempotent`).
+   CLI mode shows the draft in the CLI review pane before the
+   correction question; HTML mode presents it on the page written at
+   Step 4.
 3. **Classify** — ask:
    - **Public-safe — commit to `.spades/learnings/`** — fine in a
      public fork.
@@ -87,10 +91,12 @@ for. Link code, docs, or prior issues where helpful.
      systems, customers, credential paths, security detail. In
      doubt, private; downgrading later is cheap.
    - **Skip — don't capture.**
-4. **Write.** Choose a slug that reads well
-   (`onboarding-must-be-idempotent`). Write the `.md` at the public
-   or private path. In HTML mode dispatch `worker-html-learning` in
-   the same wave per `docs/FRAMEWORK.md § worker-html-*`:
+
+   Once the human has chosen, delete the CLI draft: straight away on
+   Skip, otherwise when Step 4 has written the record.
+4. **Write** the `.md` at the public or private path, under the
+   draft's slug. In HTML mode dispatch `worker-html-learning` in the
+   same wave per `docs/FRAMEWORK.md § worker-html-*`:
    - `open_path`: the absolute `output_path` for this skill’s initial review
      presentation; `null` for refreshes or background use, per
      `docs/FRAMEWORK.md § Review-page ownership`.
@@ -119,9 +125,8 @@ for. Link code, docs, or prior issues where helpful.
    Next: /spades:status — see what else is in flight
    ```
 
-   CLI mode: the write confirmation and the same `Next:` line; the
-   learning body was already reviewed in the pane. A private learning's
-   brief names the private path.
+   CLI mode: the write confirmation and the same `Next:` line. A private
+   learning's brief names the private path.
 
 ## Refresh flow (`--refresh`)
 
@@ -132,11 +137,14 @@ entries contradict. Refresh is a human-gated housekeeping pass.
    whose tag sets have Jaccard similarity ≥ 0.5 (`|A ∩ B| / |A ∪ B|`
    over case-insensitive, de-duplicated tags) and whose titles
    appear to contradict ("prefer X over Y" and "prefer Y over X").
-   Surface qualifying pairs for the human to resolve.
+   Surface qualifying pairs for the human to resolve. With
+   `review_format: cli`, the default, first call the `show` tool of the
+   CLI review pane on each file of the pair.
 2. **List active learnings older than 180 days** (`find
    .spades/learnings -name '*.md' -not -path '*/private/*'`, plus
    private on request), cross-referencing `created:`.
-3. **Per candidate** show title, age, and body, then ask: **Keep
+3. **Per candidate** show its title, age and body — in CLI mode, its `.md`
+   in the CLI review pane with the age in the question — then ask: **Keep
    active** / **Archive** (`status: archived`; stays on disk,
    skipped by `/spades:plan`) / **Delete** (factually wrong entries
    only; archive when uncertain).

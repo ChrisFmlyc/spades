@@ -13,6 +13,8 @@ permissions:
 # See plugins/spades/scripts/lint/README.md § Dependencies.
 env:
   NODE_VERSION: "22"
+  # The release that checks the display module in plugins/spades/pane/.
+  CLAUDE_CODE_VERSION: "2.1.356"
 
 jobs:
   skill-frontmatter:
@@ -74,6 +76,27 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: ./plugins/spades/scripts/lint/lint-context-budgets.sh
+
+  plugin-version:
+    name: plugin version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./plugins/spades/scripts/lint/lint-plugin-version.sh
+
+  pane:
+    name: display module
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Claude Code runs these checks on the runner without an account.
+      - run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - run: ./plugins/spades/scripts/lint/lint-pane.sh
+      - run: claude plugin validate plugins/spades
+      - run: claude plugin test plugins/spades
 
   scm-snippets:
     name: SCM command snippets (GitHub, GitLab, git)

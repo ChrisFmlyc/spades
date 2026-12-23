@@ -410,23 +410,25 @@ four checks below with actual `old → new` values or an explicit `n/a`.
 Commit only when every applicable check is complete:
 
 ```
-[ ] plugin version  X.Y.Z → X.Y.Z   (plugin.json + marketplace ×2 + .spades/version — all four)
+[ ] plugin version  X.Y.Z → X.Y.Z   (.claude-plugin/plugin.json + .codex-plugin/plugin.json + marketplace ×2 + .spades/version — all five)
 [ ] skills bumped   <name> a.b.c → a.b.c, …   (every skill dir with ANY changed file, incl. template.html)
 [ ] agents_version  X.Y.Z → X.Y.Z   (only if AGENTS.md or agents-md-block.md changed; else n/a)
 [ ] CHANGELOG entry added under the new plugin version
 ```
 
 The updater deduplicates by plugin version, so every plugin change needs
-a version bump in the same PR. Lints check version-field presence; the
-release gate checks that changed components received a bump.
+a version bump in the same PR. Lints check version-field presence and that
+the five plugin versions match; the release gate checks that changed
+components received a bump.
 
 ### Three levels of versioning
 
 - **Plugin version** — declared in
   `plugins/spades/.claude-plugin/plugin.json`, mirrored in
+  `plugins/spades/.codex-plugin/plugin.json` (the manifest Codex reads) and
   `.claude-plugin/marketplace.json` (both the marketplace `metadata.version`
   and the plugin entry's `version`), and pinned in
-  `plugins/spades/.spades/version` as `spades_version=X.Y.Z`. All four
+  `plugins/spades/.spades/version` as `spades_version=X.Y.Z`. All five
   values must match. Bumps on **every** merged PR.
 - **Skill version** — declared as a `version:` field in each skill's
   frontmatter (`plugins/spades/skills/<name>/SKILL.md`). Bumps **only**
