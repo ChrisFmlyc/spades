@@ -9,7 +9,7 @@ type: feature
 priority: high
 origin: ad-hoc
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Show review text in the Claude Code pane
@@ -20,7 +20,7 @@ In CLI mode, everything SPADES would otherwise put on an HTML page shows in a pa
 
 ## Acceptance Criteria
 
-- [ ] With `review_format: cli` in Claude Code, the pane shows the same content the HTML page would, for each of these: Scope, Plan, verification plan, evaluation report, review report, learning, Objective, Project, the five project documents, status, list and the Leads board. Approve, Ship and Close show the record they act on. Decided by a table in the PR with one checked result per kind.
+- [ ] With `review_format: cli` in Claude Code, the pane shows the same content the HTML page would, for each of these: Scope, Plan, verification plan, evaluation report, review report, learning, Objective, Project, the five project documents, status, list and the Leads board. Approve, Ship and Close show the record they act on. All other long text shows there too, such as a research report, a single Lead, Approve's checklist and the CodeRabbit file. Decided by a table in the PR with one checked result per kind.
 - [ ] Every decision is still asked in the chat with the question tool, in at most two short sentences. No skill pastes the text into the chat while the pane shows it, and nothing in the skills or `docs/FRAMEWORK.md` relies on option previews. Decided by a search of the plugin and one live `/spades:scope` run.
 - [ ] Where the text cannot be seen in a pane, the skill puts it in the chat above the question and carries on. This covers Codex, `claude -p`, an older Claude Code, mods switched off, and a window too narrow to place the pane. Decided by one run without the pane and one in a narrow window.
 - [ ] In the pane, a person can scroll, switch between recent records, select text and comment on it, send the comments to Claude, and reopen the pane with a command. Decided by the module's own tests and one live session that sends a comment.
@@ -72,3 +72,4 @@ Mostly AI-delivered. A person looks at the pane once in their own terminal befor
 - 2026-12-22: Plan drafted — P-ship-the-review-pane-68SN.
 - 2026-12-22: Plan approved — P-ship-the-review-pane-68SN, routing: ai.
 - 2026-12-22: Scope worktree established. Branch: feat/show-review-text-in-the-claude-code-pane. Base: 58683550ab923d4a6096c8ed6a4877a2d0502dff.
+- 2026-12-23: Scope edited — acceptance criteria. The human asked for all long text in the pane, in CLI mode only, so text without a page is included: a research report, a single Lead, Approve's checklist, findings to decide and the CodeRabbit file.

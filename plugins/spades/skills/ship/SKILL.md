@@ -16,15 +16,15 @@ SPADES-Owned Artefacts, and § Output Format before running.
 ### Output format
 
 The Plan and Scope are read from their `.md` files. HTML mode opens the
-target Plan's existing `.html` as the review page for shipping. The
-Scope is background context. The terminal carries progress, driver
-messages, prompts and the final confirmation. CLI mode shows the Plan in
-the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`); when it is not
+target Plan's existing `.html` as the review page for shipping. The Scope
+is background context. The terminal carries progress, driver messages,
+prompts and the final confirmation. CLI mode shows the Plan's `.md` in the
+CLI review pane (`docs/FRAMEWORK.md § CLI review pane`); when it is not
 shown, the chat gets a one-line summary (id, title, `deliverable_type`,
-verdict), because the Plan was reviewed at Approve. After each audit-trail write in HTML mode,
-re-dispatch `worker-html-plan` and, when needed, `worker-html-scope`,
-both with `open_path: null`. These refreshes keep the files current
-while the Plan remains the active review page.
+verdict), because the Plan was reviewed at Approve. After each audit-trail
+write in HTML mode, re-dispatch `worker-html-plan` and, when needed,
+`worker-html-scope`, both with `open_path: null`. These refreshes keep the
+files current while the Plan remains the active review page.
 
 ## Pre-Flight
 
@@ -37,22 +37,26 @@ while the Plan remains the active review page.
    suggest `/spades:evaluate P-…`.
 4. **Read the Plan and its parent Scope** in the resolved Scope worktree
    per § Scope Worktrees. Reuse that context for all drivers.
-5. **Verify ancestors active** per § Target Resolution →
+5. **Show the Plan.** With `review_format: cli`, the default, call the
+   `show` tool of the CLI review pane on the Plan's `.md`. With
+   `review_format: html`, open the Plan's page. The human follows the
+   shipment there, so the checks below and the git work start once the tool
+   has answered or the page is open.
+6. **Verify ancestors active** per § Target Resolution →
    Parent-status precondition; hard abort on an `abandoned` Scope or
    an `abandoned` / `archived` Project.
-6. **Verify the status and verdict.** `evaluating` + PASS, or
+7. **Verify the status and verdict.** `evaluating` + PASS, or
    `shipping` → continue to Step 1. PARTIAL → stop and direct the
    caller to `/spades:deliver P-…` for the remaining gaps. Any other
    status or verdict → abort with a clear message.
-7. **Scope PR readiness (`code`, two-phase SCM).** With `scm: github` or
+8. **Scope PR readiness (`code`, two-phase SCM).** With `scm: github` or
    `scm: gitlab`, before marking any Plan `shipping`, check the Scope is
    ready for its PR per `docs/FRAMEWORK.md § Scope Worktrees → Plans share
    the Scope branch`. If siblings are pending, keep this Plan `evaluating`
    and continue their delivery/evaluation first.
-8. **Verify Leads completion and carry-forward** for every participating
+9. **Verify Leads completion and carry-forward** for every participating
    Plan per `docs/FRAMEWORK.md § Leads handoff → Evaluation and
    publication`, before publishing.
-9. **Open the review surface** per § Output format.
 
 ## Step 1 — Fresh run or resume
 

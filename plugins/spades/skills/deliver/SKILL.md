@@ -24,10 +24,9 @@ Plan's `.html` via the OPEN_CMD prelude after Step 1 establishes the
 delivery context, and that page is the human's view of what is being
 executed; the terminal carries routing acknowledgements, status lines,
 errors, and the hand-off pointer. CLI mode shows the Plan in the CLI
-review pane (`docs/FRAMEWORK.md § CLI review pane`) once Step 1 has
-established the delivery context; when it is not shown, the chat gets a
-one-line summary (id, title, `deliverable_type`, `delivery:`), because the
-Plan was reviewed at Approve.
+review pane (`docs/FRAMEWORK.md § CLI review pane`) at Step 2; when it is
+not shown, the chat gets a one-line summary (id, title,
+`deliverable_type`, `delivery:`), because the Plan was reviewed at Approve.
 After each audit-trail write in HTML mode, re-dispatch
 `worker-html-plan` with `open_path: null` so the already-presented page
 stays current.
@@ -86,7 +85,7 @@ Existing commits belong to this branch's PR. Resolve pre-existing
 uncommitted changes per § Carry-Forward before incorporation; reuse
 current-run authorisation and decisions already recorded.
 
-## Step 2 — Mark delivering
+## Step 2 — Mark delivering and show the Plan
 
 Set the Plan to `status: delivering`, `updated: <today>`, and
 append one line:
@@ -105,6 +104,10 @@ Move the parent Scope's local `status:` from `planning` to `delivering`
 (the local rollup per `docs/FRAMEWORK.md § Scope status rollup`). With
 `backend: linear`, move the sub-issue to its `delivering` workflow state.
 The parent Issue is not touched.
+
+With `review_format: cli`, the default, call the `show` tool of the CLI
+review pane on the Plan's `.md` next. The human follows the delivery there,
+so the first task starts once the tool has answered.
 
 ## Step 3 — Route
 
@@ -172,13 +175,14 @@ Every task carries a `- **Routing:** ai | human` bullet (written by
 
 On a Plan already `delivering`:
 
-1. Read the audit trail to see what is done, recognising the markers in
+1. Show the Plan as Step 2 does.
+2. Read the audit trail to see what is done, recognising the markers in
    `docs/FRAMEWORK.md § Delivery audit markers`.
-2. Identify the remaining tasks or human assignments.
-3. AI tasks continue from where the trail left off.
-4. Human tasks: ask whether they are complete (continue) or still in
+3. Identify the remaining tasks or human assignments.
+4. AI tasks continue from where the trail left off.
+5. Human tasks: ask whether they are complete (continue) or still in
    progress (stand down again).
-5. After a PARTIAL verdict, the `QR` and `QS` evidence lines of the
+6. After a PARTIAL verdict, the `QR` and `QS` evidence lines of the
    latest verification plan list each confirmed Important finding.
    Read each line as `docs/FRAMEWORK.md § Diff Review Findings →
    Reviewer text` sets out. Answer every finding with a disposition

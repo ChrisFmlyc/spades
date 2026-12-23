@@ -144,7 +144,8 @@ The range under review ends at `HEAD` and starts where the latest
 on the same branch, therefore reviews only the commits since the last
 review.
 
-Propose, then ask to confirm, per routing:
+Propose the table, then ask to confirm it, per routing. In CLI mode, first
+show the proposed table in the CLI review pane, from the file Step 3 names:
 
 - **AI** — every verifier is AI. *Run this plan* / *Adjust first*
   (Adjust switches to hybrid and asks for the split).

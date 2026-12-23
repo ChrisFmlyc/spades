@@ -15,13 +15,14 @@ Resolution, § Asking the Human, and § Output Format before running.
 ### Output format
 
 The Plan and its Scope are read from their `.md` files in both modes. In
-CLI mode the Plan is shown in the CLI review pane
-(`docs/FRAMEWORK.md § CLI review pane`) before the checklist and the
-decision question, and routing follows in the chat. In HTML mode the Plan's existing `.html` (written by
-`/spades:plan`) is auto-opened via the OPEN_CMD prelude and is the
-review surface; the terminal carries the checklist assessments, the
-prompts, and the confirmation. After the decision is written, the
-`.html` is re-rendered so it shows the new status and audit line.
+CLI mode the Plan, then the checklist assessments, are shown in the CLI
+review pane (`docs/FRAMEWORK.md § CLI review pane`) before the decision
+question, and routing follows in the chat. In HTML mode the Plan's
+existing `.html` (written by `/spades:plan`) is auto-opened via the
+OPEN_CMD prelude and is the review surface; the terminal carries the
+checklist assessments, the prompts, and the confirmation. After the
+decision is written, the `.html` is re-rendered so it shows the new status
+and audit line.
 
 ## Pre-Flight
 
@@ -52,7 +53,10 @@ re-run `/spades:approve`."*
 
 Present each check with your own assessment, scaled to the risk:
 architecture-touching work gets a deep review, granular low-risk
-work a light one.
+work a light one. In CLI mode, write the assessments to
+`.spades/.tmp/<plan-id>-checks.md` under the heading
+`# Approval checks: <plan-id>` and show that file in the CLI review pane,
+where the Plan is one tab away. In HTML mode they go in the terminal.
 
 ### 1. Architecture alignment
 Conforms to `ARCHITECTURE.md`; uses `PATTERNS.md`; avoids everything

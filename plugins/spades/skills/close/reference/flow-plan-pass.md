@@ -1,6 +1,6 @@
 # Flow — Plan Pass (finalise as shipped)
 
-Reached from `SKILL.md` Step 3 for a Plan at `status: shipping`
+Reached from `SKILL.md` Step 4 for a Plan at `status: shipping`
 whose human picked *Pass*. This flow verifies a merge it did not
 perform, records the `Shipped` marker on `main`, and may roll the
 parent Scope up. Everything else is SKILL.md's shared machinery

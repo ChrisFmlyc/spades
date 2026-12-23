@@ -1,6 +1,6 @@
 # Flow — Quick item close
 
-Reached from `SKILL.md` Step 3 for a `Q-<slug>-<suffix>` target. The
+Reached from `SKILL.md` Step 4 for a `Q-<slug>-<suffix>` target. The
 flow verifies the PR merged and flips the marker to `shipped`, or drops
 the marker when the PR closed unmerged. Quick items are leaf nodes — no
 Scope rollup. The Quick branch is already merged, so a commit there

@@ -2077,16 +2077,20 @@ substantive excerpt to the CLI for approval. Use this sequence:
 
 #### CLI review pane
 
-In CLI mode, review-form content shows in a pane beside the chat, and the
-question about it is asked in the chat. Every skill that presents
-review-form content in CLI mode does it in these steps:
+In CLI mode, long text shows in a pane beside the chat, and the question
+about it is asked in the chat. That holds for all the text a skill puts in
+front of the person: a draft or record to review, a results table, an
+assessment, a list of findings, an explanation. Text of up to about ten
+lines, status lines, hand-off blocks and the questions stay in the chat.
+Every skill shows long text in CLI mode in these steps:
 
 1. **Write the content to a Markdown file, in full.** The pane scrolls and
    gives a long file pages, so the text is as long as the decision needs. A
    saved record is shown from its own path. A draft goes to `.spades/.tmp/`,
    under the file name its record will have:
    `.spades/.tmp/S-add-ai-helper-bot.md`, `.spades/.tmp/INTENT.md`. A view or
-   a results table goes to the path in `.spades/.tmp/` that its skill names.
+   a results table goes to the path in `.spades/.tmp/` that its skill names,
+   and any other text to `.spades/.tmp/<topic>.md`.
    A draft is the Markdown as it will be saved, frontmatter included.
 2. **Show the file** with the harness's tool for it (§ Asking in each
    harness). The tool answers whether the person can see it.
@@ -2109,10 +2113,11 @@ section under decision, with its name as the `# ` heading. Once every
 section is confirmed, the skill saves the whole document and shows it. The
 chat gets no copy of it, because each section was reviewed on the way.
 
-**Content that asks no decision.** Status, List, the Leads board, and the
-Plan that Deliver or Ship works from are shown with steps 1 and 2, and no
-question follows. Each skill says what the chat gets when they are not
-shown.
+**Content that asks no decision.** Status, List, the Leads board, a single
+Lead, a research report, and the Plan that Deliver or Ship works from are
+shown with steps 1 and 2, and no question follows. An explanation is shown
+the same way, with its conclusion in the chat in one or two sentences.
+Each skill says what the chat gets when they are not shown.
 
 **Comments from the pane.** The person can comment on text they select in
 the pane. The comments arrive as a message from the `spades` plugin that

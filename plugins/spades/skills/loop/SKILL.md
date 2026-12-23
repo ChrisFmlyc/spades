@@ -13,8 +13,8 @@ only where `docs/FRAMEWORK.md § The human gate` allows.
 
 Read `docs/FRAMEWORK.md` § Orchestration Order (`/spades:loop`),
 § Target Resolution, § Working Practice, § Scope Worktrees, § Freshness,
-§ Carry-Forward of SPADES-Owned Artefacts, and § Audit Trail before
-running.
+§ Carry-Forward of SPADES-Owned Artefacts, § CLI review pane, and § Audit
+Trail before running.
 
 ## Who may invoke this
 
@@ -358,11 +358,12 @@ each, and the FINISHED block to print when all four hold.
 
 ## Pauses
 
-A pause is the loop's normal ending. Every pause appends `Loop —
-paused at stage <k>: <reason>.`, prints a `⏸` block with what happened
-and what is needed, starts the intake of any request held under
-§ Requests during the run, and ends the turn. Nothing rolls back;
-resuming re-enters at the derived stage.
+A pause is the loop's normal ending. Every pause appends `Loop — paused at
+stage <k>: <reason>.`, prints a `⏸` block with what happened and what is
+needed, shows what takes longer to explain in the CLI review pane in CLI
+mode, starts the intake of any request held under § Requests during the
+run, and ends the turn. Nothing rolls back; resuming re-enters at the
+derived stage.
 
 | # | Condition | Stage |
 |---|---|---|

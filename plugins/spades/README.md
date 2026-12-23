@@ -391,8 +391,8 @@ are documented in `docs/FRAMEWORK.md`.
 ### The review pane
 
 With `review_format: cli` in Claude Code, Scopes, Plans, evaluation tables,
-reviews and project documents show in a pane beside the chat, and SPADES
-asks its questions in the chat.
+reviews, research reports, Leads and project documents show in a pane beside
+the chat, and SPADES asks its questions in the chat.
 
 - **When it shows:** Claude Code 2.1.356 or later in the fullscreen layout
   (`/tui fullscreen`), in a window at least 144 columns wide. Once you have

@@ -206,7 +206,7 @@ views; they report reconciliation needs for a later management operation.
 
 | Operation | Result |
 |---|---|
-| `--show L-<id>` | Display the record, source worktree and current publication/mirror evidence. |
+| `--show L-<id>` | Show the record: its `.md` in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) in CLI mode, or in the chat in HTML mode and when it is not shown. The chat gets its source worktree and current publication/mirror evidence. |
 | `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 5 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
 | `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. Mirror the reason and close each mirror: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue closed after a comment giving the reason, the Linear issue in the team's appropriate terminal state. |
 | `--sync L-<id>` | Read the local record and each configured mirror, then complete pending mirror operations, creating a missing mirror, for the recorded decision. Verify the result and append reconciliation evidence. |
@@ -241,9 +241,9 @@ the result.
    through `/spades:loop`.
 3. **Ask the human for the route.** The worker returns `outcome: target
    pending` with the recommendation and the packet. In the human's turn,
-   the coordinator asks one question before invoking either
-   skill, the recommendation first and marked *(Recommended)* with its
-   reason:
+   the coordinator shows the Lead as `--show` does, then asks one question
+   before invoking either skill, the recommendation first and marked
+   *(Recommended)* with its reason:
    - Gate holds: **Fix it now with `/spades:quick`** / **Write a Scope with
      `/spades:scope`** / **Keep it as a Lead**.
    - Gate fails: **Write a Scope with `/spades:scope`** / **Keep it as a
