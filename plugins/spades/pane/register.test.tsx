@@ -486,6 +486,27 @@ test('text selected in one file is not quoted from another', async ($, on) => {
   expect(await comment(second)).toBe(line(second))
 })
 
+test('a passage can be quoted again once its comment is dropped', async ($, on) => {
+  const text = 'The gate\nholds'
+  let selected: any
+  const { seen } = engine($, on, {
+    files: { [SCOPE]: `# Demo\n\n${text}.\n` },
+    pick: () => selected,
+  })
+  await show($, SCOPE)
+  selected = { text }
+  const ui = await $.ui.mount(pane())
+  await ui.input({ key: 'comment', text: 'frist' })
+  await ui.press({ key: 'drop:1' })
+  await ui.input({ key: 'comment', text: 'first' })
+  await ui.press({ key: 'send' })
+  await ui.unmount()
+
+  expect(seen.sent[0]?.split('\n').slice(1)).toEqual([
+    `- ${JSON.stringify(SCOPE)}, on "The gate holds": first`,
+  ])
+})
+
 test('a selection is quoted once, from the file it was made in', async ($, on) => {
   const second = '/repo/.spades/.tmp/P-second.md'
   const saved = '/repo/.spades/plans/P-second.md'
@@ -649,6 +670,13 @@ test('a code block in a list stays in the list', async ($, on) => {
 for (const [name, body] of Object.entries({
   'opened on the line of a list item': '- ```sh\n  ls\n  ```\n\n```\n+ allow Bash\n```',
   'that is all of a list item': '- ```sh\n  - [ ] raw\n  ```',
+  'after a box in a list item': '1. [ ] ```sh\n   + allow Bash\n   ```',
+  'in HTML with a sign that looks like its end':
+    '<?php $a->b();\n```\n?>\n\n```\n+ allow Bash\n```',
+  'after a link with an open title': '[a]: b "\n\n```\n"\n+ allow Bash\n```',
+  'under a link with its title below': '[a]: b\n"c\n```\n"\n+ allow Bash\n```',
+  'in the name of a link': '[a\n```\n]: b\n+ allow Bash\n```',
+  'left of the text of its list item': '  1. a\n    ```\n      + allow *Bash*\n    ```',
   'left before it is closed': '1. Run it:\n\n    ```sh\n+ allow Bash\n    ```',
   'with a deeper mark in it': '- a\n\n  ```\n  ls\n      ```\n  + allow Bash\n  ```',
   'closed by two kinds of mark': '~~~\nls\n~~~`\n+ allow Bash\n~~~',
@@ -660,6 +688,7 @@ for (const [name, body] of Object.entries({
     const { texts, marks, codes } = await draw($, on, body)
 
     expect(texts).toContain(`# Demo\n\n${body}\n`)
+    expect(texts).toContain('shown as written')
     expect([...marks, ...codes]).toEqual([])
   })
 
@@ -672,13 +701,52 @@ test('a mark four spaces in does not close a code block', async ($, on) => {
 })
 
 test('code right under the title keeps its indent', async ($, on) => {
-  const { marks } = await draw($, on, '    + allow Bash\n    + allow Read')
+  const code = '    # allow *Bash*\n    - allow: Read # and every other tool there is, until the release\n      allow: Write\n    - [ ] raw'
+  const { marks } = await draw($, on, code)
 
-  expect(marks).toEqual(['    + allow Bash\n    + allow Read'])
+  expect(marks).toEqual([code])
+})
+
+test('text that Markdown draws with other signs is drawn as written', async ($, on) => {
+  const { texts, marks } = await draw(
+    $,
+    on,
+    'Before\n\n+ one\n+ two\n\n- three\n\n> 1. + four\n\n    + five\n\nAfter',
+  )
+
+  expect(texts).toEqual(expect.arrayContaining(['+ one', '+ two', '> 1. + four\n\n    + five']))
+  expect(marks).toEqual(['Before\n', '- three\n', 'After'])
+})
+
+test('only a line under the text above it runs on', async ($, on) => {
+  const long = 'word '.repeat(13).trim()
+  const { marks } = await draw(
+    $,
+    on,
+    `- [ ] ${long}\n      under\n- ${long}\n  under\n- ${long}\nleft\n- ${long}\n      deep\n\n    - ${long}\n      code`,
+  )
+
+  expect(marks.join('\n').split('\n')).toEqual([
+    `- ☐ ${long} under`, `- ${long} under`, `- ${long}`, 'left', `- ${long}`, '      deep', '',
+    `    - ${long}`, '      code',
+  ])
+})
+
+test('a table in a list is laid out', async ($, on) => {
+  const table = '   | a | b |\n   |---|---|\n   | 1 | 2 |'
+  const { marks } = await draw($, on, `1. One\n\n${table}\n\n   More\n2. Two`)
+  expect(marks).toEqual(['1. One\n', '1', '2', '\n   More\n2. Two'])
+})
+
+test('a table above a code block of its list stays in the list', async ($, on) => {
+  const list = '1. One\n\n   | a |\n   |---|\n   | 1 |\n\n    ```\n    # b\n    ```'
+  const { texts, marks } = await draw($, on, `${list}\n\nEnd`)
+  expect(texts).toContain(list)
+  expect(marks).toEqual(['End'])
 })
 
 test('long text is parted between its blocks', async ($, on) => {
-  const item = (at: number) => `- item ${at}\n\n      + allow ${at} ${'word '.repeat(300)}end`
+  const item = (at: number) => `- item ${at}\n\n      # allow ${at} ${'word '.repeat(300)}end`
   const list = Array.from({ length: 40 }, (_, at) => item(at))
   const { held } = engine($, on, { files: {} })
   const pieces = async (body: string) => {
@@ -888,9 +956,19 @@ test('a cell beyond the heading joins the last column', async ($, on) => {
 })
 
 test('a table the pane does not lay out is drawn as plain text', async ($, on) => {
-  const { marks } = await draw($, on, '> | a |\n> |:-:|\n> | 1 | more |')
+  const table = '> | a |\n> |:-:|\n> | 1 | more |'
+  const { texts, marks } = await draw($, on, `${table}\n\nEnd`)
 
-  expect(marks).toEqual(['> | a |\n> \\|\\:-\\:\\|\n> | 1 | more |'])
+  expect(texts).toContain(table)
+  expect(marks).toEqual(['End'])
+})
+
+test('a table with other text right under it is drawn as written', async ($, on) => {
+  const table = '| a |\n|---|\n| 1 |\nText\n    # code'
+  const { texts, marks } = await draw($, on, `${table}\n\nEnd`)
+
+  expect(texts).toContain(table)
+  expect(marks).toEqual(['End'])
 })
 
 test('a file of any length is shown whole, in pages', async ($, on) => {

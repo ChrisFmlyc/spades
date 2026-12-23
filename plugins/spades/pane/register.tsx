@@ -29,8 +29,8 @@ const current = atom({ plugin: 'spades', key: 'current' } as const, '', {
 })
 // The page of a file the person is on, and whether they see the file as written.
 // A file not named here is on its first page, laid out.
-const START = { path: '', page: 0, isWritten: false }
-const turned = atom({ plugin: 'spades', key: 'turned' } as const, START, {
+const FIRST = { path: '', page: 0, isWritten: false }
+const turned = atom({ plugin: 'spades', key: 'turned' } as const, FIRST, {
   shape: 'turned-2',
 })
 const comments = atom({ plugin: 'spades', key: 'comments' } as const, [], {
@@ -174,28 +174,50 @@ const detailsOf = (front: string, doc: Doc): string =>
 // Markdown draws the others, `inner`.
 type Kind = 'text' | 'html' | 'open' | 'code' | 'close' | 'inner'
 
-const LIST_MARKS = '(?:(?:[-*+]|\\d{1,9}[.)])[ \\t]+)'
+const LIST_MARK = '(?:[-*+]|\\d{1,9}[.)])[ \\t]+'
+const START = `^[\\s>]*(?:${LIST_MARK})*`
 const FENCE = '(`{3,}(?=[^`]*$)|~{3,})'
 const FENCED = new RegExp(`^([ \\t]*)${FENCE}`)
-const FENCED_IN_ITEM = new RegExp(`^\\s*${LIST_MARKS}+${FENCE}`)
-const HTML = new RegExp(
-  `^[\\s>]*${LIST_MARKS}*<(?:(!--)|(pre|script|style|textarea)\\b|([?!])|/?[a-z])`, 'i',
+const TAG = new RegExp(`${START}</?[a-z]`, 'i')
+const COMMENT = new RegExp(`${START}<!--`)
+// Markdown readers differ on where these end: a code block on the line of a list
+// item, HTML that can hold a blank line, and the title of a link's address when
+// it is not all on the address's line.
+const TITLE = '(?:"[^"]*"|\'[^\']*\'|\\([^()]*\\))'
+const UNSURE = new RegExp(
+  `^[\\s>]*(?:${LIST_MARK})+(?:\\[[ x]\\][ \\t]+)?${FENCE}|${START}(?:` +
+    '<(?:[?]|!(?!--)|(?:pre|script|style|textarea)(?=[\\s>]|$))' +
+    `|\\[[^\\]]*\\]:(?=[ \\t]*$|.*["'(])(?![ \\t]*[^\\s"'(]+[ \\t]+${TITLE}[ \\t]*$))`,
+  'i',
 )
 const isBlank = (line: string): boolean => /^[ \t]*$/.test(line)
+// Four spaces in, a line can be code.
+const isDeep = (line: string): boolean => /^(?: {4}| {0,3}\t)/.test(line)
 
-// What each line is, or nothing where Markdown may see another code block than
-// the pane does. Such a file is drawn as written, since `+ x` is a list outside a
-// code block and is drawn as `- x`.
+// Is a code block with this margin in a list item for every reader? The text of the
+// item starts at most three columns before it, and nothing above ends the item.
+const isInItem = (lines: string[], at: number, margin: string): boolean => {
+  let least = margin.length
+  for (const line of lines.slice(Math.max(0, at - 500), at).toReversed()) {
+    const text = /^ *(?:[-*+]|\d{1,9}[.)]) {1,4}(?=\S)/.exec(line)?.[0].length
+    if (text !== undefined && text <= least) return margin.length < text + 4
+    if (!isBlank(line)) least = Math.min(least, line.search(/[^ ]/))
+    if (least === 0) return false
+  }
+
+  return false
+}
+
+// What each line is, or nothing where Markdown readers may differ on it. Such a
+// file is drawn as written, since Markdown does not draw every sign of a text as
+// the file has it.
 const kindsOf = (lines: string[]): Kind[] | undefined => {
   const kinds: Kind[] = []
   let fence: { margin: string; mark: string } | undefined
-  // What ends the HTML a line is in: this text, or a blank line.
-  let end = ''
-  let isTag = false
-  // Whether HTML of several lines began in a list or in a tag, which can end it
-  // early.
-  let isUnsure = false
-  for (const line of lines) {
+  let [isTag, isComment] = [false, false]
+  for (const [at, line] of lines.entries()) {
+    // The name of a link's address, begun on a line above.
+    if (/^[^[]*\]:/.test(line)) return undefined
     if (fence !== undefined) {
       const { margin, mark } = fence
       const run = line.trim()
@@ -204,35 +226,37 @@ const kindsOf = (lines: string[]): Kind[] | undefined => {
         looksClosed &&
         run.replaceAll(mark.charAt(0), '') === '' &&
         /\S *$/.test(line) &&
-        (margin === '' ? /^ {0,3}\S/.test(line) : line.startsWith(margin + mark))
+        (margin === '' ? !isDeep(line) : line.startsWith(margin + mark))
       // At the left edge, a mark four spaces in is code. Elsewhere it depends on
       // the list, as does a line that stands left of the block.
-      const isCode = margin === '' && /^(?: {4}| {0,3}\t)/.test(line)
-      if (looksClosed && !isClosed && !isCode) return undefined
+      if (looksClosed && !isClosed && (margin !== '' || !isDeep(line))) return undefined
       if (!isBlank(line) && !line.startsWith(margin)) return undefined
-      if (margin !== '' && asText(line) !== line) return undefined
       kinds.push(margin !== '' ? 'inner' : isClosed ? 'close' : 'code')
       if (isClosed) fence = undefined
       continue
     }
-    if (end === '') {
-      const [html, comment, tag, other] = HTML.exec(line) ?? []
-      end = comment ? '-->' : tag ? `</${tag.toLowerCase()}>` : other ? '>' : ''
-      isUnsure ||= (isTag || !line.startsWith('<')) && !line.toLowerCase().includes(end)
-      isTag ||= html !== undefined && end === ''
+    if (isComment) {
+      kinds.push('html')
+      isComment = !line.includes('-->')
+      if (FENCED.test(line)) return undefined
+      continue
     }
-    const isHtml = isTag || end !== ''
-    if (FENCED_IN_ITEM.test(line)) return undefined
+    if (UNSURE.test(line)) return undefined
+    if (lines[at - 1]?.includes(']:') === true && /^[\s>]*["'(]/.test(line)) return undefined
+    const isNote = COMMENT.test(line)
+    isComment = isNote && !line.includes('-->')
+    // A list or a tag that a comment began in can end it early.
+    if (isComment && (isTag || !line.startsWith('<'))) return undefined
+    isTag ||= TAG.test(line)
     const [, margin = '', mark = ''] = FENCED.exec(line) ?? []
     if (mark !== '') {
-      if (isHtml || isUnsure) return undefined
+      if (isTag || (isDeep(line) && !isInItem(lines, at, margin))) return undefined
       fence = { margin, mark }
       kinds.push(margin === '' ? 'open' : 'inner')
       continue
     }
-    kinds.push(isHtml ? 'html' : 'text')
+    kinds.push(isTag || isNote ? 'html' : 'text')
     isTag &&= !isBlank(line)
-    if (line.toLowerCase().includes(end)) end = ''
   }
 
   return kinds
@@ -240,8 +264,8 @@ const kindsOf = (lines: string[]): Kind[] | undefined => {
 
 const withBox = (line: string): string =>
   line
-    .replace(/^([ \t]*)[-*] \[ \] /, '$1- ☐ ')
-    .replace(/^([ \t]*)[-*] \[[xX]\] /, '$1- ☑ ')
+    .replace(/^( {0,3})[-*] \[ \] /, '$1- ☐ ')
+    .replace(/^( {0,3})[-*] \[[xX]\] /, '$1- ☑ ')
 
 // The parts of a file in order: text, code blocks, and tables. Claude Code draws
 // a table for the whole window's width, so the pane draws its own.
@@ -268,12 +292,14 @@ const isRule = (line: string, columns: number): boolean => {
   return cells.length === columns && cells.every(cell => /^:?-+:?$/.test(cell))
 }
 
-// Claude Code leaves out the cells a row has beyond its heading. A table the
-// pane does not lay out, such as one in a quote, is kept from being one.
-const asText = (line: string): string =>
-  /^[\s>|:-]*$/.test(line) && line.includes('-')
-    ? line.replace(/[|:]/g, '\\$&')
-    : line
+// Would Markdown draw a sign of this line another way, or leave a part of it out?
+// It draws `+ x` as `- x`, and leaves out the cells a row has beyond its heading.
+// HTML four spaces in is code to some readers.
+const PLUS = new RegExp(`${START}[+](?:\\s|$)`)
+const isAltered = (line: string): boolean =>
+  PLUS.test(line) ||
+  (isDeep(line) && (TAG.test(line) || COMMENT.test(line))) ||
+  (/^[\s>|:-]*$/.test(line) && line.includes('-') && /[|:]/.test(line))
 
 // A file's lines are broken at the file's own width. The pane joins them back
 // into paragraphs, so that they wrap at the pane's width instead.
@@ -284,25 +310,55 @@ const startsBlock = (line: string): boolean =>
   )
 
 // May the line after this one belong to its paragraph? Not after a heading, a
-// quote, HTML, indented code or a line break the writer marked.
+// quote, HTML, a line that can be code or a line break the writer marked.
 const isOpenEnded = (line: string): boolean =>
-  line.trim() !== '' &&
-  !/^\s*(?:#{1,6}\s|[>|<])|(?: {2}|\\)$/.test(line) &&
-  (!/^(?: {4}|\t)/.test(line) || startsBlock(line))
+  !isBlank(line) &&
+  !isDeep(line) &&
+  !/^\s*(?:#{1,6}\s|[>|<]|(?:[-*+]|\d+[.)])(?: {5}|\s*\t))|(?: {2}|\\)$/.test(line)
 
-// Was `before` broken for want of room, rather than on purpose?
-const runsOn = (before: string, line: string): boolean =>
-  !startsBlock(line) &&
-  before.length + 1 + (line.trim().split(/\s/)[0] ?? '').length > WRAPPED
+// Was `before` broken for want of room, rather than on purpose? The next line then
+// stands under its text, or under what follows a box.
+const TEXT_START = new RegExp(`(${START})(\\[[ x]\\] +)?`, 'i')
+const runsOn = (before: string, line: string): boolean => {
+  const [above, below] = [before, line].map(one => one.replaceAll('\t', '    '))
+  const [, lead = '', box = ''] = TEXT_START.exec(above ?? '') ?? []
+  const past = (below ?? '').search(/\S/) - lead.length
 
+  return (
+    !startsBlock(line) &&
+    past >= 0 &&
+    past < Math.max(4, box.length + 1) &&
+    before.length + 1 + (line.trim().split(/\s/)[0] ?? '').length > WRAPPED
+  )
+}
+
+// Does a block start at this line whatever stands above it?
+const startsApart = (line: string, before: string): boolean =>
+  /^(?:[-*+]|#{1,6})[ \t]/.test(line) || (/^\S/.test(line) && isBlank(before))
+
+// Text is parted into its blocks, so that a page can end after any of them.
 const partsOf = (lines: string[], kinds: Kind[]): Part[] => {
   const parts: Part[] = []
   let text: string[] = []
+  let from = 0
   let cells = 0
   let isOpen = false
-  const addText = (): void => {
-    parts.push({ text: text.join('\n'), look: 'markdown' })
+  let rowsEnd = 0
+  // Where the lines off the left edge end, and the last code block among them.
+  let list = { end: 0, code: -1 }
+  const addText = (to: number): void => {
+    const whole = lines.slice(from, to)
+    const isPlain =
+      whole.some((line, at) => kinds[from + at] !== 'inner' && isAltered(line)) ||
+      text.join('\n').length >= PAGE
+    if (text.length > 0)
+      parts.push(
+        isPlain
+          ? { text: whole.join('\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd(), look: 'plain' }
+          : { text: text.join('\n'), look: 'markdown' },
+      )
     text = []
+    from = to
   }
   // Where the lines of one kind that begin at `at` end.
   const after = (at: number, isOne: (line: string, kind?: Kind) => boolean): number => {
@@ -311,7 +367,8 @@ const partsOf = (lines: string[], kinds: Kind[]): Part[] => {
 
     return end
   }
-  const isRow = (line: string, kind?: Kind): boolean => kind === 'text' && line.includes('|')
+  const isRow = (line: string, kind?: Kind): boolean =>
+    kind === 'text' && line.includes('|') && !isDeep(line)
   let at = 0
   while (at < lines.length) {
     const line = lines[at] ?? ''
@@ -319,30 +376,44 @@ const partsOf = (lines: string[], kinds: Kind[]): Part[] => {
       const end = after(at + 1, (_, kind) => kind === 'code')
       const code = lines.slice(at + 1, end)
       const info = line.replace(/^(`+|~+)/, '').trim()
-      addText()
+      addText(at)
       // Long words after the mark go into the block, where they can be cut.
       parts.push(info.length > 200 ? { info: '', code: [info, ...code] } : { info, code })
       isOpen = false
       at = kinds[end] === 'close' ? end + 1 : end
+      from = at
       continue
     }
-    // The pane lays out a table at the left edge. One in a list stays text.
-    const head = isRow(line, kinds[at]) && /^\S/.test(line) ? cellsOf(line) : []
+    const under = lines[at + 1] ?? ''
+    const head = at >= rowsEnd && isRow(line, kinds[at]) ? cellsOf(line) : []
+    const isHeaded =
+      head.length > 0 && isRow(under, kinds[at + 1]) && isRule(under, head.length)
+    const end = isHeaded ? after(at + 2, isRow) : at
+    if (isHeaded) rowsEnd = end
+    if (isHeaded && at >= list.end) {
+      const listEnd = after(at, one => !/^\S/.test(one))
+      list = { end: listEnd, code: kinds.lastIndexOf('inner', listEnd) }
+    }
+    // Other text right under a table is a row of it to some readers. And a table
+    // ends the list it is in, so not where a code block of the list follows.
     const isTable =
-      head.length > 0 && kinds[at + 1] === 'text' && isRule(lines[at + 1] ?? '', head.length)
+      isHeaded &&
+      (end >= lines.length || kinds[end] === 'open' ||
+        /^ *$/.test(lines[end] ?? '') || startsApart(lines[end] ?? '', 'a row')) &&
+      (/^\S/.test(line) || list.code < at)
     if (!isTable) {
       const isText = kinds[at] === 'text'
       if (isText && isOpen && runsOn(lines[at - 1] ?? '', line)) {
         text.push(`${text.pop()} ${line.trim()}`)
         isOpen = !/(?: {2}|\\)$/.test(line)
       } else {
+        if (isText && startsApart(line, lines[at - 1] ?? '')) addText(at)
         text.push(isText ? withBox(line) : line)
         isOpen = isText && isOpenEnded(line)
       }
       at += 1
       continue
     }
-    const end = after(at + 2, isRow)
     cells += head.length * (end - at)
     const rows =
       cells > MAX_CELLS
@@ -354,17 +425,18 @@ const partsOf = (lines: string[], kinds: Kind[]): Part[] => {
                 : (row[column] ?? ''),
             ),
           )
-    addText()
+    addText(at)
     if (cells > MAX_CELLS || [head, ...rows].some(row => rowSize(head, row) > PAGE / 2))
       // As written.
       parts.push({ info: '', code: lines.slice(at, end) })
     else parts.push({ head, rows })
     isOpen = false
     at = end
+    from = at
   }
-  addText()
+  addText(at)
 
-  return parts.filter(part => !('text' in part) || part.text.trim() !== '')
+  return parts
 }
 
 // What a row takes of a page. In a table too wide for the pane, the heading is
@@ -373,7 +445,7 @@ const rowSize = (head: string[], row: string[]): number =>
   row.reduce((all, cell, at) => all + 10 + cell.length + (head[at] ?? '').length, 0)
 
 const sizeOf = (part: Part): number => {
-  if ('text' in part) return 10 + part.text.length
+  if ('text' in part) return 1 + part.text.length
   if ('code' in part)
     return part.code.reduce((all, line) => all + 1 + line.length, 10 + part.info.length)
 
@@ -408,31 +480,15 @@ const groupedLines = (lines: string[], room: number): string[][] =>
     room,
   )
 
-// Text longer than a page, parted at the left edge where a list item or a heading
-// starts, or after a blank line. Every block above has ended there. A block that
-// is too long itself, or text with HTML that a cut could part, stays as written.
-const cutText = ({ text, look }: Prose): Prose[] => {
-  const asLines = (all: string): Prose[] =>
-    groupedLines(all.split('\n'), PAGE - 10).map(some => ({
-      text: some.join('\n'),
-      look: look === 'dim' ? 'dim' : 'plain',
-    }))
-  const blocks = text.split(/\n(?=(?:[-*+]|\d{1,9}[.)]|#{1,6})[ \t])|(?<=\n[ \t]*)\n(?=\S)/)
-  const isSplit = blocks.some(block =>
-    /<(?:[!?]|(?:pre|script|style|textarea)\b)/i.test(block.replace(/<!--[\s\S]*?-->/g, '')),
-  )
-  if (look !== 'markdown' || isSplit) return asLines(text)
-
-  return grouped(blocks, block => block.length + 1, PAGE - 10).flatMap(some =>
-    some.join('\n').length > PAGE - 10 ? asLines(some.join('\n')) : [{ text: some.join('\n'), look }],
-  )
-}
-
 // A part longer than a page, in pieces that each fit one. Each piece of a table
 // keeps the heading.
 const cut = (part: Part): Part[] => {
   if (sizeOf(part) <= PAGE) return [part]
-  if ('text' in part) return cutText(part)
+  if ('text' in part)
+    return groupedLines(part.text.split('\n'), PAGE - 1).map(some => ({
+      ...part,
+      text: some.join('\n'),
+    }))
   if ('code' in part)
     return groupedLines(part.code, PAGE - sizeOf({ ...part, code: [] })).map((code, at) => ({
       ...part,
@@ -491,11 +547,7 @@ type Piece =
   | (Table & { widths: number[] })
 
 const pieceOf = (part: Part, room: number): Piece => {
-  if ('text' in part)
-    return part.look === 'markdown'
-      ? { ...part, text: part.text.split('\n').map(asText).join('\n') }
-      : part
-  if ('code' in part) return part
+  if ('text' in part || 'code' in part) return part
   const { head, rows, isMore } = part
   const widths = widthsOf([head, ...rows], room)
   if (widths !== undefined) return { ...part, widths }
@@ -539,9 +591,24 @@ const isWhole = (doc: Doc, pieces: Piece[]): boolean => {
   )
 }
 
+// The blocks of a text in one piece again, less blank ones.
+const joined = (parts: Part[]): Part[] => {
+  const all: Part[] = []
+  for (const part of parts) {
+    const last = all.at(-1)
+    const isOne =
+      last !== undefined && 'text' in last && last.look === 'markdown' &&
+      'text' in part && part.look === 'markdown'
+    if (isOne) all.splice(-1, 1, { ...last, text: `${last.text}\n${part.text}` })
+    else all.push(part)
+  }
+
+  return all.filter(part => !('text' in part) || part.text.trim() !== '')
+}
+
 const paged = (parts: Part[], room: number): Piece[][] =>
   grouped(parts.flatMap(cut), sizeOf, PAGE).map(page =>
-    page.map(part => pieceOf(part, room)),
+    joined(page).map(part => pieceOf(part, room)),
   )
 
 const written = (doc: Doc, room: number): Piece[][] =>
@@ -551,7 +618,9 @@ const written = (doc: Doc, room: number): Piece[][] =>
 export const checked = (doc: Doc, pages: Piece[][], room: number): Piece[][] =>
   isWhole(doc, pages.flat()) ? pages : written(doc, room)
 
-const layOut = (doc: Doc, room: number, isWritten: boolean): Piece[][] => {
+type Layout = { pages: Piece[][]; isLaidOut: boolean }
+
+const layOut = (doc: Doc, room: number, isWritten: boolean): Layout => {
   const { front, rest } = split(doc.text)
   const { line, name } = headingOf(rest)
   const body = (name === doc.title ? rest.slice(line.length) : rest)
@@ -559,25 +628,28 @@ const layOut = (doc: Doc, room: number, isWritten: boolean): Piece[][] => {
     .trimEnd()
     .split('\n')
   const kinds = kindsOf(body)
-  if (isWritten || kinds === undefined) return written(doc, room)
+  if (isWritten || kinds === undefined) return { pages: written(doc, room), isLaidOut: false }
   const details = detailsOf(front, doc)
   const above: Part[] = details === '' ? [] : [{ text: details, look: 'dim' }]
 
-  return checked(doc, paged([...above, ...partsOf(body, kinds)], room), room)
+  const laidOut = paged([...above, ...partsOf(body, kinds)], room)
+  const pages = checked(doc, laidOut, room)
+
+  return { pages, isLaidOut: pages === laidOut }
 }
 
 // The last file laid out: the pane is drawn again far more often than its file
 // or its width changes.
-let laid: { doc: Doc; room: number; isWritten: boolean; pages: Piece[][] } | undefined
+let laid: (Layout & { doc: Doc; room: number; isWritten: boolean }) | undefined
 
-const pagesOf = (doc: Doc, room: number, isWritten: boolean): Piece[][] => {
+const layoutOf = (doc: Doc, room: number, isWritten: boolean): Layout => {
   const isSame =
     laid?.doc.path === doc.path && laid.doc.text === doc.text &&
     laid.room === room && laid.isWritten === isWritten
   if (laid === undefined || !isSame)
-    laid = { doc, room, isWritten, pages: layOut(doc, room, isWritten) }
+    laid = { doc, room, isWritten, ...layOut(doc, room, isWritten) }
 
-  return laid.pages
+  return laid
 }
 
 // The entry a file takes the place of: its own, or that of the draft it was
@@ -707,7 +779,7 @@ const place = async ($: EngineInterface, path: string): Promise<string> => {
     ...list.filter(one => one.path === path),
   ])
   await turnTo($, path)
-  await update($, turned, () => ({ ...START, path }))
+  await update($, turned, () => ({ ...FIRST, path }))
   seat = ''
   await update($, shows, now => now + 1)
   const opened = await $.ui.open({ id: PANE, title: 'SPADES', columns: 90 })
@@ -743,6 +815,8 @@ const show = async ($: EngineInterface, path: string): Promise<string> => {
 
 const plain = (text: string): string =>
   text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase()
+
+const asQuote = (picked: string): string => picked.replace(/\s+/g, ' ')
 
 // Is a selection made of the file's words? The pane may draw them in another
 // order, in a wide table for one, and numbers a list by itself.
@@ -852,8 +926,8 @@ export const register: Register = on => {
       )
 
     // Less the padding of the pane and of the part that scrolls.
-    const { isWritten, page: wantedPage } = at.path === doc.path ? at : START
-    const pages = pagesOf(doc, e.props.bodyColumns - 5, isWritten)
+    const { isWritten, page: wantedPage } = at.path === doc.path ? at : FIRST
+    const { pages, isLaidOut } = layoutOf(doc, e.props.bodyColumns - 5, isWritten)
     const page = Math.min(wantedPage, pages.length - 1)
     const turn = (to: number, label: string) => (
       <Button
@@ -956,16 +1030,20 @@ export const register: Register = on => {
           <Text dimColor>
             {[doc.kind, doc.status, nameOf(doc.path)].filter(Boolean).join(' · ')}
           </Text>
-          <Button
-            key="written"
-            plain
-            dimColor
-            onPress={() =>
-              update($, turned, () => ({ path: doc.path, page: 0, isWritten: !isWritten }))
-            }
-          >
-            {isWritten ? 'Formatted' : 'As written'}
-          </Button>
+          {isWritten || isLaidOut ? (
+            <Button
+              key="written"
+              plain
+              dimColor
+              onPress={() =>
+                update($, turned, () => ({ path: doc.path, page: 0, isWritten: !isWritten }))
+              }
+            >
+              {isWritten ? 'Formatted' : 'As written'}
+            </Button>
+          ) : (
+            <Text dimColor>shown as written</Text>
+          )}
         </Box>
         <Box
           key={`body:${doc.path}:${doc.title}:${page}:${isWritten}`}
@@ -989,9 +1067,11 @@ export const register: Register = on => {
               key={`drop:${one.id}`}
               plain
               dimColor
-              onPress={() =>
-                update($, comments, now => now.filter(c => c.id !== one.id))
-              }
+              onPress={async () => {
+                // Its passage is still selected, and can be quoted again.
+                if (one.quote === asQuote(kept.text)) kept = { text: '', path: '' }
+                await update($, comments, now => now.filter(c => c.id !== one.id))
+              }}
             >
               x
             </Button>
@@ -1029,7 +1109,7 @@ export const register: Register = on => {
                 {
                   id: Math.max(0, ...now.map(c => c.id)) + 1,
                   path: doc.path,
-                  quote: isHere ? picked.replace(/\s+/g, ' ') : '',
+                  quote: isHere ? asQuote(picked) : '',
                   text,
                 },
               ])

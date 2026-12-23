@@ -152,15 +152,19 @@ check_tree() {
     fi
 
     # Spaces of any kind, line ends (kept as \001) and comments may stand before
-    # the name.
-    local end=$'\001'
+    # the name, which a call can also take from a variable.
+    local end=$'\001' source
+    source=$(LC_ALL=C sed $'s/\xe2\x80[\xa8\xa9]/\\\n/g' "$root/pane/register.tsx" |
+        LC_ALL=C tr '\r\n' '\001\001' | LC_ALL=C tr '\200-\377' '[ *]')
     local gap="[[:space:]$end]|/\*([^*]|\*+[^*/])*\*+/|//[^$end]*$end"
     while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$ALLOWED_IMPORTS" || problem "register.tsx imports $line"
-    done < <(LC_ALL=C sed $'s/\xe2\x80[\xa8\xa9]/\\\n/g' "$root/pane/register.tsx" |
-        LC_ALL=C tr '\r\n' '\001\001' | LC_ALL=C tr '\200-\377' '[ *]' |
+    done < <(printf '%s\n' "$source" |
         grep -oE "(from|import|require)($gap|\()*['\"\`][^'\"\`]*" |
         sed -E "s/^.*['\"\`]//" | sort -u)
+    if printf '%s\n' "$source" | grep -qE "(^|[^[:alnum:]_$])(import|require)($gap)*\("; then
+        problem "register.tsx loads code while it runs"
+    fi
 
     while IFS= read -r line; do
         [ -z "$line" ] || problem "$line is not Markdown, a template or a manifest"
@@ -284,6 +288,8 @@ plant() { echo "import { z } from '../scripts/lint/frontmatter.ts'" >> pane/regi
 self_test other-code 'imports ../scripts/lint/frontmatter.ts'
 plant() { in_hook "await import('zod')"; }
 self_test dynamic-import 'imports zod'
+plant() { in_hook "const at = 'zod'; await import /* x */ (at)"; }
+self_test variable-import 'loads code while it runs'
 plant() { echo '{"dependencies":{"zod":"4"}}' > pane/package.json; }
 self_test package-file 'pane/package.json is not a file'
 plant() { echo '{ "modules": ["./register.tsx", "./other.tsx"] }' > pane/hooks.json; }
