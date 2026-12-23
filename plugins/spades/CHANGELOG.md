@@ -18,8 +18,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   comments to Claude. Paragraphs and tables are laid out to the pane's width.
   A file of any length shows in full, with pages when it is very long. The
   pane compares what it laid out with the file, and draws a file as written
-  when any of it is missing. An *As written* button shows any file's exact
-  characters. `show` runs without a permission prompt unless one
+  when any of it is missing, or when Markdown may place a code block in it
+  elsewhere. An *As written* button shows any file with every mark. `show` runs without a permission prompt unless one
   of the person's rules or hooks asks.
 - The sentence and line counts are gone from the Scope, Plan, evaluation,
   Objective, Project, learning, Lead and research formats, and the Leads board

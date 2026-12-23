@@ -401,8 +401,8 @@ the chat, and SPADES asks its questions in the chat.
 - **Tabs** along the top hold the last five files.
 - **Files of any length** show in full. A very long one has pages, with
   *Next page* and *Previous page* under the text.
-- ***As written***, beside the file's name, shows its exact characters.
-  *Formatted* goes back.
+- ***As written***, beside the file's name, shows its text with every mark, and
+  `�` for a character that Claude Code cannot draw. *Formatted* goes back.
 - **To comment,** select text in the pane, type a comment and press Enter,
   then press *Send 1 comment to Claude*. While SPADES is asking something,
   type the change into the question instead.
