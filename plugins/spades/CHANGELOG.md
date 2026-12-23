@@ -8,6 +8,19 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.19.1] — 2026-12-23
+
+- **Patch**: Record the verified shipment of
+  P-ship-the-review-pane-68SN: mark the Plan shipped and
+  S-show-review-text-in-the-claude-code-pane done, and retain the loop's
+  review, merge and deploy audit. Add the learning that a view people
+  approve from draws the file's own characters and is checked against a
+  real parser from its first task. Record the Leads
+  L-pane-pairs-draft-with-wrong-record-ostx and
+  L-tracked-scratch-file-escapes-ignore-rule-WfiX, and a second sighting
+  of L-spades-root-ignore-rules-missing-LSEp.
+- Skills bumped: none.
+
 ## [6.19.0] — 2026-12-23
 
 - **Minor**: In Claude Code, `review_format: cli` shows review text in a

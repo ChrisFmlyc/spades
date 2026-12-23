@@ -1,5 +1,5 @@
 {
   "name": "spades",
-  "version": "6.19.0",
+  "version": "6.19.1",
   "description": "SPADES Framework v2 \u2014 a human-AI operating model for engineering teams. Six-phase loop (Scope, Plan, Approve, Deliver, Evaluate, Ship) over a Project layer, with pluggable backends (Linear MCP, local filesystem, extensible to Notion/Confluence/other). 24 plugin-namespaced skills, four reviewer-persona subagents, a diff-reviewer subagent and a researcher subagent. Markdown throughout. No external setup."
 }

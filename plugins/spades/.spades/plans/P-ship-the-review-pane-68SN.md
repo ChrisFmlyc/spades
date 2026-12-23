@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: shipping
+status: shipped
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -455,3 +455,19 @@ Other risks:
 - 2026-12-23: Leads checked — source: evaluate; result: L-lint-wrappers-need-node-type-stripping-xU3s (already recorded; covers the verdicts on 9469b5a and 43be717; its GitHub comment is verified).
 - 2026-12-23: Ship phase started — deliverable_type: code — "The review pane for CLI mode, plugin 6.19.0".
 - 2026-12-23: PR opened: https://github.com/ChrisFmlyc/spades/pull/161.
+- 2026-12-23: Loop — rework after post-evaluation re-check: QR — a file the pane could not draw left it stuck on a message (F56). Fixed as one review finding, with the six smaller points of the same reviews.
+- 2026-12-23: Diff review findings answered — QR F56 and F57 fixed: 1727141; QS F44 to F46 fixed: 1727141; QR F58 and QS F47 to F49 recorded: L-pane-pairs-draft-with-wrong-record-ostx.
+- 2026-12-23: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/161 (5 rounds). 10 threads, all resolved. One was closed on the loop's answer while CodeRabbit still asked for more: a check that git does not already track a draft's path (`docs/FRAMEWORK.md § CLI review pane`, step 1).
+- 2026-12-23: Loop — post-evaluation re-check at 1727141: 16 commits since 43be717.
+    - C6: SkillSpector on every changed skill: no score is higher than before this Plan
+    - C7: Evals at cc57826, 21 of 21 runs pass, $7.01 (`evals/results/2026-12-23T20-32-05-006Z`); only `pane/register.tsx` and its tests changed after that
+    - Q : Pane tests 144 of 144; all 9 lints pass; each of 84 planted bugs is caught; 1,128 real files and 81,200 random ones are drawn right
+    - QR: AI (`review-diff`, subagent-dispatch, 43be717..cc57826, then cc57826..1727141) — PASS (0 important, 0 nit, 1 pre-existing; ids to F58)
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 43be717..cc57826, then cc57826..1727141) — PASS (0 important, 1 nit, 2 pre-existing; ids to F49)
+    - QL and QH: not asked of the human again. `pane/register.tsx` changed after their sign-off; the `show` tool's permission check and `.github/` did not, and neither did the layout of the pane. The human's standing instruction for this repository is to merge once the PR is clean.
+- 2026-12-23: Loop — ship PR squash-merged: 73716f93ed1fb06153fcd56e956ef5e763fe877b.
+- 2026-12-23: Loop — deploy: not configured.
+- 2026-12-23: Loop — learning captured: .spades/learnings/2026-12-23-draw-a-file-yourself-when-people-approve-from-it.md.
+- 2026-12-23: Leads checked — source: evaluate; result: L-pane-pairs-draft-with-wrong-record-ostx (captured at the post-evaluation re-check; its GitHub issue is verified).
+- 2026-12-23: Leads checked — source: learn; result: L-tracked-scratch-file-escapes-ignore-rule-WfiX (captured), L-spades-root-ignore-rules-missing-LSEp (sighting added); both GitHub writes are verified.
+- 2026-12-23: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/161. Merge: 73716f93ed1fb06153fcd56e956ef5e763fe877b. Merged by: ChrisFmlyc.
