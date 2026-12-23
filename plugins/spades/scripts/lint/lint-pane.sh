@@ -151,11 +151,14 @@ check_tree() {
             jq -r '[.. | objects | .errors? // empty | .[] | .message] | join("; ")' 2>/dev/null || true)"
     fi
 
+    # Spaces, line ends (kept as \001) and comments may stand before the name.
+    local end=$'\001'
+    local gap="[[:space:]$end]|/\*([^*]|\*+[^*/])*\*+/|//[^$end]*$end"
     while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$ALLOWED_IMPORTS" || problem "register.tsx imports $line"
-    done < <(tr '\n' ' ' < "$root/pane/register.tsx" |
-        grep -oE "(from|import|require)[[:space:]]*\(?[[:space:]]*['\"\`][^'\"\`]*" |
-        sed -E "s/^[^'\"\`]*['\"\`]//" | sort -u)
+    done < <(tr '\n' '\001' < "$root/pane/register.tsx" |
+        grep -oE "(from|import|require)($gap|\()*['\"\`][^'\"\`]*" |
+        sed -E "s/^.*['\"\`]//" | sort -u)
 
     while IFS= read -r line; do
         [ -z "$line" ] || problem "$line is not Markdown, a template or a manifest"
@@ -267,6 +270,8 @@ plant() { echo "import { z } from 'zod'" >> pane/register.tsx; }
 self_test dependency 'imports zod'
 plant() { printf "import { z } from\n  'zod'\n" >> pane/register.tsx; }
 self_test broken-import 'imports zod'
+plant() { printf "import { z } from /* '../a' */ // b\n  'zod'\n" >> pane/register.tsx; }
+self_test commented-import 'imports zod'
 plant() { echo "import { z } from '../scripts/lint/frontmatter.ts'" >> pane/register.tsx; }
 self_test other-code 'imports ../scripts/lint/frontmatter.ts'
 plant() { in_hook "await import('zod')"; }

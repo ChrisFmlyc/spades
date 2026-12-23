@@ -412,6 +412,36 @@ test('a selection that runs over ticked items is quoted', async ($, on) => {
   expect(seen.sent[0]).toMatch(/on "☑ Single concern - ☑ One file": which file/)
 })
 
+test('a quote does not depend on how the pane lays the text out', async ($, on) => {
+  const names = Array.from({ length: 8 }, (_, at) => `Heading1234${at}`)
+  const table = [names, names.map(() => '---'), names.map((_, at) => `cell${at}`)]
+    .map(row => `| ${row.join(' | ')} |`)
+    .join('\n')
+  let selected: any
+  const { seen } = engine($, on, {
+    files: {
+      [SCOPE]: `---\ndepends_on: []\nstatus: draft\ndelivery: ai\n---\n# Demo\n\n${table}\n\n9. ninth\n`,
+    },
+  })
+  on('ui.selection', () => ({ value: selected }))
+  await show($, SCOPE)
+  const quoted = async (text: string, more: object = {}) => {
+    selected = { text, ...more }
+    const ui = await $.ui.mount(pane())
+    await ui.input({ key: 'comment', text: 'why' })
+    await ui.press({ key: 'send' })
+    await ui.unmount()
+
+    return seen.sent.at(-1)?.includes(`on ${JSON.stringify(text)}: why`)
+  }
+  expect(await quoted('Heading12343: cell3')).toBe(true)
+  expect(await quoted('depends on: [] · delivery: ai')).toBe(true)
+  expect(await quoted('eading12343: cel')).toBe(true)
+  expect(await quoted('8. ninth')).toBe(true)
+  expect(await quoted('words from the chat')).toBe(false)
+  expect(await quoted('ninth', { requestId: 'row-1' })).toBe(false)
+})
+
 test('comments that did not reach Claude stay in the pane', async ($, on) => {
   let answer = () => ({ drop: 'a Stop stands' }) as any
   engine($, on, { files: { [SCOPE]: TEXT }, submit: () => answer() })
@@ -597,6 +627,12 @@ test('code stays as written, and a control character is marked', async ($, on) =
   expect(marks).toEqual(['\n- ☐ box \uFFFD[31mred'])
 })
 
+test('a character Claude Code refuses to draw is marked', async ($, on) => {
+  const { marks } = await draw($, on, 'one \u{10EEEE} two \u2800\u0305 three \u2800 four')
+
+  expect(marks).toEqual(['one \uFFFD two \uFFFD\u0305 three \u2800 four'])
+})
+
 test('no part of a file is left out', async ($, on) => {
   engine($, on, {
     files: {
@@ -713,6 +749,36 @@ test('a file of any length is shown whole, in pages', async ($, on) => {
   await show($, SCOPE)
   expect(await words($, /^Page /)).toBe(labels[0])
 })
+
+// Claude Code draws 100,000 characters of a tree, a Box's key among them, and
+// refuses one of more than 20,000 elements and texts.
+const many = (count: number, part: string) => part.repeat(count)
+const dense = {
+  'blank rows': `||\n|-|\n${many(3980, '|\n')}`,
+  'blank wide rows': `|${many(40, '|')}\n|${many(40, '-|')}\n${many(150, '|\n')}`,
+  'one-letter cells': `|a|b|c|\n|-|-|-|\n${many(1500, '|x|y|z|\n')}`,
+  'small tables': many(900, '|a|\n|-|\n\n'),
+  'small code blocks': many(2500, '```\n```\n\n'),
+  'short lines': many(5000, 'a\n\n'),
+}
+for (const [name, body] of Object.entries(dense))
+  test(`a page of ${name} is small enough to be drawn whole`, async ($, on) => {
+    engine($, on, { files: { [SCOPE]: `# Demo\n\n${body}\n\nLast words.\n` } })
+    expect(await show($, SCOPE)).toMatch(/^Shown/)
+
+    const ui = await $.ui.mount(pane())
+    for (let isMore = true; isMore; ) {
+      const all: any[] = await ui.findAll({})
+      const texts = all.filter(one => one.type !== 'Box')
+      const size = [...texts.map(one => one.text ?? ''), ...all.map(one => one.key ?? '')]
+      expect(size.join('').length).toBeLessThan(100_000)
+      expect(all.length + texts.length).toBeLessThan(20_000)
+      isMore = (await ui.find({ key: 'page:Next page' })) !== undefined
+      if (isMore) await ui.press({ key: 'page:Next page' })
+    }
+    expect((await ui.findAll({ type: 'Markdown' })).at(-1)?.text).toMatch(/Last words\.$/)
+    await ui.unmount()
+  })
 
 test('a table that would lay out as millions of cells is drawn as written', async ($, on) => {
   const table = [`|${'a|'.repeat(1000)}`, `|${'-|'.repeat(1000)}`, ...Array(9000).fill('|')]

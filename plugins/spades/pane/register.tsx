@@ -112,11 +112,12 @@ const headingOf = (rest: string): { line: string; name: string } => {
 }
 
 const parse = (path: string, source: string): Doc => {
-  // A drawing with a control character in it is refused, but for tab and newline.
+  // Claude Code refuses a drawing that holds a control character, but for tab and
+  // newline, or one of the characters it places its own pictures with.
   const text = source
     .replace(/^\uFEFF/, '')
     .replace(/\r\n?/g, '\n')
-    .replace(/[^\P{Cc}\t\n]/gu, '\uFFFD')
+    .replace(/[^\P{Cc}\t\n]|\u{10EEEE}|\u2800(?=\p{M})/gu, '\uFFFD')
   const { front, rest } = split(text)
   const above = (value: string): string => (value.length > MAX_ABOVE ? '' : value)
 
@@ -637,6 +638,17 @@ const show = async ($: EngineInterface, path: string): Promise<string> => {
 const plain = (text: string): string =>
   text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase()
 
+// Is a selection made of the file's words? The pane may draw them in another
+// order, in a wide table for one, and numbers a list by itself.
+const isFrom = (doc: Doc, picked: string): boolean => {
+  const [words, text] = [plain(picked), plain(doc.text)]
+
+  return (
+    words !== '' &&
+    words.split(' ').every(word => text.includes(word) || /^\d+$/.test(word))
+  )
+}
+
 // Paths and quotes are written as JSON strings, so the text of a file cannot end
 // its quote and read as the person's own words.
 const asPrompt = (list: readonly Comment[]): string =>
@@ -747,18 +759,20 @@ export const register: Register = on => {
       </Button>
     )
 
-    const draw = (piece: Piece, key: string) => {
+    // Claude Code draws the first 100,000 characters of a tree and counts the key
+    // of a Box as well as its text, so no part of the file carries a key.
+    const draw = (piece: Piece) => {
       if ('text' in piece)
         return piece.look === 'markdown' ? (
-          <Markdown key={key} text={piece.text} />
+          <Markdown text={piece.text} />
         ) : (
-          <Box key={key} marginBottom={1}>
+          <Box marginBottom={1}>
             <Text dimColor={piece.look === 'dim'}>{piece.text}</Text>
           </Box>
         )
       if ('code' in piece)
         return (
-          <Box key={key} flexDirection="column" marginBottom={1}>
+          <Box flexDirection="column" marginBottom={1}>
             {piece.info !== '' && !piece.isMore && <Text dimColor>{piece.info}</Text>}
             <Code
               source={piece.code.join('\n')}
@@ -768,10 +782,9 @@ export const register: Register = on => {
         )
       if ('list' in piece)
         return (
-          <Box key={key} flexDirection="column" rowGap={1} marginY={1}>
-            {piece.list.map((row, at) => (
+          <Box flexDirection="column" rowGap={1} marginY={1}>
+            {piece.list.map(row => (
               <Markdown
-                key={`${key}:${at}`}
                 text={row.map(({ name, cell }) => `- **${name}:** ${cell}`).join('\n')}
               />
             ))}
@@ -783,10 +796,10 @@ export const register: Register = on => {
       )
 
       return (
-        <Box key={key} flexDirection="column" marginY={1}>
+        <Box flexDirection="column" marginY={1}>
           <Box columnGap={GAP}>
             {head.map((name, column) => (
-              <Box key={`${key}:head:${column}`} width={widths[column] ?? 1} flexShrink={0}>
+              <Box width={widths[column] ?? 1} flexShrink={0}>
                 <Text bold>{name || ' '}</Text>
               </Box>
             ))}
@@ -795,14 +808,10 @@ export const register: Register = on => {
             {'─'.repeat(widths.reduce((all, one) => all + one + GAP, -GAP))}
           </Text>
           <Box flexDirection="column" rowGap={isTight ? 0 : 1}>
-            {rows.map((row, at) => (
-              <Box key={`${key}:${at}`} columnGap={GAP}>
+            {rows.map(row => (
+              <Box columnGap={GAP}>
                 {row.map((cell, column) => (
-                  <Box
-                    key={`${key}:${at}:${column}`}
-                    width={widths[column] ?? 1}
-                    flexShrink={0}
-                  >
+                  <Box width={widths[column] ?? 1} flexShrink={0}>
                     {cell === '' ? <Text> </Text> : <Markdown text={cell} />}
                   </Box>
                 ))}
@@ -842,7 +851,7 @@ export const register: Register = on => {
           paddingRight={3}
           marginY={1}
         >
-          {(pages[page] ?? []).map((piece, at) => draw(piece, `piece:${at}`))}
+          {(pages[page] ?? []).map(draw)}
         </Box>
         {pages.length > 1 && (
           <Box columnGap={2} marginBottom={1}>
@@ -888,9 +897,9 @@ export const register: Register = on => {
             onSubmit={async value => {
               const text = value.trim()
               if (text === '') return
-              const picked = (await $.ui.selection())?.text.trim() ?? ''
-              const isHere =
-                picked !== '' && plain(withBoxes(doc.text)).includes(plain(picked))
+              const selected = await $.ui.selection()
+              const picked = selected?.text.trim() ?? ''
+              const isHere = selected?.requestId === undefined && isFrom(doc, picked)
               await update($, comments, now => [
                 ...now,
                 {
