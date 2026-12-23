@@ -83,9 +83,7 @@ for. Link code, docs, or prior issues where helpful.
    choose a slug that reads well (`onboarding-must-be-idempotent`).
    CLI mode shows the draft in the CLI review pane before the
    correction question; HTML mode presents it on the page written at
-   Step 4. The CLI draft can hold private detail, so before writing it make
-   sure `.spades/.tmp/.gitignore` holds the line `*`. Git then ignores
-   the whole folder, with or without SPADES setup.
+   Step 4.
 3. **Classify** — ask:
    - **Public-safe — commit to `.spades/learnings/`** — fine in a
      public fork.

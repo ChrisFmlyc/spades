@@ -2094,6 +2094,9 @@ Every skill shows long text in CLI mode in these steps:
    `.spades/.tmp/S-add-ai-helper-bot.md`, `.spades/.tmp/INTENT.md`. A view or
    a results table goes to the path in `.spades/.tmp/` that its skill names,
    and any other text to `.spades/.tmp/<topic>.md`.
+   Text there can hold private detail, so before writing in that folder
+   make sure `.spades/.tmp/.gitignore` holds the line `*`. Git then ignores
+   the whole folder, with or without the rule `/spades:setup` adds.
    A draft is the Markdown as it will be saved, frontmatter included.
 2. **Show the file** with the harness's tool for it (§ Asking in each
    harness). The tool answers whether the person can see it.
