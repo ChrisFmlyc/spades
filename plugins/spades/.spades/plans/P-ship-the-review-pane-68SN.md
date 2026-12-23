@@ -4,12 +4,12 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Ship the review pane
@@ -218,3 +218,9 @@ Other risks:
 - 2026-12-22: Evaluation — verdict: PARTIAL. Evaluated revision: 17c04340783b676edb818a7398d64e8d50508e30. Notes: two rare files still lose text in the pane without a mark, and the lint misses a module that renames the engine. Both reviews name the same class for the third time.
 - 2026-12-22: Loop — paused at stage 5: a third rework needs the human's decision (Pause 6).
 - 2026-12-22: Leads checked — source: evaluate; result: none (verdict on 17c0434).
+- 2026-12-23: Loop — third rework approved by human: fix the gaps, compare the pane with the file, and base the lint on Claude Code's own report.
+- 2026-12-23: Loop — rework 3 after PARTIAL: the last text the pane left out, and the module that renames the engine.
+- 2026-12-23: Diff review findings answered — QR F14 to F19 fixed: eebda76; QR U2 fixed: eebda76; QS F10 to F16 fixed: eebda76; QS U2 fixed: eebda76 (frontmatter counts towards a page).
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: eebda76.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 17c0434..HEAD.
