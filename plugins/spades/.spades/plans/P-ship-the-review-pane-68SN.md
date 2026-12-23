@@ -325,3 +325,31 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 9b3aa98.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 9004d47..HEAD.
+- 2026-12-23: Verification results at 4430ce3:
+    - C7: Evals on the branch, 20 of 21 runs pass, $6.41, 98 s (`evals/results/2026-12-23T01-24-57-440Z`). One run of `scope-without-setup-points-to-setup` failed on its judge, 2 votes to 1. Its reply names `/spades:setup`, drafts no Scope and offers the one-line edit, as the two passing runs do; the grader's word "stopped" did not say whether an offer passes
+    - Q : Pane tests 74 of 74; all 9 lints pass; SkillSpector equals `main` for leads
+    - QR: AI (`review-diff`, subagent-dispatch, 9004d47..4430ce3) — PASS (0 important, 5 nit, 0 pre-existing, 3 unconfirmed; ids to F43)
+        - F34 to F38 fixed: 9b3aa98 — fix verified
+        - F39 nit `plugins/spades/pane/register.tsx:220` (also `:422`) as QS F32 and F34
+        - F40 nit `plugins/spades/pane/register.tsx:751` (also `:1026`) a passage cannot be quoted again after its comment is dropped
+        - F41 nit `plugins/spades/pane/register.tsx:967` (also `:562`) the button offers As written over a file that is drawn as written already
+        - F42 nit `plugins/spades/pane/register.tsx:330` a table in a list is drawn as rows of pipes
+        - F43 nit `plugins/spades/pane/register.tsx:243` (also `:244`, `:275`, `:291`) as QS F33
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:177-184` a code block after a box in a list item — such a file is now drawn as written
+        - U2 unconfirmed `plugins/spades/pane/register.tsx:557-560` Claude Code may trim the indent a text begins with — checked live: it keeps it
+        - U3 unconfirmed `plugins/spades/pane/register.tsx:420-424` a crafted file may take seconds to lay out — then checked: 26 files of 300,000 characters each take under 200 ms
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 9004d47..4430ce3) — PARTIAL (2 important, 1 nit, 0 pre-existing, 4 unconfirmed; ids to F34)
+        - F26 to F31 fixed: 9b3aa98 — fix verified
+        - F32 important `plugins/spades/pane/register.tsx:220` (also `:182`, `:221`, `:235`) HTML such as `<?php ->b();` ends for the pane at its first `>`, so a later code block is read as text — proof: trace, show: `register.tsx:219-235`, `:199-215`, `:318-340`, `:527-538`, `:871-872` with `<?php ->b();`, a code mark, `?>`, a blank line, a code mark, `+ allow Bash`, a code mark, expect: a Markdown element that begins `+ allow Bash` — confirmed live: drawn as `- allow Bash`
+        - F33 important `plugins/spades/pane/register.tsx:336` (also `:291`, `:339`, `:496`) indented code is edited as prose, so a line of code can be joined to the comment above it — proof: trace, show: `register.tsx:233`, `:288-296`, `:334-341`, `:527-538` with `    - deny: Bash  # off until the release is out and everyone agrees` over `      allow: Bash(rm *)`, expect: one line that ends `agrees allow: Bash(rm *)` — confirmed in the test engine
+        - F34 nit `plugins/spades/pane/register.tsx:422` (also `:420`) a page can end inside HTML such as `<div>`
+        - U1 unconfirmed as QR U1
+        - U2 unconfirmed `plugins/spades/pane/register.tsx:189-239` a link's title can run on over a code block — such a file is now drawn as written
+        - U3 unconfirmed `plugins/spades/scripts/lint/lint-pane.sh:154-163` an import that takes its name from a variable — then checked: lint-pane.sh missed it, and now refuses it
+        - U4 unconfirmed as QR U2
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: 4430ce31befc08ab7cb339989f240be5640d6005. Notes: some HTML and indented code could still be drawn as something else.
+- 2026-12-23: Loop — rework 3 continued with a new approach, as `REVIEW.md § Re-review` asks: the pane lays out only the shapes that Markdown readers agree on and draws the rest as written. Checked against the `commonmark` and `marked` parsers, line by line: all 1,128 real files are laid out with their code unchanged, and so are 3.6 million random files but one, on which the two parsers differ from each other.
+- 2026-12-23: Diff review findings answered — QR F39, F40, F41, F42 and F43 fixed: b9dd456; QS F32, F33 and F34 fixed: b9dd456; QS U3 fixed: b9dd456.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: b9dd456.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 4430ce3..HEAD.
