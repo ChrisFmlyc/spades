@@ -337,10 +337,10 @@ Other risks:
         - F43 nit `plugins/spades/pane/register.tsx:243` (also `:244`, `:275`, `:291`) as QS F33
         - U1 unconfirmed `plugins/spades/pane/register.tsx:177-184` a code block after a box in a list item — such a file is now drawn as written
         - U2 unconfirmed `plugins/spades/pane/register.tsx:557-560` Claude Code may trim the indent a text begins with — checked live: it keeps it
-        - U3 unconfirmed `plugins/spades/pane/register.tsx:420-424` a crafted file may take seconds to lay out — then checked: 26 files of 300,000 characters each take under 200 ms
+        - U3 unconfirmed `plugins/spades/pane/register.tsx:420-424` a crafted file may take seconds to lay out — then checked: 26 crafted files of 300,000 characters each take under half a second
     - QS: AI (`review-diff` security mode, subagent-dispatch, 9004d47..4430ce3) — PARTIAL (2 important, 1 nit, 0 pre-existing, 4 unconfirmed; ids to F34)
         - F26 to F31 fixed: 9b3aa98 — fix verified
-        - F32 important `plugins/spades/pane/register.tsx:220` (also `:182`, `:221`, `:235`) HTML such as `<?php ->b();` ends for the pane at its first `>`, so a later code block is read as text — proof: trace, show: `register.tsx:219-235`, `:199-215`, `:318-340`, `:527-538`, `:871-872` with `<?php ->b();`, a code mark, `?>`, a blank line, a code mark, `+ allow Bash`, a code mark, expect: a Markdown element that begins `+ allow Bash` — confirmed live: drawn as `- allow Bash`
+        - F32 important `plugins/spades/pane/register.tsx:220` (also `:182`, `:221`, `:235`) HTML such as `<?php $a->b();` ends for the pane at its first `>`, so a later code block is read as text — proof: trace, show: `register.tsx:219-235`, `:199-215`, `:318-340`, `:527-538`, `:871-872` with `<?php $a->b();`, a code mark, `?>`, a blank line, a code mark, `+ allow Bash`, a code mark, expect: a Markdown element that begins `+ allow Bash` — confirmed live: drawn as `- allow Bash`
         - F33 important `plugins/spades/pane/register.tsx:336` (also `:291`, `:339`, `:496`) indented code is edited as prose, so a line of code can be joined to the comment above it — proof: trace, show: `register.tsx:233`, `:288-296`, `:334-341`, `:527-538` with `    - deny: Bash  # off until the release is out and everyone agrees` over `      allow: Bash(rm *)`, expect: one line that ends `agrees allow: Bash(rm *)` — confirmed in the test engine
         - F34 nit `plugins/spades/pane/register.tsx:422` (also `:420`) a page can end inside HTML such as `<div>`
         - U1 unconfirmed as QR U1
