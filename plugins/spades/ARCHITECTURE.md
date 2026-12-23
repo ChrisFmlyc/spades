@@ -134,7 +134,7 @@ later surfaces automatically on related Scopes.
 | Backend drivers  | Linear MCP, local filesystem             | Linear is the only MCP-backed driver shipped; local is filesystem-only. Other MCPs (Notion, Confluence) are extension points documented in `docs/EXTENDING-BACKENDS.md`. |
 | Agents           | Any AGENTS.md-honouring coding agent     | Skills target Claude Code first because of the plugin surface, but the rules in `AGENTS.md` apply to every agent. |
 | Versioning       | Marker block + `.spades/version`          | `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->` delimits the framework-owned block inside consumer `AGENTS.md`. The marker uses `agents_version` from `.spades/version`; the plugin version comes from `.claude-plugin/plugin.json`. |
-| CI               | GitHub Actions (`.github/workflows/lint.yml`) | Parallel lint jobs — see `scripts/lint/README.md` for the list. Node 22.18+ (built-ins only) for the frontmatter parser, and a pinned Claude Code from npm for the display module's tests. |
+| CI               | GitHub Actions (`.github/workflows/lint.yml`) | Parallel lint jobs — see `scripts/lint/README.md` for the list. Node 22.18+ (built-ins only) for the frontmatter parser, and a pinned Claude Code from npm for the display module's checks. |
 
 ## External Toolchain Policy
 

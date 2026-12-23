@@ -183,8 +183,9 @@ const withBoxes = (body: string): string => {
 // The parts of a file in order: text, code blocks, and tables. Claude Code draws
 // a table for the whole window's width, so the pane draws its own.
 type Prose = { text: string; look: 'markdown' | 'dim' | 'plain' }
-// `isMore` is on a piece of a longer one, whose first line is drawn again.
-type Code = { open: string; code: string[]; close: string; isMore?: boolean }
+// `info` is what follows the mark that opens a code block, such as `sh`.
+// `isMore` is on a piece of a longer part, after the first.
+type Code = { info: string; code: string[]; isMore?: boolean }
 type Table = { head: string[]; rows: string[][]; isMore?: boolean }
 type Part = Prose | Code | Table
 
@@ -259,16 +260,10 @@ const partsOf = (body: string): Part[] => {
       while (end < lines.length && fenceAfter(fence, lines[end] ?? '') !== '') end += 1
       const margin = new RegExp(`^\\s{0,${depth}}`)
       const code = lines.slice(at + 1, end).map(one => one.replace(margin, ''))
-      const open = line.trim()
-      // Each page a code block runs over opens with this line, so a long one
-      // goes into the block.
-      const isLong = open.length > 200
+      const info = line.trim().slice(fence.length).trim()
       addText()
-      parts.push({
-        open: isLong ? fence : open,
-        code: isLong ? [open, ...code] : code,
-        close: fence,
-      })
+      // Long words after the mark go into the block, where they can be cut.
+      parts.push(info.length > 200 ? { info: '', code: [info, ...code] } : { info, code })
       isOpen = false
       indent = depth
       at = end + 1
@@ -300,8 +295,8 @@ const partsOf = (body: string): Part[] => {
           )
     addText()
     if (cells > MAX_CELLS || [head, ...rows].some(row => rowSize(head, row) > PAGE / 2))
-      // As written. No row can end the code block: each holds a `|`.
-      parts.push({ open: '~~~', code: lines.slice(at, end), close: '~~~' })
+      // As written.
+      parts.push({ info: '', code: lines.slice(at, end) })
     else parts.push({ head, rows })
     isOpen = false
     indent = depth
@@ -320,7 +315,7 @@ const rowSize = (head: string[], row: string[]): number =>
 const sizeOf = (part: Part): number => {
   if ('text' in part) return 10 + part.text.length
   if ('code' in part)
-    return part.code.reduce((all, line) => all + 1 + line.length, 10 + part.open.length)
+    return part.code.reduce((all, line) => all + 1 + line.length, 10 + part.info.length)
 
   return part.rows.reduce(
     (all, row) => all + rowSize(part.head, row),
@@ -353,8 +348,8 @@ const groupedLines = (lines: string[], room: number): string[][] =>
     room,
   )
 
-// A part longer than a page, in pieces that each fit one: a table keeps its
-// heading, and a code block its fences.
+// A part longer than a page, in pieces that each fit one. Each piece of a table
+// keeps the heading.
 const cut = (part: Part): Part[] => {
   if (sizeOf(part) <= PAGE) return [part]
   if ('text' in part)
@@ -429,7 +424,7 @@ const pieceOf = (part: Part, room: number): Piece => {
 const textOf = (piece: Piece): string[] => {
   if ('text' in piece) return [piece.text]
   if ('code' in piece)
-    return [...(piece.isMore ? [] : [piece.open]), ...piece.code, piece.close]
+    return [...(piece.isMore ? [] : [piece.info]), ...piece.code]
   const [names, cells] =
     'rows' in piece
       ? [piece.head, piece.rows.flat()]
@@ -445,18 +440,13 @@ const bare = (lines: string[]): string =>
 // Do the pieces hold the text of the file, all of it and in its order?
 const isWhole = (doc: Doc, pieces: Piece[]): boolean => {
   const { front, rest } = split(doc.text)
-  const isDetails = (piece: Piece): boolean => 'text' in piece && piece.look === 'dim'
   const { line, name } = headingOf(rest)
 
   return (
     bare([
       ...front.split('\n').filter(one => !isAbove(one, doc)),
       name === doc.title ? rest.slice(line.length) : rest,
-    ]) ===
-    bare([
-      ...pieces.filter(isDetails).flatMap(textOf),
-      ...pieces.filter(piece => !isDetails(piece)).flatMap(textOf),
-    ])
+    ]) === bare(pieces.flatMap(textOf))
   )
 }
 
@@ -723,7 +713,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Input, Markdown } = $.ui.resolve(e)
+    const { Box, Text, Button, Input, Markdown, Code } = $.ui.resolve(e)
     await read($, shows)
     seat = e.props.placement
     const list = await read($, docs)
@@ -768,10 +758,13 @@ export const register: Register = on => {
         )
       if ('code' in piece)
         return (
-          <Markdown
-            key={key}
-            text={[piece.open, ...piece.code, piece.close].join('\n')}
-          />
+          <Box key={key} flexDirection="column" marginBottom={1}>
+            {piece.info !== '' && !piece.isMore && <Text dimColor>{piece.info}</Text>}
+            <Code
+              source={piece.code.join('\n')}
+              language={/^[\w+#.-]+/.exec(piece.info)?.[0] ?? 'text'}
+            />
+          </Box>
         )
       if ('list' in piece)
         return (
@@ -897,7 +890,7 @@ export const register: Register = on => {
               if (text === '') return
               const picked = (await $.ui.selection())?.text.trim() ?? ''
               const isHere =
-                picked !== '' && plain(doc.text).includes(plain(picked))
+                picked !== '' && plain(withBoxes(doc.text)).includes(plain(picked))
               await update($, comments, now => [
                 ...now,
                 {

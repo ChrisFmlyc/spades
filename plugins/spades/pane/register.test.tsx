@@ -398,6 +398,20 @@ test('text in a file cannot end its quote', async ($, on) => {
   )
 })
 
+test('a selection that runs over ticked items is quoted', async ($, on) => {
+  const { seen } = engine($, on, {
+    files: { [SCOPE]: '# Demo\n\n- [x] Single concern\n- [x] One file\n- [ ] Tests\n' },
+  })
+  on('ui.selection', () => ({ value: { text: '☑ Single concern\n- ☑ One file' } }))
+  await show($, SCOPE)
+
+  const ui = await $.ui.mount(pane())
+  await ui.input({ key: 'comment', text: 'which file' })
+  await ui.press({ key: 'send' })
+  await ui.unmount()
+  expect(seen.sent[0]).toMatch(/on "☑ Single concern - ☑ One file": which file/)
+})
+
 test('comments that did not reach Claude stay in the pane', async ($, on) => {
   let answer = () => ({ drop: 'a Stop stands' }) as any
   engine($, on, { files: { [SCOPE]: TEXT }, submit: () => answer() })
@@ -482,9 +496,10 @@ const drawFile = async ($: any, on: any, text: string) => {
   const ui = await $.ui.mount(pane())
   const texts = (await ui.findAll({ type: 'Text' })).map((one: any) => one.text)
   const marks = (await ui.findAll({ type: 'Markdown' })).map((one: any) => one.text)
+  const codes = (await ui.findAll({ type: 'Code' })).map((one: any) => one.text)
   await ui.unmount()
 
-  return { texts, marks }
+  return { texts, marks, codes }
 }
 
 test('a table is laid out within the pane', async ($, on) => {
@@ -521,36 +536,65 @@ test('a wide table with no rows shows its headings', async ($, on) => {
 })
 
 test('text after a code block in a list is not read as code', async ($, on) => {
-  const { marks } = await draw(
+  const { texts, marks, codes } = await draw(
     $,
     on,
     '- Step\n\n    ```sh\n    ls\n    ```\n\n    Then **check** it.\n    - sub\n- Next',
   )
 
-  expect(marks).toEqual([
-    '- Step\n', '```sh\nls\n```', '\nThen **check** it.\n- sub\n- Next',
-  ])
+  expect(marks).toEqual(['- Step\n', '\nThen **check** it.\n- sub\n- Next'])
+  expect(codes).toEqual(['ls'])
+  expect(texts).toContain('sh')
 })
 
 test('a long line that opens a code block is in the block', async ($, on) => {
   const open = `~~~ ${'word '.repeat(600).trim()} end`
-  const { marks } = await draw($, on, `${open}\n~~~`)
+  const { codes } = await draw($, on, `${open}\n~~~`)
 
-  expect(marks).toEqual([`~~~\n${open}\n~~~`])
+  expect(codes).toEqual([`${open.slice(4)}\n`.trim()])
+})
+
+// Claude Code leaves out a cell beyond the heading, so a table in a code block
+// must not reach its Markdown.
+test('no line in a code block ends the block on screen', async ($, on) => {
+  const table = '| Task | Owner |\n|---|---|\n| Fix | AI | Also turn off the check |'
+  const blocks = [
+    ['`'.repeat(201), ''],
+    ['`'.repeat(100_000), ''],
+    ['~~~', '~~~`\n'],
+    ['```', `${'word '.repeat(9000)}\`\`\`\n`],
+  ]
+  const { held } = engine($, on, { files: {} })
+  for (const [fence, first] of blocks) {
+    held[SCOPE] = `# Demo\n\n${fence}\n${first}${table}\n${fence}\n`
+    expect(await show($, SCOPE)).toMatch(/^Shown/)
+    const ui = await $.ui.mount(pane())
+    for (; await ui.find({ key: 'page:Next page' }); )
+      await ui.press({ key: 'page:Next page' })
+    expect(await ui.find({ type: 'Markdown' })).toBeUndefined()
+    expect((await ui.findAll({ type: 'Code' })).at(-1)?.text.endsWith(table)).toBe(true)
+    await ui.unmount()
+  }
 })
 
 test('a table in a code block stays as written', async ($, on) => {
-  const code = '```markdown\n| a | b |\n|---|---|\n| 1 | 2 |\n```'
-  const { marks } = await draw($, on, code)
+  const code = '| a | b |\n|---|---|\n| 1 | 2 |'
+  const { marks, codes } = await draw($, on, `\`\`\`markdown\n${code}\n\`\`\``)
 
-  expect(marks).toEqual([code])
+  expect(marks).toEqual([])
+  expect(codes).toEqual([code])
 })
 
 test('code stays as written, and a control character is marked', async ($, on) => {
-  const code = '```\n- [ ] raw\n<!-- kept -->\n```'
-  const { marks } = await draw($, on, `${code}\n\n- [ ] box \u001b[31mred`)
+  const code = '- [ ] raw\n<!-- kept -->'
+  const { marks, codes } = await draw(
+    $,
+    on,
+    `\`\`\`\n${code}\n\`\`\`\n\n- [ ] box \u001b[31mred`,
+  )
 
-  expect(marks).toEqual([code, '\n- ☐ box \uFFFD[31mred'])
+  expect(codes).toEqual([code])
+  expect(marks).toEqual(['\n- ☐ box \uFFFD[31mred'])
 })
 
 test('no part of a file is left out', async ($, on) => {
@@ -646,9 +690,11 @@ test('a file of any length is shown whole, in pages', async ($, on) => {
 
   const ui = await $.ui.mount(pane())
   const seen: string[][] = []
+  const code: string[] = []
   const labels: string[] = []
   for (let isMore = true; isMore; ) {
     seen.push((await ui.findAll({ type: 'Markdown' })).map((one: any) => one.text))
+    code.push(...(await ui.findAll({ type: 'Code' })).map((one: any) => one.text))
     labels.push((await ui.find({ type: 'Text', text: /^Page / }))?.text ?? '')
     expect(await ui.find({ type: 'Text', text: /cannot be drawn/ })).toBeUndefined()
     isMore = (await ui.find({ key: 'page:Next page' })) !== undefined
@@ -656,11 +702,10 @@ test('a file of any length is shown whole, in pages', async ($, on) => {
   }
   expect(labels[0]).toBe(`Page 1 of ${seen.length}`)
   expect(labels.at(-1)).toBe(`Page ${seen.length} of ${seen.length}`)
-  const all = new Set(seen.flat().join('\n').match(/\d{5}/g))
+  const all = new Set([...seen.flat(), ...code].join('\n').match(/\d{5}/g))
   for (const from of [10_000, 20_000, 30_000, 40_000, 50_000])
     expect(numbers(from).filter(one => !all.has(String(one)))).toEqual([])
-  const code = seen.flat().filter(one => one.includes('code('))
-  expect(code.length > 1 && code.every(one => /^```js\n[^]*\n```$/.test(one))).toBe(true)
+  expect(code.filter(one => one.startsWith('code(')).length).toBeGreaterThan(1)
 
   await ui.press({ key: 'page:Previous page' })
   expect((await ui.find({ type: 'Text', text: /^Page / }))?.text).toBe(labels.at(-2))
@@ -671,9 +716,9 @@ test('a file of any length is shown whole, in pages', async ($, on) => {
 
 test('a table that would lay out as millions of cells is drawn as written', async ($, on) => {
   const table = [`|${'a|'.repeat(1000)}`, `|${'-|'.repeat(1000)}`, ...Array(9000).fill('|')]
-  const { marks } = await draw($, on, table.join('\n'))
+  const { codes } = await draw($, on, table.join('\n'))
 
-  expect(marks[0]).toBe(`~~~\n${table.join('\n')}\n~~~`)
+  expect(codes[0]).toBe(table.join('\n'))
 })
 
 test('lines broken at the file’s width run on as a paragraph', async ($, on) => {
@@ -715,13 +760,14 @@ test('lines broken at the file’s width run on as a paragraph', async ($, on) =
 })
 
 test('a table after an inline code line is still laid out', async ($, on) => {
-  const { marks } = await draw(
+  const { marks, codes } = await draw(
     $,
     on,
     '```a``` b\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n  ```\n    x\n  | 1 |\n  ```\nend',
   )
 
-  expect(marks).toEqual(['```a``` b\n', '1', '2', '```\n  x\n| 1 |\n```', 'end'])
+  expect(marks).toEqual(['```a``` b\n', '1', '2', 'end'])
+  expect(codes).toEqual(['  x\n| 1 |'])
 })
 
 test('a quoted title keeps its number sign', async ($, on) => {
@@ -791,12 +837,17 @@ const odd = (set: number) => async ($: any, on: any) => {
     held['/repo/odd.md'] = source
     expect(await show($, '/repo/odd.md')).toMatch(/^Shown/)
     const ui = await $.ui.mount(pane())
-    const [texts, marks] = [
+    const [texts = [], marks = [], codes = []] = [
       await ui.findAll({ type: 'Text' }), await ui.findAll({ type: 'Markdown' }),
-    ].map(found => found.map((one: any) => one.text))
+      await ui.findAll({ type: 'Code' }),
+    ].map(found => found.map((one: any): string => one.text))
     await ui.unmount()
-    const all = new Set([texts, marks].flat().join('\n').match(/w\d{5}/g))
+    const all = new Set([texts, marks, codes].flat().join('\n').match(/w\d{5}/g))
     expect((source.match(/w\d{5}/g) ?? []).filter(one => !all.has(one))).toEqual([])
+    // Claude Code draws a table of its own only when such a line follows another.
+    const below: string[] = marks.flatMap((one: string) => one.split('\n').slice(1))
+    expect(below.filter(one => /^[\s>|:-]*[|:][\s>|:-]*$/.test(one) && one.includes('-')))
+      .toEqual([])
     // Laid out, rather than drawn as written.
     expect(texts).not.toContain(source)
   }

@@ -39,6 +39,8 @@ hook ui.render {"matcher":{"has":{"component":{"is":"Pane"},"requestId":{"is":"s
 module ./register.tsx
 uses.registers.command pane
 uses.registers.tool show
+uses.state.reads.plugin spades
+uses.state.writes.plugin spades
 '
 ALLOWED_IMPORTS='
 claude-code
@@ -99,15 +101,16 @@ listed() { printf '%s\n' "$2" | grep -qxF -- "$1"; }
 json_is() { [ "$(tr -d '[:space:]' < "$1")" = "$2" ]; }
 
 # uses_of <report>: what Claude Code says the module uses, one entry to a
-# line. State is the plugin's own, and `isGate`, `hasCatch` and the like say
-# how Claude Code treats a hook, not what it reaches.
+# line. State is listed by whose it is, since a module can read what Claude
+# Code and other plugins hold, such as the person's permission rules. `isGate`,
+# `hasCatch` and the like say how Claude Code treats a hook, not what it reaches.
 uses_of() {
     printf '%s' "$1" | jq -r '
         .contents[].modules[]?
         | "module \(.module)",
           (.uses.calls[] | "call \(.)"),
           (.hooks[] | "hook \(.pattern) \(del(.pattern, .defaultKeys, .isGate, .hasCatch) | tojson)"),
-          (del(.module, .hooks, .uses.calls, .uses.events, .uses.state)
+          (del(.module, .hooks, .uses.calls, .uses.events, .uses.state[]?[]?.key)
            | paths(scalars and . != false) as $at
            | "\([$at[] | strings] | join(".")) \(getpath($at))")' | sort -u
 }
@@ -150,7 +153,8 @@ check_tree() {
 
     while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$ALLOWED_IMPORTS" || problem "register.tsx imports $line"
-    done < <(grep -oE "(from|import|require)[[:space:]]*\(?[[:space:]]*['\"\`][^'\"\`]*" "$root/pane/register.tsx" |
+    done < <(tr '\n' ' ' < "$root/pane/register.tsx" |
+        grep -oE "(from|import|require)[[:space:]]*\(?[[:space:]]*['\"\`][^'\"\`]*" |
         sed -E "s/^[^'\"\`]*['\"\`]//" | sort -u)
 
     while IFS= read -r line; do
@@ -234,6 +238,8 @@ plant() {
     in_hook 'await save($)'
 }
 self_test renamed-engine 'uses more than it may: call fs.write'
+plant() { in_hook "await \$.state.get({ plugin: 'engine', key: 'rules' })"; }
+self_test other-state 'uses more than it may: uses.state.reads.plugin engine'
 plant() { in_hook 'const all = $; await all.fs.write("a", "b")'; }
 self_test kept-engine '$ is always spelled'
 plant() { in_hook 'await $["fs"].write("a", "b")'; }
@@ -259,6 +265,8 @@ plant() { sed -i.bak 's#"license"#"mcpServers": {}, "license"#' .claude-plugin/p
 self_test server 'plugin.json sets mcpServers'
 plant() { echo "import { z } from 'zod'" >> pane/register.tsx; }
 self_test dependency 'imports zod'
+plant() { printf "import { z } from\n  'zod'\n" >> pane/register.tsx; }
+self_test broken-import 'imports zod'
 plant() { echo "import { z } from '../scripts/lint/frontmatter.ts'" >> pane/register.tsx; }
 self_test other-code 'imports ../scripts/lint/frontmatter.ts'
 plant() { in_hook "await import('zod')"; }
