@@ -682,8 +682,12 @@ for (const [name, body] of Object.entries({
   'code in a quote': `> \`\`\`sh\n> # ${LONG}\n> rm -rf build\n> \`\`\``,
   'code four spaces in': `Run:\n\n    # ${LONG}\n    rm -rf build\n    - [ ] ${LONG}\n      raw`,
   'code after a tab': `Run:\n\n\t# ${LONG}\n\trm -rf build`,
-  'code below a table of its list':
+  'code in the last item of a list':
     `1. One\n\n   More\n\n2. Two\n\n    \`\`\`sh\n    ${LONG}\n    rm -rf build\n    \`\`\``,
+  'code with an odd space after a mark in it':
+    `\`\`\`yaml\nallow: Read\n\`\`\`\u00a0\n${LONG}\nrm -rf build\n\`\`\``,
+  'code below a mark with an odd space ahead of it':
+    `\u00a0\`\`\`\nls\n\`\`\`\n${LONG}\nrm -rf build\n\`\`\``,
   'a mark four spaces in, in code': `\`\`\`\n    \`\`\`\n${LONG}\nrm -rf build\n\`\`\``,
   'code left before it is closed': `1. Run it:\n\n    \`\`\`sh\n${LONG}\nrm -rf build\n    \`\`\``,
   'a deeper mark in code': `- a\n\n  \`\`\`\n  ls\n      \`\`\`\n  ${LONG}\n  rm -rf build\n  \`\`\``,
@@ -700,6 +704,8 @@ for (const [name, body] of Object.entries({
   'a comment': `<!-- ${LONG}\nand more -->`,
   'HTML': `<div>\n${LONG}\nand more\n</div>`,
   'HTML with blank lines': `<pre>\n\n${LONG}\nrm -rf build\n</pre>`,
+  'HTML after a box': `- [ ] <pre>\n  ${LONG}\n  rm -rf build\n  </pre>`,
+  'a line break in HTML': `${LONG}<br>\nand more`,
   'a quote': `> ${LONG}\n> and more`,
   'a line to the left of its item': `- ${LONG}\nand more`,
   'a line deeper than its item': `- ${LONG}\n      and more`,
@@ -709,6 +715,11 @@ for (const [name, body] of Object.entries({
   'labels': `**Status:** ${LONG}\n**Owner:** AI`,
   'blank lines': 'one\n\n\ntwo',
   'a table with no line under its heading': `| a | ${LONG} |\n| 1 | 2 |`,
+  'a table that starts on the line of a list item':
+    `- Rule | Why\n  --- | ---\n  Bash | ${LONG}\n  Read | it is safe`,
+  'a table of one column': `Rule\n:---\n${LONG}\nand more`,
+  'a table whose rule is four spaces in': `a | b\n    ---|---\n1 | ${LONG}\n2 | 3`,
+  'a table whose heading is four spaces in': '    a | b\n---|---\n1 | 2',
   'a table in a quote': '> | a |\n> |:-:|\n> | 1 | more |',
   'a table four spaces in': 'Run:\n\n    | a | b |\n    |---|---|\n    | 1 | 2 |',
   'a table in code': '```markdown\n| a | b |\n|---|---|\n| 1 | 2 |\n```',
@@ -814,6 +825,39 @@ test('a table in a list, and one with text right under it, are laid out', async 
 
   const drawn = 'ab────12'
   expect(lines).toEqual(['1. One', '', drawn, '   - x | y', drawn, 'Text'])
+})
+
+test('lines right under a table, which can be rows of it, stay apart', async ($, on) => {
+  const { lines } = await draw(
+    $,
+    on,
+    `| Rule |\n|---|\n| Read |\n${LONG}\nrm -rf build\n\na | b\n---|---\n-- | --\n${LONG} | c\nd | e`,
+  )
+
+  expect(lines.filter(line => !line.includes('─'))).toEqual([
+    LONG, 'rm -rf build', '', '-- | --', `${LONG} | c`, 'd | e',
+  ])
+})
+
+test('a code block below a table in a list keeps its lines', async ($, on) => {
+  const { lines, codes } = await draw(
+    $,
+    on,
+    `1. One\n\n   | a | b |\n   |---|---|\n   | \`\`\` | 2 |\n\n   \`\`\`sh\n   ${LONG}\n   rm -rf build\n   \`\`\``,
+  )
+
+  expect(codes).toEqual([`   ${LONG}\n   rm -rf build`])
+  expect(lines.slice(-4)).toEqual(['   ```sh', `   ${LONG}`, '   rm -rf build', '   ```'])
+})
+
+test('a very long word after the mark of a code block is not its language', async ($, on) => {
+  engine($, on, { files: { [SCOPE]: `# Demo\n\n\`\`\`${'s'.repeat(30_000)}\nls\n\`\`\`\n` } })
+  await show($, SCOPE)
+  const ui = await $.ui.mount(pane())
+  const [code] = await ui.findAll({ type: 'Code' })
+  await ui.unmount()
+
+  expect(String(code?.props.language).length).toBe(40)
 })
 
 test('a table with too many columns is drawn one field to a line', async ($, on) => {

@@ -157,10 +157,11 @@ pane` says how skills use them.
   repository ends. It writes no files, starts no processes and makes no
   network calls. The one thing it sends is the person's own comments, into
   their own session, when they press Send.
-- **It shows the file's own characters.** It draws every mark, such as `**`
-  or `##`, as the file has it, and only adds bold type and colour. It joins
-  lines that were broken at the file's width and lines up tables, whose
-  borders it draws itself. *As written* shows the file with neither.
+- **It shows the file's own characters.** The title and the frontmatter
+  stand on top. Under them it draws every mark, such as `**` or `##`, as the
+  file has it, and only adds bold type and colour. It joins lines that were
+  broken at the file's width and lines up tables, whose borders it draws
+  itself. *As written* shows the whole file line by line.
 - **It approves its own `show` tool.** The tool displays a Markdown file
   to the person, so it runs without a permission prompt. A deny or ask
   from the person's rules or hooks, or from their organisation, decides

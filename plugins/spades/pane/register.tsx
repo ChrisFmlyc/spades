@@ -162,21 +162,26 @@ const detailsOf = (front: string, doc: Doc): string =>
     .map(line => line.trim())
     .join(' · ')
 
-// The pane draws the characters of a file itself, each as the file has it. What it
-// decides is where a line runs on from the one above, and what is a table.
+// Under the title and the frontmatter, the pane draws each character as the file has
+// it. What it decides is where a line runs on from the one above, and what is a table.
 
 // What a line is. `fence` opens or closes a code block. `still` is HTML, and every
 // line after one that the pane cannot place: those are drawn line by line.
 type Kind = 'text' | 'fence' | 'code' | 'still'
 
-// Spaces, and the marks of list items. A quote ends with its last `>`, and so does
-// what opens in it. The pane joins no line that starts with one.
-const LEAD = '^(?:(?:[-*+]|\\d{1,9}[.)])(?=\\s)|\\s)*'
-const FENCED = new RegExp(`${LEAD}(?:\\[[ x]\\]\\s+)?(?:\`{3,}[^\`]*$|~{3,})`, 'i')
+// What can stand ahead of the text of a line: spaces, the marks of list items, a box.
+const LEAD = '^(?:(?:[-*+]|\\d{1,9}[.)]|\\[[ x]\\])(?=[ \\t])|[ \\t])*'
 const HTML = new RegExp(`${LEAD}</?[a-z]`, 'i')
 const COMMENT = new RegExp(`${LEAD}<!--`)
 // HTML that a blank line does not end.
-const RAW = new RegExp(`${LEAD}<(?:[?]|!(?!--)|(?:pre|script|style|textarea)(?=[\\s>]|$))`, 'i')
+const RAW = new RegExp(`${LEAD}<(?:[?]|!(?!--)|(?:pre|script|style|textarea)(?=[ \\t>]|$))`, 'i')
+// Opens a code block on a line of its own.
+const FENCE = /^(?:(`{3,})[^`]*|(~{3,}).*)$/
+// Has the mark of a code block with no word or cell ahead of it.
+const MARKED = /^(?:[^\p{L}|]|\[x\])*?(?:`{3}|~{3})/iu
+
+// Without the white space that Markdown knows. A no-break space, for one, is text.
+const bare = (line: string): string => line.replace(/^[ \t]+|(?<![ \t])[ \t]+$/g, '')
 
 // The column a line's text starts in. A tab runs to the next fourth column.
 const indentOf = (line: string): number => {
@@ -194,7 +199,7 @@ const kindsOf = (lines: string[]): Kind[] => {
   let [isTag, isComment] = [false, false]
   for (const line of lines) {
     const indent = indentOf(line)
-    const text = line.trim()
+    const text = bare(line)
     if (fence !== undefined) {
       const isMark =
         text.startsWith(fence.mark) && text.replaceAll(fence.mark.charAt(0), '') === ''
@@ -213,10 +218,10 @@ const kindsOf = (lines: string[]): Kind[] => {
     isTag ||= HTML.test(line)
     isComment ||= COMMENT.test(line)
     const isStill = isTag || isComment
-    if (FENCED.test(line)) {
-      const mark = /^(?:`+|~+)/.exec(text)?.[0]
-      if (isStill || mark === undefined) break
-      fence = { indent, mark }
+    if (MARKED.test(line)) {
+      const [, mark = '', other = mark] = FENCE.exec(text) ?? []
+      if (isStill || other === '') break
+      fence = { indent, mark: other }
       kinds.push('fence')
       continue
     }
@@ -234,6 +239,9 @@ const WRAPPED = 60
 const ITEM = /^ {0,3}(?:[-*+]|\d{1,9}[.)]) {1,4}(\[[ xX]\] )?(?=\S)/
 const BLOCK = /^(?:(?:[-*+]|\d+[.)]|#{1,6})(?:\s|$)|[>|]|\[[^\]]+\]:|[\s|:=*_-]*$)/
 const LABEL = /^\*\*[^*]+(?::\*\*|\*\*:)/
+// A block with one of these keeps its lines apart: a cell, the rule of a table with
+// one column, or a line break.
+const APART = /\||^[ \t]*(?::-+:?|-+:)[ \t]*$|<br\b/i
 // A line break that the writer marked.
 const isBroken = (line: string): boolean => /(?: {2}|\\)$/.test(line)
 
@@ -283,7 +291,7 @@ const isRow = (line: string, kind?: Kind): boolean =>
 
 // The line under a table's heading, with as many cells as the heading.
 const isRule = (line: string, columns: number): boolean => {
-  const cells = line.includes('|') ? cellsOf(line) : []
+  const cells = line.includes('|') && indentOf(line) < 4 ? cellsOf(line) : []
 
   return cells.length === columns && cells.every(cell => /^:?-+:?$/.test(cell))
 }
@@ -293,6 +301,8 @@ const partsOf = (lines: string[]): Part[] => {
   const parts: Part[] = []
   let margins: number[] = []
   let cells = 0
+  // The block that `at` is in, up to a blank line, and whether its lines can be joined.
+  let block = { end: 0, isProse: false }
   // Where the lines of one sort that begin at `at` end.
   const after = (at: number, isOne: (line: string, kind?: Kind) => boolean): number => {
     let end = at
@@ -306,10 +316,14 @@ const partsOf = (lines: string[]): Part[] => {
     const kind = kinds[at]
     if (kind === 'code') {
       const end = after(at, (_, one) => one === 'code')
-      const [, language = 'text'] = /^[\s`~]*([\w+#.-]+)/.exec(lines[at - 1] ?? '') ?? []
+      const [, language = 'text'] = /^[\s`~]*([\w+#.-]{1,40})/.exec(lines[at - 1] ?? '') ?? []
       parts.push({ code: lines.slice(at, end), language })
       at = end
       continue
+    }
+    if (at >= block.end) {
+      const end = after(at, one => bare(one) !== '')
+      block = { end: end + 1, isProse: !lines.slice(at, end).some(one => APART.test(one)) }
     }
     const under = lines[at + 1] ?? ''
     const head = isRow(line, kind) ? cellsOf(line) : []
@@ -329,7 +343,6 @@ const partsOf = (lines: string[]): Part[] => {
       if (cells > MAX_CELLS || [head, ...rows].some(row => rowSize(head, row) > PAGE / 2))
         for (const text of lines.slice(at, end)) parts.push({ text, look: 'plain' })
       else parts.push({ head, rows })
-      margins = []
       at = end
       continue
     }
@@ -342,7 +355,7 @@ const partsOf = (lines: string[]): Part[] => {
       if (isBroken(line)) margins = []
     } else {
       parts.push({ text: line, look: LOOKS[kind ?? 'still'] })
-      margins = kind === 'text' ? marginsOf(line) : []
+      margins = kind === 'text' && block.isProse ? marginsOf(line) : []
     }
     at += 1
   }
