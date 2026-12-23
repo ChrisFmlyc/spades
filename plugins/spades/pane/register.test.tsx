@@ -701,6 +701,36 @@ test('a comment on a draft follows it to its record', async ($, on) => {
   expect(seen.sent[0]).toMatch(/\/scopes\/S-demo\.md": reword this/)
 })
 
+test('a comment whose send fails follows its draft to the record saved meanwhile', async ($, on) => {
+  let fail = (_: any): void => undefined
+  let answer = (): any => new Promise(resolve => {
+    fail = resolve
+  })
+  const { seen, held } = engine($, on, { files: { [DRAFT]: TEXT }, submit: () => answer() })
+  await show($, DRAFT)
+  const ui = await $.ui.mount(pane())
+  await ui.input({ key: 'comment', text: 'reword this' })
+  const sent = ui.press({ key: 'send' })
+  while (seen.sent.length === 0) await clock.advance(50)
+  held[SCOPE] = TEXT
+  await $.tool.call({ tool: 'Write', file_path: SCOPE, content: TEXT })
+  expect(await ui.find({ type: 'Text', text: /reword this/ })).toBe(undefined)
+  expect(await ui.find({ key: 'send' })).toBe(undefined)
+  await ui.input({ key: 'comment', text: 'and this' })
+  fail({ drop: 'a Stop stands' })
+  await sent
+  await ui.unmount()
+
+  answer = () => ({ text: '' })
+  const after = await $.ui.mount(pane())
+  await after.press({ key: 'send' })
+  await after.unmount()
+  expect(seen.sent.at(-1)?.split('\n').slice(1)).toEqual([
+    `- ${JSON.stringify(SCOPE)}: reword this`,
+    `- ${JSON.stringify(SCOPE)}: and this`,
+  ])
+})
+
 test('while a question waits, the pane sends the person to the chat', async ($, on) => {
   let during: string | undefined
   let hasField = true

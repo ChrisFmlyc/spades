@@ -56,6 +56,10 @@ let seat = ''
 // the person turned from, with the file it can still be quoted from, if any.
 let kept = { text: '', path: '' }
 
+// The comments of each send that has not ended. They are out of the pane, and
+// return to it if their send fails.
+const sending = new Set<{ list: Comment[] }>()
+
 const KINDS: Record<string, string> = {
   scopes: 'Scope',
   plans: 'Plan',
@@ -484,9 +488,11 @@ const heldAs = (list: readonly Doc[], path: string): Doc | undefined =>
 const handOver = async ($: EngineInterface, from: string, to: string): Promise<void> => {
   await update($, current, now => (now === from ? to : now))
   await update($, turned, now => (now.path === from ? { ...now, path: to } : now))
-  await update($, comments, list =>
-    list.map(one => (one.path === from ? { ...one, path: to } : one)),
-  )
+  const moved = (list: Comment[]): Comment[] =>
+    list.map(one => (one.path === from ? { ...one, path: to } : one))
+  // Ahead of the comments in the pane, which one of these can join at any time.
+  for (const batch of sending) batch.list = moved(batch.list)
+  await update($, comments, moved)
   if (kept.path === from) kept = { ...kept, path: to }
 }
 
@@ -968,14 +974,15 @@ export const register: Register = on => {
             key="send"
             variant="primary"
             onPress={async () => {
-              const now = await read($, comments)
-              if (now.length === 0) return
+              const batch = { list: await read($, comments) }
+              if (batch.list.length === 0) return
+              sending.add(batch)
               await update($, comments, () => [])
               await update($, notice, () => 'Sending when Claude is free.')
               let reason: string | undefined
               try {
                 const sent = await $.prompt.submit({
-                  text: asPrompt(now),
+                  text: asPrompt(batch.list),
                   consent: 'Sent comments from the SPADES pane',
                 })
                 reason = sent.drop
@@ -985,10 +992,11 @@ export const register: Register = on => {
               await update($, notice, () =>
                 reason === undefined ? '' : `Not sent: ${reason}`,
               )
-              if (reason === undefined) return
-              await update($, comments, later =>
-                [...now, ...later].map((one, at) => ({ ...one, id: at + 1 })),
-              )
+              if (reason !== undefined)
+                await update($, comments, later =>
+                  [...batch.list, ...later].map((one, at) => ({ ...one, id: at + 1 })),
+                )
+              sending.delete(batch)
             }}
           >
             {all.length === 1
