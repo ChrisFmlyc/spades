@@ -433,3 +433,17 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: b0d54aa.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 9469b5a..HEAD.
+- 2026-12-23: Verification results at e880e18:
+    - C4: live at 170 columns with the human's own steps: `/pane` shows this Scope; paging, *As written* and comments have not changed
+    - C6: `list` and `status` changed: SkillSpector 0/100 LOW for both, the same as on `main`
+    - C7: Evals at 873781c, 21 of 21 runs pass, $6.55, 100 s (`evals/results/2026-12-23T19-06-10-292Z`); no case runs `list` or `status`, the only skills changed since
+    - Q : Pane tests 122 of 122; all 9 lints pass; each of 61 planted bugs is caught; no line wrongly joined in 1,128 real files and 53,200 random ones without HTML tags
+    - QR: AI (`review-diff`, subagent-dispatch, 9469b5a..873781c, then 873781c..e880e18) — PASS (0 important, 1 nit, 0 pre-existing; ids to F55)
+        - F52 resolved by the human for HTML tags, and fixed for link definitions: b0d54aa — fix verified
+        - F53 and F54 fixed: b0d54aa — fix verified
+        - F55 nit `plugins/spades/skills/list/SKILL.md:189` (also `plugins/spades/skills/status/SKILL.md:169`) an empty List or Status shows `<title>` outside code — fixed: e880e18, fix verified
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 9469b5a..873781c) — PASS (0 important, 0 nit, 0 pre-existing; ids to F43)
+        - F42 and U1 resolved by the human
+        - F43 fixed: b0d54aa — fix verified
+- 2026-12-23: AI verification phase complete. Awaiting human report on QL, QH.
+- 2026-12-23: Loop — paused at stage 5A: the pane in the person's own terminal (QL), and the sign-off on the CI change and the self-approved `show` tool (QH).
