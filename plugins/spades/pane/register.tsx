@@ -172,13 +172,14 @@ type Kind = 'text' | 'fence' | 'code' | 'still'
 // What can stand ahead of the text of a line: spaces, the marks of list items, a box.
 const LEAD = '^(?:(?:[-*+]|\\d{1,9}[.)]|\\[[ x]\\])(?=[ \\t])|[ \\t])*'
 const HTML = new RegExp(`${LEAD}</?[a-z]`, 'i')
-const COMMENT = new RegExp(`${LEAD}<!--`)
+const COMMENT = new RegExp(`${LEAD}<!--`, 'i')
 // HTML that a blank line does not end.
 const RAW = new RegExp(`${LEAD}<(?:[?]|!(?!--)|(?:pre|script|style|textarea)(?=[ \\t>]|$))`, 'i')
 // Opens a code block on a line of its own.
 const FENCE = /^(?:(`{3,})[^`]*|(~{3,}).*)$/
-// Has the mark of a code block with no word or cell ahead of it.
-const MARKED = /^(?:[^\p{L}|]|\[x\])*?(?:`{3}|~{3})/iu
+// Has the mark of a code block with no word, cell or quote ahead of it. The code in a
+// quote ends with the quote.
+const MARKED = /^(?:[^\p{L}|>`]|\[x\])*?(?:`{3,}[^`]*$|~{3})/iu
 
 // Without the white space that Markdown knows. A no-break space, for one, is text.
 const bare = (line: string): string => line.replace(/^[ \t]+|(?<![ \t])[ \t]+$/g, '')
@@ -240,8 +241,8 @@ const ITEM = /^ {0,3}(?:[-*+]|\d{1,9}[.)]) {1,4}(\[[ xX]\] )?(?=\S)/
 const BLOCK = /^(?:(?:[-*+]|\d+[.)]|#{1,6})(?:\s|$)|[>|]|\[[^\]]+\]:|[\s|:=*_-]*$)/
 const LABEL = /^\*\*[^*]+(?::\*\*|\*\*:)/
 // A block with one of these keeps its lines apart: a cell, the rule of a table with
-// one column, or a line break.
-const APART = /\||^[ \t]*(?::-+:?|-+:)[ \t]*$|<br\b/i
+// one column, a line break, or the address of a link.
+const APART = /\||^[ \t]*(?::-+:?|-+:)[ \t]*$|<br\b|\]:/i
 // A line break that the writer marked.
 const isBroken = (line: string): boolean => /(?: {2}|\\)$/.test(line)
 

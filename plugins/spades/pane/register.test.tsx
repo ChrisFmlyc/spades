@@ -706,6 +706,9 @@ for (const [name, body] of Object.entries({
   'HTML with blank lines': `<pre>\n\n${LONG}\nrm -rf build\n</pre>`,
   'HTML after a box': `- [ ] <pre>\n  ${LONG}\n  rm -rf build\n  </pre>`,
   'a line break in HTML': `${LONG}<br>\nand more`,
+  'a comment after a ticked box': `- [X] <!-- ${LONG}\n  and more -->`,
+  'a link with its title below': `[a]: ./b.md\n'${LONG}'\nrm -rf build`,
+  'a link with a bracket in its name': `[a\\]b]: ./b.md '${LONG}'\nrm -rf build`,
   'a quote': `> ${LONG}\n> and more`,
   'a line to the left of its item': `- ${LONG}\nand more`,
   'a line deeper than its item': `- ${LONG}\n      and more`,
@@ -795,6 +798,15 @@ test('headings, bold text and code stand out, with their marks', async ($, on) =
   expect(looking('color').slice(1)).toEqual(['## A **b**', '`code **x**`'])
   expect(looking('dimColor').slice(1)).toEqual(['```sh', '```', '─────'])
   expect(codes).toEqual(['# **c** `d`'])
+})
+
+test('the text below code in a quote, or a line that starts with code, stands out', async ($, on) => {
+  const { looking, codes } = await draw(
+    $, on, '> ```sh\n> ls\n> ```\n\n```a``` is code\n\n## Checks\n\n```sh\nnpm test\n```',
+  )
+
+  expect(looking('bold')).toEqual(['Demo', '## Checks'])
+  expect(codes).toEqual(['npm test'])
 })
 
 test('a long lead does not push the text out of the pane', async ($, on) => {

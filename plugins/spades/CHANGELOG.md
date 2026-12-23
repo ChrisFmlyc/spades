@@ -27,10 +27,10 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   agents load every session, and the panel reviewers' reports keep theirs.
 - `docs/FRAMEWORK.md § CLI review pane` is the one rule for showing text in
   CLI mode: write it to a file, show the file, ask in the chat, and put the
-  text in the chat when it is not shown. Drafts go to `.spades/.tmp/`. It
-  covers every record and view that HTML mode renders as a page, `/spades:status`,
-  `/spades:list` and the Leads board included, and the long text that has no
-  page: a research report, a single Lead, Approve's checklist, diff-review
+  text in the chat when it is not shown. Drafts go to `.spades/.tmp/`. The
+  text is Markdown without HTML tags. The rule covers every record and view
+  that HTML mode renders as a page, `/spades:status`, `/spades:list` and the
+  Leads board included, and the long text that has no page: a research report, a single Lead, Approve's checklist, diff-review
   findings to decide, the learnings `--refresh` puts to the person, the
   `.coderabbit.yaml` that `/spades:review-rules` and `/spades:setup` offer to
   create, the changes a new setup run would make, and any other text of more

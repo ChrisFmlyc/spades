@@ -2087,9 +2087,10 @@ lines, status lines, hand-off blocks and the questions stay in the chat.
 Every skill shows long text in CLI mode in these steps:
 
 1. **Write the content to a Markdown file, in full.** The pane scrolls and
-   gives a long file pages, so the text is as long as the decision needs. A
-   saved record is shown from its own path. A draft goes to `.spades/.tmp/`,
-   under the file name its record will have:
+   gives a long file pages, so the text is as long as the decision needs. It
+   is Markdown without HTML tags, and a name in angle brackets, such as
+   `<plan-id>`, goes in code. A saved record is shown from its own path. A
+   draft goes to `.spades/.tmp/`, under the file name its record will have:
    `.spades/.tmp/S-add-ai-helper-bot.md`, `.spades/.tmp/INTENT.md`. A view or
    a results table goes to the path in `.spades/.tmp/` that its skill names,
    and any other text to `.spades/.tmp/<topic>.md`.
