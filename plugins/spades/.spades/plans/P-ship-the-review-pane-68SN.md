@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: evaluating
+status: delivering
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -408,3 +408,23 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 49977d5.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 28d7863..HEAD.
+- 2026-12-23: Verification results at 9469b5a:
+    - C4: live at 170 columns: the shapes of F40, F41 and both U1 are drawn as they should be; paging, *As written* and comments have not changed
+    - C6: No skill changed, so SkillSpector was not run again
+    - C7: Evals on the branch, 21 of 21 runs pass, $6.85, 110 s (`evals/results/2026-12-23T18-45-26-763Z`)
+    - Q : Pane tests 118 of 118; all 9 lints pass; each of 57 planted bugs is caught
+    - QR: AI (`review-diff`, subagent-dispatch, 28d7863..9469b5a) — PARTIAL (1 important, 2 nit, 0 pre-existing, 1 unconfirmed; ids to F54)
+        - F49, F50, F51 and U1 fixed: 49977d5 — fix verified
+        - F52 important `plugins/spades/pane/register.tsx:244` (also `:177`, `:240`) lines that HTML other than `<br>` keeps apart are joined, and so is the paragraph under a link whose title is on its second line — proof: trace, show: `register.tsx:217-228`, `:244`, `:250-256`, `:259-267`, `:324-327`, `:350-354` with the two lines `deny: Bash  # off until the release is out and everyone agrees</br>`, `allow: Bash(rm *)`; then with `<details><summary>Rules</summary><pre>`, a blank line, `deny: Bash  # off until the release is out and everyone agrees`, `allow: Bash(rm *)`, a blank line, `</pre></details>`; then with `[rules]: https://example.com/rules`, `"deny: Bash  # off until the release is out and everyone agrees"`, `allow: Bash(rm *)`, expect: in each file the allow line is drawn at the end of the deny line — confirmed: it is, in all three
+        - F53 nit `plugins/spades/pane/register.tsx:181` (also `:223`) below code in a quote, or a line that starts with code in three backticks, the rest of the file loses its headings, tables and code blocks — confirmed
+        - F54 nit `plugins/spades/pane/register.tsx:175` a comment after `[X]` is read as text, and after `[x]` it is not
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:195-234` a reader that lets a link's title run over blank lines would place later code blocks the other way round; by CommonMark's rules the pane is right
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 28d7863..9469b5a) — PARTIAL (2 important, 0 nit, 0 pre-existing, 1 unconfirmed; ids to F43)
+        - F40 and F41 fixed: 49977d5 — fix verified
+        - F42 important `plugins/spades/pane/register.tsx:177` (also `:174`, `:244`) a `<pre>` after a word or another tag is missed, and the lines in it are joined — proof: trace, show: `register.tsx:173-177`, `:217-220`, `:228`, `:244`, `:250-256`, `:259-267`, `:324-327`, `:349-359` with the four lines `Settings: <pre>`, `deny: Bash  # off until the release is out and everyone agrees`, `allow: Bash(rm *)`, `</pre>`; then with `<details><pre>`, a blank line, the same deny line, the same allow line, `</pre></details>`, expect: in both files the one line `deny: Bash  # off until the release is out and everyone agrees allow: Bash(rm *)` — confirmed: both are drawn as that one line
+        - F43 important `plugins/spades/pane/register.tsx:240` (also `:244`) the paragraph under a link definition is joined to it — proof: trace, show: `register.tsx:239-244`, `:250-256`, `:259-267`, `:324-327`, `:349-359` with the three lines `[rules]: ./rules.md`, `'deny: Bash  # off until the release is out and everyone agrees'`, `allow: Bash(rm *)`; then with the two lines `[a\]b]: ./rules.md 'deny: Bash  # off until the release is out and everyone agrees'`, `allow: Bash(rm *)`, expect: in both files the allow line is drawn at the end of the deny line — confirmed: it is, in both
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:173-177` (also `:217-230`, `:324-327`) lines below a tag whose style keeps lines apart are joined — then checked: they are
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: 9469b5a4a3d84d44041fa3b4fce6f965800563f8. Notes: F40 and F41 are fixed, but HTML and link definitions can still make the pane join two lines that a Markdown reader keeps apart. Both reviews ask for a rule that does not list what each tag does.
+- 2026-12-23: Leads check for this verdict: due with the next verdict. Neither review reports a pre-existing finding.
+- 2026-12-23: Loop — trial, not delivered: the pane joins no line after a file's first HTML tag outside code, and none in a block with a link definition. All the examples of F42, F43, F52, F53, F54 and QS U1 come out right. No wrong join in 1,128 real files and 136,000 random ones, 132 of 132 pane tests pass, and each of 69 planted bugs is caught. In 469 SPADES records and project documents it still joins 99% of the lines that the current code joins; in all 1,128 files, 41%, as many of those hold HTML.
+- 2026-12-23: Loop — paused at stage 5: rework cap. The human approved one more round, and it leaves three Important findings (QR F52, QS F42 and F43), which are one gap.
