@@ -480,6 +480,16 @@ const heldAs = (list: readonly Doc[], path: string): Doc | undefined =>
   list.find(one => one.path === path) ??
   list.find(one => isDraft(one.path) && nameOf(one.path) === nameOf(path))
 
+// Hands what belongs to one file, such as its comments, to the file in its place.
+const handOver = async ($: EngineInterface, from: string, to: string): Promise<void> => {
+  await update($, current, now => (now === from ? to : now))
+  await update($, turned, now => (now.path === from ? { ...now, path: to } : now))
+  await update($, comments, list =>
+    list.map(one => (one.path === from ? { ...one, path: to } : one)),
+  )
+  if (kept.path === from) kept = { ...kept, path: to }
+}
+
 // Reads a file into the pane. Answers why it could not, or nothing.
 const load = async ($: EngineInterface, path: string): Promise<string> => {
   let doc: Doc
@@ -494,12 +504,7 @@ const load = async ($: EngineInterface, path: string): Promise<string> => {
       ? [...list, doc].slice(-MAX_DOCS)
       : list.map(one => (one.path === old ? doc : one)),
   )
-  await update($, current, now => (now === old ? path : now))
-  await update($, turned, now => (now.path === old ? { ...now, path } : now))
-  await update($, comments, list =>
-    list.map(one => (one.path === old ? { ...one, path } : one)),
-  )
-  if (kept.path === old) kept = { ...kept, path }
+  if (old !== undefined) await handOver($, old, path)
 
   return ''
 }
@@ -593,12 +598,16 @@ const turnTo = async ($: EngineInterface, path: string): Promise<void> => {
 
 // Puts a file in the pane. Answers why it is not drawn, or nothing.
 const place = async ($: EngineInterface, path: string): Promise<string> => {
-  const before = await read($, current)
+  const [list, before, page] = [
+    await read($, docs),
+    await read($, current),
+    await read($, turned),
+  ]
   const reason = await load($, path)
   if (reason !== '') return reason
-  await update($, docs, list => [
-    ...list.filter(one => one.path !== path),
-    ...list.filter(one => one.path === path),
+  await update($, docs, now => [
+    ...now.filter(one => one.path !== path),
+    ...now.filter(one => one.path === path),
   ])
   await turnTo($, path)
   await update($, turned, () => ({ ...FIRST, path }))
@@ -613,8 +622,13 @@ const place = async ($: EngineInterface, path: string): Promise<string> => {
   await $.clock.sleep(100)
   if (seat === '') return 'the pane was not drawn'
   if (seat !== 'refused') return ''
-  await update($, docs, list => list.filter(one => one.path !== path))
+
+  // The pane goes back to what it held.
+  const old = heldAs(list, path)
+  if (old !== undefined) await handOver($, path, old.path)
+  await update($, docs, () => list)
   await update($, current, () => before)
+  await update($, turned, () => page)
 
   return `the pane cannot draw ${path}`
 }

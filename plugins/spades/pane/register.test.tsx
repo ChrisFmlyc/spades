@@ -255,18 +255,24 @@ test('a call of show asks nobody, and the person’s rule or hook decides', asyn
   expect((await $.tool.check({ tool: 'Bash', input: {} } as any)).decision).toBe('ask')
 })
 
-test('a file the surface refuses to draw is not shown, and leaves the pane', async ($, on) => {
+// Breaks a value the drawing needs, while a file is drawn and `isBad` says so.
+const refusing = ($: any, on: any, files: Record<string, string>, isBad: () => boolean) => {
   let isDrawing = false
-  const { held } = engine($, on, {
-    files: { [SCOPE]: TEXT },
+  const made = engine($, on, {
+    files,
     onDraw: (now: boolean) => {
       isDrawing = now
     },
   })
-  // While the other file is drawn, a value the drawing needs is broken.
   on('state.get', { plugin: 'spades', key: 'comments' }, (_: any, e: any, next: any) =>
-    isDrawing && '/repo/other.md' in held ? { value: null, version: 1 } : next(e),
+    isDrawing && isBad() ? { value: null, version: 1 } : next(e),
   )
+
+  return made
+}
+
+test('a file the surface refuses to draw is not shown, and leaves the pane', async ($, on) => {
+  const { held } = refusing($, on, { [SCOPE]: TEXT }, () => '/repo/other.md' in held)
   await show($, SCOPE)
   held['/repo/other.md'] = '# Other'
 
@@ -274,6 +280,59 @@ test('a file the surface refuses to draw is not shown, and leaves the pane', asy
     'Not shown: the pane cannot draw /repo/other.md.',
   )
   expect(await words($, /^Demo scope$/)).toBe('Demo scope')
+})
+
+test('a version the surface refuses to draw leaves the one before it', async ($, on) => {
+  let isBad = false
+  const { held } = refusing($, on, { [SCOPE]: TEXT }, () => isBad)
+  await show($, SCOPE)
+  const ui = await $.ui.mount(pane())
+  await ui.press({ key: 'written' })
+  await ui.unmount()
+  held[SCOPE] = '# Broken'
+  isBad = true
+
+  expect(await show($, SCOPE)).toBe(`Not shown: the pane cannot draw ${SCOPE}.`)
+  const after = await $.ui.mount(pane())
+  expect((await linesIn(after)).join('\n')).toBe(TEXT)
+  await after.unmount()
+})
+
+test('a record the surface refuses to draw leaves its draft, with its comments', async ($, on) => {
+  let isBad = false
+  const { seen, held } = refusing($, on, { [DRAFT]: TEXT }, () => isBad)
+  await show($, DRAFT)
+  const ui = await $.ui.mount(pane())
+  await ui.input({ key: 'comment', text: 'reword this' })
+  await ui.unmount()
+  held[SCOPE] = '# Broken'
+  isBad = true
+
+  expect(await show($, SCOPE)).toMatch(/^Not shown: the pane cannot draw/)
+  const after = await $.ui.mount(pane())
+  expect(await after.find({ type: 'Text', text: /^Demo scope$/ })).not.toBe(undefined)
+  await after.press({ key: 'send' })
+  await after.unmount()
+  expect(seen.sent[0]).toMatch(/\/\.tmp\/S-demo\.md": reword this/)
+})
+
+test('a file the surface refuses to draw pushes no other out of the pane', async ($, on) => {
+  const paths = [1, 2, 3, 4, 5, 6].map(n => `/repo/.spades/plans/P-${n}.md`)
+  let isBad = false
+  refusing(
+    $,
+    on,
+    Object.fromEntries(paths.map((path, i) => [path, `# Plan ${i + 1}\n`])),
+    () => isBad,
+  )
+  for (const path of paths.slice(0, 5)) await show($, path)
+  const ui = await $.ui.mount(pane())
+  await ui.press({ key: `doc:${paths[0]}` })
+  await ui.unmount()
+  isBad = true
+
+  expect(await show($, paths[5] ?? '')).toMatch(/^Not shown: the pane cannot draw/)
+  expect(await words($, /P-1\.md/)).toBe('Plan · P-1.md')
 })
 
 test('a pane that is never drawn is not shown', async ($, on) => {
