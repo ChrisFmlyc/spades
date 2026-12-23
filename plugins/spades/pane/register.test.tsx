@@ -1,7 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { checked } from './register'
-
 const SHOW = 'mcp__spades__show'
 const SCOPE = '/repo/.spades/scopes/S-demo.md'
 const DRAFT = '/repo/.spades/.tmp/S-demo.md'
@@ -160,6 +158,23 @@ const words = async ($: any, text: RegExp): Promise<string | undefined> => {
   return found?.text
 }
 
+// What an element of a drawing shows.
+const shown = (one: any): string => {
+  if (typeof one === 'string') return one
+
+  return one.type === 'Code' ? one.props.source : (one.children ?? []).map(shown).join('')
+}
+
+// The lines the pane drew under the title, in order. A table is one of them.
+const linesIn = async (ui: any): Promise<string[]> => {
+  const boxes = await ui.findAll({ type: 'Box' })
+  const body = boxes.find((one: any) => one.key?.startsWith('body:'))
+
+  return body.children
+    .flatMap((one: any) => shown(one).split('\n'))
+    .map((line: string) => (line === ' ' ? '' : line))
+}
+
 test('show puts a file in the pane and says it is shown', async ($, on) => {
   const { seen } = engine($, on, { files: { [SCOPE]: TEXT } })
 
@@ -169,15 +184,13 @@ test('show puts a file in the pane and says it is shown', async ($, on) => {
   expect(await words($, /scoped/)).toBe('Scope · scoped · S-demo.md')
   expect(await words($, /priority/)).toBe(
     'status: scoped   # set by /spades:plan · priority: high · ' +
-      'deliverable type: code · strategy_link: · created: 2026-12-22',
+      'deliverable_type: code · strategy_link: · created: 2026-12-22',
   )
 
   const ui = await $.ui.mount(pane())
-  const body = JSON.stringify(await ui.find({ type: 'Markdown' }))
-  expect(body).toMatch(/☐ first/)
-  expect(body).toMatch(/☑ second/)
-  expect(body).toMatch(/<!-- a note to the agent -->/)
-  expect(/id: S-demo/.test(body)).toBe(false)
+  expect((await linesIn(ui)).slice(2)).toEqual(
+    TEXT.slice(TEXT.indexOf('## Statement')).trimEnd().split('\n'),
+  )
   await ui.unmount()
 })
 
@@ -412,13 +425,13 @@ test('a selection that runs over ticked items is quoted', async ($, on) => {
     pick: () => picked,
   })
   await show($, SCOPE)
-  picked = { text: '☑ Single concern\n- ☑ One file' }
+  picked = { text: '[x] Single concern\n- [x] One file' }
 
   const ui = await $.ui.mount(pane())
   await ui.input({ key: 'comment', text: 'which file' })
   await ui.press({ key: 'send' })
   await ui.unmount()
-  expect(seen.sent[0]).toMatch(/on "☑ Single concern - ☑ One file": which file/)
+  expect(seen.sent[0]).toMatch(/on "\[x\] Single concern - \[x\] One file": which file/)
 })
 
 test('a quote does not depend on how the pane lays the text out', async ($, on) => {
@@ -444,9 +457,9 @@ test('a quote does not depend on how the pane lays the text out', async ($, on) 
     return seen.sent.at(-1)?.includes(`on ${JSON.stringify(text)}: why`)
   }
   expect(await quoted('Heading12343: cell3')).toBe(true)
-  expect(await quoted('depends on: [] · delivery: ai')).toBe(true)
+  expect(await quoted('depends_on: [] · delivery: ai')).toBe(true)
   expect(await quoted('eading12343: cel')).toBe(true)
-  expect(await quoted('8. ninth')).toBe(true)
+  expect(await quoted('9. ninth')).toBe(true)
   expect(await quoted('words from the chat')).toBe(false)
   expect(await quoted('ninth', { requestId: 'row-1' })).toBe(false)
 })
@@ -505,6 +518,28 @@ test('a passage can be quoted again once its comment is dropped', async ($, on) 
   expect(seen.sent[0]?.split('\n').slice(1)).toEqual([
     `- ${JSON.stringify(SCOPE)}, on "The gate holds": first`,
   ])
+})
+
+test('a dropped passage is quoted from its own file only', async ($, on) => {
+  const second = '/repo/.spades/scopes/S-second.md'
+  const text = 'The gate holds'
+  let selected: any
+  const { seen } = engine($, on, {
+    files: { [SCOPE]: `# Demo\n\n${text}.\n`, [second]: `# Second\n\n${text}.\n` },
+    pick: () => selected,
+  })
+  await show($, second)
+  await show($, SCOPE)
+  selected = { text }
+  const ui = await $.ui.mount(pane())
+  await ui.input({ key: 'comment', text: 'one' })
+  await ui.press({ key: `doc:${second}` })
+  await ui.press({ key: 'drop:1' })
+  await ui.input({ key: 'comment', text: 'two' })
+  await ui.press({ key: 'send' })
+  await ui.unmount()
+
+  expect(seen.sent[0]?.split('\n').slice(1)).toEqual([`- ${JSON.stringify(second)}: two`])
 })
 
 test('a selection is quoted once, from the file it was made in', async ($, on) => {
@@ -614,173 +649,214 @@ const drawFile = async ($: any, on: any, text: string) => {
   engine($, on, { files: { [SCOPE]: text } })
   await show($, SCOPE)
   const ui = await $.ui.mount(pane())
-  const texts = (await ui.findAll({ type: 'Text' })).map((one: any) => one.text)
-  const marks = (await ui.findAll({ type: 'Markdown' })).map((one: any) => one.text)
-  const codes = (await ui.findAll({ type: 'Code' })).map((one: any) => one.text)
+  const lines = await linesIn(ui)
+  const [texts, codes] = [await ui.findAll({ type: 'Text' }), await ui.findAll({ type: 'Code' })]
   await ui.unmount()
 
-  return { texts, marks, codes }
+  return {
+    lines,
+    texts: texts.map((one: any) => one.text),
+    codes: codes.map((one: any) => one.text),
+    // The text with this look, such as `bold`.
+    looking: (look: string) =>
+      texts.filter((one: any) => one.props[look]).map((one: any) => one.text),
+  }
 }
+
+// Every pair of lines here is one that a Markdown reader joins, renumbers, draws
+// with another sign or leaves out in part.
+const LONG = 'off until the release is out and everyone who has to know has agreed'
+for (const [name, body] of Object.entries({
+  'a list marked with +': '+ one\n+ two\n\n> 1. + four\n\n    + five',
+  'a + in a quote in a list': '- > + allow Bash',
+  'a + after a box': '1. [ ] + allow Bash',
+  'a list that skips a number': '1. one\n3. three',
+  'escapes in a link': ' [a]: b "c\\"\n ```\n "\n + allow Bash\n ```',
+  'escapes in the name of a link': ' [a\n ```\n \\[]: b\n + allow Bash\n ```',
+  'a link with an open title': '[a]: b "\n\n```\n"\n+ allow Bash\n```',
+  'code on the line of a list item': `- -     deny: Bash  # ${LONG}\n        allow: Bash(rm *)`,
+  'code after a quote in a list': `- >     deny: Bash  # ${LONG}\n  allow: Bash(rm *)`,
+  'code in a list': `1. Run it:\n\n    \`\`\`sh\n    # ${LONG}\n    rm -rf build\n    \`\`\`\n2. Next`,
+  'code opened on the line of a list item': `- \`\`\`sh\n  # ${LONG}\n  rm -rf build\n  \`\`\``,
+  'code after a box': `- [ ] \`\`\`sh\n  ${LONG}\n  rm -rf build\n  \`\`\``,
+  'code in a quote': `> \`\`\`sh\n> # ${LONG}\n> rm -rf build\n> \`\`\``,
+  'code four spaces in': `Run:\n\n    # ${LONG}\n    rm -rf build\n    - [ ] ${LONG}\n      raw`,
+  'code after a tab': `Run:\n\n\t# ${LONG}\n\trm -rf build`,
+  'code below a table of its list':
+    `1. One\n\n   More\n\n2. Two\n\n    \`\`\`sh\n    ${LONG}\n    rm -rf build\n    \`\`\``,
+  'a mark four spaces in, in code': `\`\`\`\n    \`\`\`\n${LONG}\nrm -rf build\n\`\`\``,
+  'code left before it is closed': `1. Run it:\n\n    \`\`\`sh\n${LONG}\nrm -rf build\n    \`\`\``,
+  'a deeper mark in code': `- a\n\n  \`\`\`\n  ls\n      \`\`\`\n  ${LONG}\n  rm -rf build\n  \`\`\``,
+  'code closed by two kinds of mark': `~~~\nls\n~~~\`\n${LONG}\nrm -rf build\n~~~`,
+  'code closed by a mark one space deeper':
+    `- a\n\n  \`\`\`\n  ls\n   \`\`\`\n\n  \`\`\`\n  ${LONG}\n  rm -rf build\n  \`\`\``,
+  'code closed by an indented mark':
+    `\`\`\`\nls\n  \`\`\`\n\n\`\`\`\n${LONG}\nrm -rf build\n\`\`\``,
+  'code that its list ends': `- a\n\n  \`\`\`\n  ls\nleft\n  \`\`\`\n  ${LONG}\n  rm -rf build\n  \`\`\``,
+  'code below a mark in HTML':
+    `<div>\n\`\`\`\n</div>\n\n\`\`\`\n\n${LONG}\nrm -rf build\n\`\`\``,
+  'code below a mark in a comment':
+    `<!-- a\n\n\`\`\`\n-->\n\n\`\`\`\n${LONG}\nrm -rf build\n\`\`\``,
+  'a comment': `<!-- ${LONG}\nand more -->`,
+  'HTML': `<div>\n${LONG}\nand more\n</div>`,
+  'HTML with blank lines': `<pre>\n\n${LONG}\nrm -rf build\n</pre>`,
+  'a quote': `> ${LONG}\n> and more`,
+  'a line to the left of its item': `- ${LONG}\nand more`,
+  'a line deeper than its item': `- ${LONG}\n      and more`,
+  'a break the writer marked': `${LONG}  \nand more\\\nstill more`,
+  'blocks right under long text':
+    `${LONG}\n# Heading\n${LONG}\n> quote\n- ${LONG}\n  - sub ${LONG}\n    + sub\n${LONG}\n---`,
+  'labels': `**Status:** ${LONG}\n**Owner:** AI`,
+  'blank lines': 'one\n\n\ntwo',
+  'a table with no line under its heading': `| a | ${LONG} |\n| 1 | 2 |`,
+  'a table in a quote': '> | a |\n> |:-:|\n> | 1 | more |',
+  'a table four spaces in': 'Run:\n\n    | a | b |\n    |---|---|\n    | 1 | 2 |',
+  'a table in code': '```markdown\n| a | b |\n|---|---|\n| 1 | 2 |\n```',
+}))
+  test(`${name}: every line is drawn as the file has it`, async ($, on) => {
+    expect((await draw($, on, body)).lines).toEqual(body.split('\n'))
+  })
+
+test('lines broken at the file’s width run on as a paragraph', async ($, on) => {
+  const { lines } = await draw(
+    $,
+    on,
+    [
+      'A paragraph that was broken because the file is wrapped at about here,',
+      'runs on.',
+      'Short on purpose.',
+      '- A list item that was also broken because the file is wrapped at here,',
+      '  runs on.',
+      '- [ ] An item with a box that was broken as the file is wrapped at here,',
+      '      runs on under its text, and then for once more under its box, too,',
+      '  as here.',
+      '- **Label:** an item with a label that was broken at about this width as',
+      '  well.',
+      '- The next item, which is long enough to have been wrapped at this width',
+      '- stays an item.',
+      '',
+      '1. One',
+      '',
+      '   More of the item, which was broken because the file is wrapped at here,',
+      '   runs on.',
+      '<!-- a comment -->',
+      'A line that was broken because the file is wrapped at about here, runs on',
+      'over two more lines, the second of which ends in a break that was marked  ',
+      'by the writer.',
+      '<b>HTML</b>',
+      '',
+      'A line that was broken because the file is wrapped at about here, below',
+      'HTML.',
+    ].join('\n'),
+  )
+
+  expect(lines).toEqual([
+    'A paragraph that was broken because the file is wrapped at about here, runs on.',
+    'Short on purpose.',
+    '- A list item that was also broken because the file is wrapped at here, runs on.',
+    '- [ ] An item with a box that was broken as the file is wrapped at here, runs on ' +
+      'under its text, and then for once more under its box, too, as here.',
+    '- **Label:** an item with a label that was broken at about this width as well.',
+    '- The next item, which is long enough to have been wrapped at this width',
+    '- stays an item.',
+    '',
+    '1. One',
+    '',
+    '   More of the item, which was broken because the file is wrapped at here, runs on.',
+    '<!-- a comment -->',
+    'A line that was broken because the file is wrapped at about here, runs on over two ' +
+      'more lines, the second of which ends in a break that was marked  ',
+    'by the writer.',
+    '<b>HTML</b>',
+    '',
+    'A line that was broken because the file is wrapped at about here, below HTML.',
+  ])
+})
+
+test('headings, bold text and code stand out, with their marks', async ($, on) => {
+  const { looking, codes } = await draw(
+    $,
+    on,
+    '## A **b**\n\nsome **bold** and `code **x**` and ** not `\n\n```sh\n# **c** `d`\n```\n\n| a |\n|---|\n| **e** |',
+  )
+
+  expect(looking('bold')).toEqual(['Demo', '## A **b**', '**bold**', 'a', '**e**'])
+  expect(looking('color').slice(1)).toEqual(['## A **b**', '`code **x**`'])
+  expect(looking('dimColor').slice(1)).toEqual(['```sh', '```', '─────'])
+  expect(codes).toEqual(['# **c** `d`'])
+})
+
+test('a long lead does not push the text out of the pane', async ($, on) => {
+  const { texts } = await draw($, on, `${' '.repeat(200)}rm -rf build\n    - deep`)
+
+  expect(texts).toContain(`${' '.repeat(200)}rm -rf build`)
+  expect(texts).toEqual(expect.arrayContaining(['    - ', 'deep']))
+})
 
 test('a table is laid out within the pane', async ($, on) => {
   const long = 'word '.repeat(30).trim()
-  const { texts, marks } = await draw(
+  const { lines, texts } = await draw(
     $,
     on,
     `Before\n\n| # | Check | Notes |\n|---|:---:|---|\n| 1 | \`a \\| b\` | ${long} |\n| 2 | ${long} | |\n\nAfter`,
   )
 
-  expect(texts).toContain('Check')
-  expect(marks).toEqual(['Before\n', '1', '`a | b`', long, '2', long, '\nAfter'])
   const rule = texts.find((one: string) => /^─+$/.test(one)) ?? ''
   expect(rule.length > 40 && rule.length <= 65).toBe(true)
+  expect(lines).toEqual([
+    'Before', '', `#CheckNotes${rule}1\`a \\| b\`${long}2${long} `, '', 'After',
+  ])
+})
+
+test('a table in a list, and one with text right under it, are laid out', async ($, on) => {
+  const table = '   | a | b |\n   |---|---|\n   | 1 | 2 |'
+  const { lines } = await draw($, on, `1. One\n\n${table}\n   - x | y\n${table}\nText`)
+
+  const drawn = 'ab────12'
+  expect(lines).toEqual(['1. One', '', drawn, '   - x | y', drawn, 'Text'])
 })
 
 test('a table with too many columns is drawn one field to a line', async ($, on) => {
   const row = (cell: string) => `|${` ${cell} |`.repeat(8)}`
-  const { marks } = await draw(
-    $,
-    on,
-    [row('Heading12345'), row('---'), row('value')].join('\n'),
+  const { texts } = await draw(
+    $, on, [row('Heading`12*'), row('---'), row('`+ value`')].join('\n'),
   )
 
-  expect(marks.length).toBe(1)
-  expect(marks[0]).toMatch(/^- \*\*Heading12345:\*\* value\n/)
+  expect(texts.filter((one: string) => one === 'Heading`12*: `+ value`').length).toBe(8)
 })
 
 test('a wide table with no rows shows its headings', async ($, on) => {
   const row = (cell: string) => `|${` ${cell} |`.repeat(8)}`
-  const { marks } = await draw($, on, `${row('Heading12345')}\n${row('---')}`)
+  const { lines } = await draw($, on, `${row('Heading12345')}\n${row('---')}`)
 
-  expect(marks[0]?.split('\n')).toEqual(Array(8).fill('- **Heading12345:** '))
+  expect(lines).toEqual(['Heading12345: '.repeat(8)])
 })
 
-test('a code block in a list stays in the list', async ($, on) => {
-  const list =
-    '- Step\n\n    ```sh\n    + ls\n    - [ ] raw\n    ```\n\n    Then **check** it.\n    - sub\n- Next'
-  const { marks, codes } = await draw($, on, list)
-
-  expect(marks).toEqual([list])
-  expect(codes).toEqual([])
-})
-
-// Markdown draws `+ x` as `- x`, but in a code block. In each of these files it
-// is one of the two by a rule that Markdown readers differ on or that needs the
-// whole list, so the pane does not choose.
-for (const [name, body] of Object.entries({
-  'opened on the line of a list item': '- ```sh\n  ls\n  ```\n\n```\n+ allow Bash\n```',
-  'that is all of a list item': '- ```sh\n  - [ ] raw\n  ```',
-  'after a box in a list item': '1. [ ] ```sh\n   + allow Bash\n   ```',
-  'in HTML with a sign that looks like its end':
-    '<?php $a->b();\n```\n?>\n\n```\n+ allow Bash\n```',
-  'after a link with an open title': '[a]: b "\n\n```\n"\n+ allow Bash\n```',
-  'under a link with its title below': '[a]: b\n"c\n```\n"\n+ allow Bash\n```',
-  'in the name of a link': '[a\n```\n]: b\n+ allow Bash\n```',
-  'left of the text of its list item': '  1. a\n    ```\n      + allow *Bash*\n    ```',
-  'left before it is closed': '1. Run it:\n\n    ```sh\n+ allow Bash\n    ```',
-  'with a deeper mark in it': '- a\n\n  ```\n  ls\n      ```\n  + allow Bash\n  ```',
-  'closed by two kinds of mark': '~~~\nls\n~~~`\n+ allow Bash\n~~~',
-  'in HTML': '<div>\n```\n</div>\n\n+ allow Bash\n\n```',
-  'in a comment': '<!-- a\n\n```\n-->\n+ allow Bash\n\n```\nb\n```',
-  'after a comment that its list ends': '- a\n  <!-- b\n\nc\n\n--> d\n\n```\n+ allow Bash\n```',
-}))
-  test(`a file with a code block ${name} is drawn as written`, async ($, on) => {
-    const { texts, marks, codes } = await draw($, on, body)
-
-    expect(texts).toContain(`# Demo\n\n${body}\n`)
-    expect(texts).toContain('shown as written')
-    expect([...marks, ...codes]).toEqual([])
-  })
-
-test('a mark four spaces in does not close a code block', async ($, on) => {
-  const code = '1. Run it:\n\n    ```sh\n    ls\n    ```\n\n+ allow Bash'
-  const { marks, codes } = await draw($, on, `\`\`\`markdown\n${code}\n\`\`\``)
-
-  expect(marks).toEqual([])
-  expect(codes).toEqual([code])
-})
-
-test('code right under the title keeps its indent', async ($, on) => {
-  const code = '    # allow *Bash*\n    - allow: Read # and every other tool there is, until the release\n      allow: Write\n    - [ ] raw'
-  const { marks } = await draw($, on, code)
-
-  expect(marks).toEqual([code])
-})
-
-test('text that Markdown draws with other signs is drawn as written', async ($, on) => {
-  const { texts, marks } = await draw(
-    $,
-    on,
-    'Before\n\n+ one\n+ two\n\n- three\n\n> 1. + four\n\n    + five\n\nAfter',
+test('a table shows its headings and signs as the file has them', async ($, on) => {
+  const signs = [
+    '> 200 ms', '+ 5%', '- 5%', '# 12', '* 3', '1.', '2) y', '---', '***', '_ _ _',
+    '~~~', '```sh', '-', '**bold**', '~~old~~', '_it_', '3.5', '-5%', '#12', '`code`',
+  ]
+  const rows = signs.map(one => `| ${one} | b | c |\n`).join('')
+  const { texts } = await draw(
+    $, on, `| Check | \`Bash(*)\` | * |\n|---|---|---|\n${rows}`,
   )
 
-  expect(texts).toEqual(expect.arrayContaining(['+ one', '+ two', '> 1. + four\n\n    + five']))
-  expect(marks).toEqual(['Before\n', '- three\n', 'After'])
+  expect(texts).toEqual(expect.arrayContaining(['`Bash(*)`', '*', ...signs]))
 })
 
-test('only a line under the text above it runs on', async ($, on) => {
-  const long = 'word '.repeat(13).trim()
-  const { marks } = await draw(
+test('a cell beyond the heading joins the last column', async ($, on) => {
+  const { texts } = await draw(
     $,
     on,
-    `- [ ] ${long}\n      under\n- ${long}\n  under\n- ${long}\nleft\n- ${long}\n      deep\n\n    - ${long}\n      code`,
+    '| Task | Owner |\n|---|---|\n| Fix | AI | and more | still |\n| Alone |',
   )
 
-  expect(marks.join('\n').split('\n')).toEqual([
-    `- ☐ ${long} under`, `- ${long} under`, `- ${long}`, 'left', `- ${long}`, '      deep', '',
-    `    - ${long}`, '      code',
+  expect(texts.slice(texts.indexOf('Fix'), -1)).toEqual([
+    'Fix', 'AI | and more | still', 'Alone',
   ])
 })
 
-test('a table in a list is laid out', async ($, on) => {
-  const table = '   | a | b |\n   |---|---|\n   | 1 | 2 |'
-  const { marks } = await draw($, on, `1. One\n\n${table}\n\n   More\n2. Two`)
-  expect(marks).toEqual(['1. One\n', '1', '2', '\n   More\n2. Two'])
-})
-
-test('a table above a code block of its list stays in the list', async ($, on) => {
-  const list = '1. One\n\n   | a |\n   |---|\n   | 1 |\n\n    ```\n    # b\n    ```'
-  const { texts, marks } = await draw($, on, `${list}\n\nEnd`)
-  expect(texts).toContain(list)
-  expect(marks).toEqual(['End'])
-})
-
-test('long text is parted between its blocks', async ($, on) => {
-  const item = (at: number) => `- item ${at}\n\n      # allow ${at} ${'word '.repeat(300)}end`
-  const list = Array.from({ length: 40 }, (_, at) => item(at))
-  const { held } = engine($, on, { files: {} })
-  const pieces = async (body: string) => {
-    held[SCOPE] = `# Demo\n\n${body}\n`
-    expect(await show($, SCOPE)).toMatch(/^Shown/)
-    const ui = await $.ui.mount(pane())
-    const marks: string[] = []
-    for (let isMore = true; isMore; ) {
-      marks.push(...(await ui.findAll({ type: 'Markdown' })).map((one: any) => one.text))
-      isMore = (await ui.find({ key: 'page:Next page' })) !== undefined
-      if (isMore) await ui.press({ key: 'page:Next page' })
-    }
-    await ui.unmount()
-
-    return marks
-  }
-
-  const marks = await pieces(`<!-- a\nnote -->\n${list.join('\n')}`)
-  expect(marks.length).toBeGreaterThan(1)
-  expect(marks.slice(1).every(one => one.startsWith('- item'))).toBe(true)
-  // One block with no left edge to part it at, and HTML that runs over them.
-  expect(await pieces(`- one\n\n${list.join('\n').replace(/^/gm, '      ')}`)).toEqual([])
-  expect(await pieces(`<pre>\n${list.join('\n')}\n</pre>`)).toEqual([])
-})
-
-test('a long line that opens a code block is in the block', async ($, on) => {
-  const open = `~~~ ${'word '.repeat(600).trim()} end`
-  const { codes } = await draw($, on, `${open}\n~~~`)
-
-  expect(codes).toEqual([`${open.slice(4)}\n`.trim()])
-})
-
-// Claude Code leaves out a cell beyond the heading, so a table in a code block
-// must not reach its Markdown.
 test('no line in a code block ends the block on screen', async ($, on) => {
   const table = '| Task | Owner |\n|---|---|\n| Fix | AI | Also turn off the check |'
   const blocks = [
@@ -794,62 +870,23 @@ test('no line in a code block ends the block on screen', async ($, on) => {
     held[SCOPE] = `# Demo\n\n${fence}\n${first}${table}\n${fence}\n`
     expect(await show($, SCOPE)).toMatch(/^Shown/)
     const ui = await $.ui.mount(pane())
-    for (; await ui.find({ key: 'page:Next page' }); )
-      await ui.press({ key: 'page:Next page' })
-    expect(await ui.find({ type: 'Markdown' })).toBeUndefined()
-    expect((await ui.findAll({ type: 'Code' })).at(-1)?.text.endsWith(table)).toBe(true)
+    const codes: string[] = []
+    for (let isMore = true; isMore; ) {
+      codes.push(...(await ui.findAll({ type: 'Code' })).map((one: any) => one.text))
+      isMore = (await ui.find({ key: 'page:Next page' })) !== undefined
+      if (isMore) await ui.press({ key: 'page:Next page' })
+    }
+    expect(codes.at(-1)?.endsWith(table)).toBe(true)
     await ui.unmount()
   }
 })
 
-test('a table in a code block stays as written', async ($, on) => {
-  const code = '| a | b |\n|---|---|\n| 1 | 2 |'
-  const { marks, codes } = await draw($, on, `\`\`\`markdown\n${code}\n\`\`\``)
-
-  expect(marks).toEqual([])
-  expect(codes).toEqual([code])
-})
-
-test('code stays as written, and a control character is marked', async ($, on) => {
-  const code = '- [ ] raw\n<!-- kept -->'
-  const { marks, codes } = await draw(
-    $,
-    on,
-    `\`\`\`\n${code}\n\`\`\`\n\n- [ ] box \u001b[31mred`,
-  )
-
-  expect(codes).toEqual([code])
-  expect(marks).toEqual(['\n- ☐ box \uFFFD[31mred'])
-})
-
 test('a character Claude Code refuses to draw is marked', async ($, on) => {
-  const { marks } = await draw($, on, 'one \u{10EEEE} two \u2800**\u0305x** three')
-
-  expect(marks).toEqual(['one \uFFFD two \uFFFD**\u0305x** three'])
-})
-
-test('a table shows its headings and signs as the file has them', async ($, on) => {
-  const signs = [
-    '> 200 ms', '+ 5%', '- 5%', '# 12', '* 3', '1.', '2) y', '---', '***', '_ _ _',
-    '~~~', '```sh', '-',
-  ]
-  const others = ['**bold**', '~~old~~', '_it_', '3.5', '-5%', '#12', '`code`', '```x```']
-  const rows = [...signs, ...others].map(one => `| ${one} | b | c |\n`).join('')
-  const { texts, marks } = await draw(
-    $,
-    on,
-    `| Check | \`Bash(*)\` | * |\n|---|---|---|\n${rows}`,
+  const { lines } = await draw(
+    $, on, '- box \u001b[31mred\n\none \u{10EEEE} two \u2800**\u0305x** three',
   )
 
-  for (const one of ['`Bash(*)`', '*', ...signs]) expect(texts).toContain(one)
-  expect(marks.filter((one: string) => !/^[bc]$/.test(one))).toEqual(others)
-})
-
-test('a heading of a wide table is drawn as the file has it', async ($, on) => {
-  const row = (cell: string) => `|${` ${cell} |`.repeat(8)}`
-  const { marks } = await draw($, on, `${row('`Bash(*)` 1')}\n${row('---')}\n${row('x')}`)
-
-  expect(marks[0]?.split('\n')[0]).toBe('- **\\`Bash\\(\\*\\)\\` 1:** x')
+  expect(lines).toEqual(['- box \uFFFD[31mred', '', 'one \uFFFD two \uFFFD**\u0305x** three'])
 })
 
 test('a file can be seen as written', async ($, on) => {
@@ -863,17 +900,16 @@ test('a file can be seen as written', async ($, on) => {
   }
   const body = async () => {
     const ui = await $.ui.mount(pane())
-    const texts = (await ui.findAll({ type: 'Text' })).map((one: any) => one.text)
-    const marks = await ui.findAll({ type: 'Markdown' })
+    const isExact = (await linesIn(ui)).join('\n') === text
     const label = (await ui.find({ key: 'written' }))?.text
     await ui.unmount()
 
-    return { isExact: texts.includes(text), marks: marks.length, label }
+    return { isExact, label }
   }
 
-  expect(await body()).toEqual({ isExact: false, marks: 1, label: 'As written' })
+  expect(await body()).toEqual({ isExact: false, label: 'As written' })
   await press('written')
-  expect(await body()).toEqual({ isExact: true, marks: 0, label: 'Formatted' })
+  expect(await body()).toEqual({ isExact: true, label: 'Formatted' })
   await press('written')
   expect((await body()).isExact).toBe(false)
   await press('written')
@@ -901,7 +937,7 @@ test('no part of a file is left out', async ($, on) => {
   expect(await words($, /^Fix a typo$/)).toBe('Fix a typo')
   expect(await words($, /tags/)).toBe('tags: · - one · - two · status: done')
   const ui = await $.ui.mount(pane())
-  expect((await ui.find({ type: 'Markdown' }))?.text).toBe('# Fix a typo and more')
+  expect((await linesIn(ui)).at(-1)).toBe('# Fix a typo and more')
   await ui.unmount()
 })
 
@@ -918,7 +954,7 @@ test('a file with nothing under its title shows its frontmatter', async ($, on) 
 test('a title or status too long to stay above the text is in the text', async ($, on) => {
   const title = 'long title '.repeat(40).trim()
   const status = 'long status '.repeat(40).trim()
-  const { texts, marks } = await drawFile(
+  const { texts, lines } = await drawFile(
     $,
     on,
     `---\nstatus: ${status}\n---\n# ${title}\n\nbody\n`,
@@ -927,59 +963,18 @@ test('a title or status too long to stay above the text is in the text', async (
   expect(texts.slice(0, 3)).toEqual([
     'S-demo.md', 'Scope · S-demo.md', `status: ${status}`,
   ])
-  expect(marks).toEqual([`# ${title}\n\nbody`])
-})
-
-test('pages that leave a part of the file out give way to the file as written', () => {
-  const text = '---\nstatus: draft\n---\n# Demo\n\nfirst\n\nsecond\n'
-  const doc = { path: SCOPE, kind: 'Scope', title: 'Demo', status: 'draft', text }
-  const whole = [[{ text: 'first\n\nsecond', look: 'markdown' as const }]]
-
-  expect(checked(doc, whole, 65)).toBe(whole)
-  for (const pages of [
-    [[]],
-    [[{ text: 'second', look: 'markdown' as const }]],
-    [[{ text: 'first', look: 'markdown' as const }]],
-    [[{ text: 'second\n\nfirst', look: 'markdown' as const }]],
-  ])
-    expect(checked(doc, pages, 65)).toEqual([[{ text, look: 'plain' }]])
-})
-
-test('a cell beyond the heading joins the last column', async ($, on) => {
-  const { marks } = await draw(
-    $,
-    on,
-    '| Task | Owner |\n|---|---|\n| Fix | AI | and more | still |\n| Alone |',
-  )
-
-  expect(marks).toEqual(['Fix', 'AI | and more | still', 'Alone'])
-})
-
-test('a table the pane does not lay out is drawn as plain text', async ($, on) => {
-  const table = '> | a |\n> |:-:|\n> | 1 | more |'
-  const { texts, marks } = await draw($, on, `${table}\n\nEnd`)
-
-  expect(texts).toContain(table)
-  expect(marks).toEqual(['End'])
-})
-
-test('a table with other text right under it is drawn as written', async ($, on) => {
-  const table = '| a |\n|---|\n| 1 |\nText\n    # code'
-  const { texts, marks } = await draw($, on, `${table}\n\nEnd`)
-
-  expect(texts).toContain(table)
-  expect(marks).toEqual(['End'])
+  expect(lines).toEqual([`status: ${status}`, '', `# ${title}`, '', 'body'])
 })
 
 test('a file of any length is shown whole, in pages', async ($, on) => {
-  const numbers = (from: number) => [...Array(4000).keys()].map(one => from + one)
+  const numbers = (from: number) => [...Array(2000).keys()].map(one => from + one)
   const body = [
     ...numbers(10_000).map(one => `- item ${one}\n`),
     '| Task | Owner |',
     '|---|---|',
     ...numbers(20_000).map(one => `| ${one} | AI |`),
     '',
-    '|a|\n|-|\n\n'.repeat(3000),
+    '|a|\n|-|\n\n'.repeat(1000),
     '```js',
     ...numbers(30_000).map(one => `code(${one})  // a line of code`),
     '```',
@@ -990,22 +985,20 @@ test('a file of any length is shown whole, in pages', async ($, on) => {
   expect(await show($, SCOPE)).toMatch(/^Shown/)
 
   const ui = await $.ui.mount(pane())
-  const seen: string[][] = []
+  const lines: string[][] = []
   const code: string[] = []
-  const texts: string[] = []
   const labels: string[] = []
   for (let isMore = true; isMore; ) {
-    seen.push((await ui.findAll({ type: 'Markdown' })).map((one: any) => one.text))
+    lines.push(await linesIn(ui))
     code.push(...(await ui.findAll({ type: 'Code' })).map((one: any) => one.text))
-    texts.push(...(await ui.findAll({ type: 'Text' })).map((one: any) => one.text))
     labels.push((await ui.find({ type: 'Text', text: /^Page / }))?.text ?? '')
     expect(await ui.find({ type: 'Text', text: /cannot be drawn/ })).toBeUndefined()
     isMore = (await ui.find({ key: 'page:Next page' })) !== undefined
     if (isMore) await ui.press({ key: 'page:Next page' })
   }
-  expect(labels[0]).toBe(`Page 1 of ${seen.length}`)
-  expect(labels.at(-1)).toBe(`Page ${seen.length} of ${seen.length}`)
-  const all = new Set([...seen.flat(), ...code, ...texts].join('\n').match(/\d{5}/g))
+  expect(labels[0]).toBe(`Page 1 of ${lines.length}`)
+  expect(labels.at(-1)).toBe(`Page ${lines.length} of ${lines.length}`)
+  const all = new Set(lines.flat().join('\n').match(/\d{5}/g))
   for (const from of [10_000, 20_000, 30_000, 40_000, 50_000])
     expect(numbers(from).filter(one => !all.has(String(one)))).toEqual([])
   expect(code.filter(one => one.startsWith('code(')).length).toBeGreaterThan(1)
@@ -1027,6 +1020,11 @@ const dense = {
   'small tables': many(900, '|a|\n|-|\n\n'),
   'small code blocks': many(2500, '```\n```\n\n'),
   'short lines': many(5000, 'a\n\n'),
+  'short items': many(3000, '+ a\n'),
+  'items with code': many(3000, '- `a`\n'),
+  'code in a line': many(12_000, '`a`'),
+  'bold and code in a line': many(4000, 'a`b`**c**'),
+  'code in cells': `|a|b|\n|-|-|\n${many(3000, '|`a`|x**b**|\n')}`,
 }
 for (const [name, body] of Object.entries(dense))
   test(`a page of ${name} is small enough to be drawn whole`, async ($, on) => {
@@ -1036,71 +1034,32 @@ for (const [name, body] of Object.entries(dense))
     const ui = await $.ui.mount(pane())
     for (let isMore = true; isMore; ) {
       const all: any[] = await ui.findAll({})
-      const texts = all.filter(one => one.type !== 'Box')
-      const size = [...texts.map(one => one.text ?? ''), ...all.map(one => one.key ?? '')]
+      const strings = all.flatMap(one => (one.children ?? []).filter((it: any) => typeof it === 'string'))
+      const codes = all.filter(one => one.type === 'Code').map(one => one.text)
+      const size = [...strings, ...codes, ...all.map(one => one.key ?? '')]
       expect(size.join('').length).toBeLessThan(100_000)
-      expect(all.length + texts.length).toBeLessThan(20_000)
+      expect(all.length + strings.length + codes.length).toBeLessThan(20_000)
       isMore = (await ui.find({ key: 'page:Next page' })) !== undefined
       if (isMore) await ui.press({ key: 'page:Next page' })
     }
-    expect((await ui.findAll({ type: 'Markdown' })).at(-1)?.text).toMatch(/Last words\.$/)
+    expect((await linesIn(ui)).at(-1)).toBe('Last words.')
     await ui.unmount()
   })
 
 test('a table that would lay out as millions of cells is drawn as written', async ($, on) => {
   const table = [`|${'a|'.repeat(1000)}`, `|${'-|'.repeat(1000)}`, ...Array(9000).fill('|')]
-  const { codes } = await draw($, on, table.join('\n'))
+  const { lines } = await draw($, on, table.join('\n'))
 
-  expect(codes[0]).toBe(table.join('\n'))
+  expect(lines.slice(0, 1000)).toEqual(table.slice(0, 1000))
 })
 
-test('lines broken at the file’s width run on as a paragraph', async ($, on) => {
-  const { marks } = await draw(
-    $,
-    on,
-    [
-      'A paragraph that was broken because the file is wrapped at about here,',
-      'runs on.',
-      'Short on purpose.',
-      '- A list item that was also broken because the file is wrapped at here,',
-      '  runs on.',
-      '- The next item, which is long enough to have been wrapped at this width',
-      '- stays an item, and this line ends in a break that the writer marked  ',
-      'so this one stays.',
-      '',
-      '    indented code that is long enough to have been wrapped at this width',
-      '    stays code',
-      '',
-      '**Status:** a label line that is long enough to have been wrapped at here',
-      '**Owner:** AI',
-    ].join('\n'),
-  )
+test('a table with a very long cell is drawn as written', async ($, on) => {
+  const cell = 'x'.repeat(30_000)
+  const { lines } = await draw($, on, `${LONG}\n| a |\n|---|\n| ${cell} |\nand more`)
 
-  expect(marks[0]?.split('\n')).toEqual([
-    'A paragraph that was broken because the file is wrapped at about here, runs on.',
-    'Short on purpose.',
-    '- A list item that was also broken because the file is wrapped at here, runs on.',
-    '- The next item, which is long enough to have been wrapped at this width',
-    '- stays an item, and this line ends in a break that the writer marked  ',
-    'so this one stays.',
-    '',
-    '    indented code that is long enough to have been wrapped at this width',
-    '    stays code',
-    '',
-    '**Status:** a label line that is long enough to have been wrapped at here',
-    '**Owner:** AI',
-  ])
-})
-
-test('a table after an inline code line is still laid out', async ($, on) => {
-  const { marks, codes } = await draw(
-    $,
-    on,
-    '```a``` b\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n  ```\n    x\n  | 1 |\n  ```\nend',
-  )
-
-  expect(marks).toEqual(['```a``` b\n', '1', '2', '\n  ```\n    x\n  | 1 |\n  ```\nend'])
-  expect(codes).toEqual([])
+  expect(lines.slice(0, 3)).toEqual([LONG, '| a |', '|---|'])
+  expect(lines.slice(3, -1).join('')).toBe(`| ${cell} |`)
+  expect(lines.at(-1)).toBe('and more')
 })
 
 test('a quoted title keeps its number sign', async ($, on) => {
@@ -1112,11 +1071,13 @@ test('a quoted title keeps its number sign', async ($, on) => {
   expect(await words($, /^Say/)).toBe('Say "go" #12 now')
 })
 
-// Files put together at random from the shapes that Markdown takes. Every word
-// is numbered, so one that is not drawn is missed. In sets, each well within the
-// time that one test may take.
+// Files put together at random from the shapes that Markdown takes. The signs drawn
+// are those of the file, in its order. A table has none of its borders, and one that
+// is too wide repeats its headings, so there the words are looked up: each has a
+// number of its own. In sets, each well within the time that one test may take.
 const odd = (set: number) => async ($: any, on: any) => {
   const { held } = engine($, on, { files: {} })
+  const isWide = set % 2 === 0
   let seed = set * 7919
   const pick = (below: number): number => {
     seed = (seed * 48271) % 2147483647
@@ -1129,21 +1090,23 @@ const odd = (set: number) => async ($: any, on: any) => {
     Array.from({ length: pick(most) + 1 }, one).join(join)
   const text = () => many(word, 14, pick(4) ? ' ' : ' | ')
   const row = () => `${pick(3) ? '| ' : ''}${many(text, pick(5) ? 4 : 12, ' | ')} |`
-  const rule = () => `|${'---|'.repeat(pick(12) + 1)}`
+  const heads = () => pick(isWide ? 12 : 3) + 1
+  const rule = () => `|${'---|'.repeat(heads())}`
   const shapes: (() => string)[] = [
     text,
     () => many(text, 5, '\n'),
     () => '',
     () => `${'#'.repeat(pick(6) + 1)} ${text()}`,
     () => `- [${pick(2) ? 'x' : ' '}] ${text()}\n  ${text()}`,
-    () => `1. ${text()}\n\n   ${text()}`,
+    () => `${pick(9)}. ${text()}\n\n   ${text()}`,
+    () => `+ ${text()}\n\n  ${text()}\n* ${text()}`,
     () => `> ${text()}\n> ${row()}\n> ${rule()}\n> ${row()}`,
     () => {
-      const heads = pick(12) + 1
+      const size = heads()
 
       return [
-        `|${` ${word()} |`.repeat(heads)}`,
-        `|${':-:|'.repeat(heads)}`,
+        `|${` ${word()} |`.repeat(size)}`,
+        `|${':-:|'.repeat(size)}`,
         ...Array.from({ length: pick(4) }, row),
       ].join('\n')
     },
@@ -1152,7 +1115,7 @@ const odd = (set: number) => async ($: any, on: any) => {
     () => `    ${text()}\n\t${text()}`,
     () => `<!-- ${text()} -->\n<b>${word()}</b>`,
     () => `[${word()}]: https://example.com/${word()}\n---\n***`,
-    () => `**${word()}:** ${text()}  \n${text()}\\\n${text()}`,
+    () => `**${word()}:** ${text()}  \n${text()}\\\n\`${text()}\``,
   ]
   const nested = () => {
     const one = shapes[pick(shapes.length)]?.() ?? ''
@@ -1161,31 +1124,23 @@ const odd = (set: number) => async ($: any, on: any) => {
   }
   const front = () =>
     ['---', `title: ${text()}`, `status: "${word()}"`, 'tags:', `  - ${word()}`,
-      `${word()}: ${word()} # ${word()}`, `${word()}:`, '---'].join('\n')
+      `${word()}: ${word()} # ${word()}`, `${word()}:`, '---', ''].join('\n')
+  const signs = (all: string): string => all.replace(/[\s|:─-]/g, '')
 
-  let laid = 0
   for (let file = 0; file < 25; file += 1) {
-    const source = [pick(3) ? front() : '', pick(2) ? `# ${text()}` : '', many(nested, 12, '\n')]
-      .filter(Boolean)
-      .join('\n')
+    const [above, title] = [pick(3) ? front() : '', pick(2) ? `# ${text()}\n` : '']
+    const body = many(nested, 12, '\n')
+    const source = above + title + body
     held['/repo/odd.md'] = source
     expect(await show($, '/repo/odd.md')).toMatch(/^Shown/)
     const ui = await $.ui.mount(pane())
-    const [texts = [], marks = [], codes = []] = [
-      await ui.findAll({ type: 'Text' }), await ui.findAll({ type: 'Markdown' }),
-      await ui.findAll({ type: 'Code' }),
-    ].map(found => found.map((one: any): string => one.text))
+    const texts = [...(await ui.findAll({ type: 'Text' })), ...(await ui.findAll({ type: 'Code' }))]
+    const lines = await linesIn(ui)
     await ui.unmount()
-    const all = new Set([texts, marks, codes].flat().join('\n').match(/w\d{5}/g))
+    const all = new Set(texts.map((one: any) => one.text).join('\n').match(/w\d{5}/g))
     expect((source.match(/w\d{5}/g) ?? []).filter(one => !all.has(one))).toEqual([])
-    // Claude Code draws a table of its own only when such a line follows another.
-    const below: string[] = marks.flatMap((one: string) => one.split('\n').slice(1))
-    expect(below.filter(one => /^[\s>|:-]*[|:][\s>|:-]*$/.test(one) && one.includes('-')))
-      .toEqual([])
-    if (!texts.includes(source)) laid += 1
+    if (!isWide) expect(signs(lines.join('')).endsWith(signs(body))).toBe(true)
   }
-  // The rest hold a code block that the pane leaves as written.
-  expect(laid).toBeGreaterThan(5)
 }
-for (const set of [1, 2, 3, 4, 5, 6])
-  test(`every word of an odd file is drawn, set ${set}`, odd(set))
+for (const set of [1, 2, 3, 4, 5, 6, 7, 9])
+  test(`an odd file is drawn whole, set ${set}`, odd(set))

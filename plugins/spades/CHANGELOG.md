@@ -15,14 +15,12 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `show` tool that puts a Markdown file in the pane and answers whether the
   person can see it, and a `/pane` command that opens it. The person can
   switch between the last five files, comment on selected text and send the
-  comments to Claude. Paragraphs and tables are laid out to the pane's width.
-  A file of any length shows in full, with pages when it is very long. The
-  pane compares what it laid out with the file, and draws a file as written
-  when any of it is missing or when Markdown readers may differ on where its
-  code blocks are. A block whose signs Markdown would change, such as a list
-  marked with `+`, is drawn as written too. An *As written* button shows any
-  file with every mark. `show` runs without a permission prompt unless one
-  of the person's rules or hooks asks.
+  comments to Claude. The pane draws a file's own characters, Markdown marks
+  included, and picks out headings, bold text and code. It joins wrapped
+  lines to fit its width and lines up tables, and an *As written* button
+  shows the file line by line. A file of any length shows in full, with pages
+  when it is very long. `show` runs without a permission prompt unless one of
+  the person's rules or hooks asks.
 - The sentence and line counts are gone from the Scope, Plan, evaluation,
   Objective, Project, learning, Lead and research formats, and the Leads board
   gives each area and closing reason in full. The project documents, which
