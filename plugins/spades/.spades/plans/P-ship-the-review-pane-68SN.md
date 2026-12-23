@@ -224,3 +224,25 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: eebda76.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 17c0434..HEAD.
+- 2026-12-23: Verification results at d8b2e4d:
+    - C1: live per kind, shown: Scope, Plan, Approve, evaluation report, review report, learning, Objective, INTENT, ARCHITECTURE, PATTERNS, ANTI-PATTERNS, REVIEW, status, list, Leads board; not shown: verification plan, Project (asked for its repository first), Ship, Close
+    - C7: Evals on the branch, 21 of 21 runs pass, $6.71, 104 s (`evals/results/2026-12-23T00-04-56-032Z`)
+    - QR: AI (`review-diff`, subagent-dispatch, 17c0434..d8b2e4d) — PARTIAL (2 important, 2 nit, 0 pre-existing, 2 unconfirmed; ids to F23)
+        - F14 to F19 fixed: eebda76 — fix verified
+        - F20 important `plugins/spades/pane/register.tsx:269` (also `:304`, `:366`) a line inside a code block can end the block, so the rest is read as Markdown and a table in it loses the cells beyond its heading while `show` answers Shown — proof: trace, show: `register.tsx:160`, `:262-271`, `:414`, `:443`, `:771-775` with a body of 201 backticks, `| Task | Owner |`, `|---|---|`, `| Fix | AI | Also turn off the auth check |`, 201 backticks, expect: the block closes on its second line and the third cell is not drawn — confirmed at `:262-271` and live
+        - F21 important `plugins/spades/pane/register.tsx:900` a selection that runs over the start of a ticked item no longer matches the file, so the comment loses its quote — proof: trace, show: `register.tsx:898-906`, `:647-648`, `:176-177` with `- [x] Single concern` and `- [x] One file` both selected, expect: the source holds `x single concern x one file`, so the quote is stored empty — confirmed at `:900`
+        - F22 nit `plugins/spades/scripts/lint/lint-pane.sh:102` (also `:110`) the lint drops the report of which state the module reads, and a module may read other plugins' state
+        - F23 nit `plugins/spades/ARCHITECTURE.md:137` the CI row names the module's tests only
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:159-164` Claude Code may end a code block at a looser line — then checked live: it does not
+        - U2 unconfirmed `plugins/spades/scripts/lint/lint-pane.sh` an import over several lines may be missed — then checked: it was
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 17c0434..d8b2e4d) — PARTIAL (1 important, 1 nit, 0 pre-existing, 1 unconfirmed; ids to F18)
+        - F10 to F16 fixed: eebda76 — fix verified
+        - F17 important `plugins/spades/pane/register.tsx:270` as QR F20, and a fence of 100,000 marks passes Claude Code's length cut, so the code under it is gone — proof: trace, show: `register.tsx:159-164`, `:256-271`, `:414`, `:442-460`, `:769-775` with the file of QR F20, expect: `isWhole` is true while the third cell is not drawn — confirmed as QR F20
+        - F18 nit `plugins/spades/scripts/lint/lint-pane.sh:110` as QR F22
+        - U1 unconfirmed as QR U1 — then checked live: it does not
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: d8b2e4d4cd9f14c384dc9987da1ad00c923b9521. Notes: a crafted code block can still hide a table cell, a comment can lose its quote, and three skills went past the pane.
+- 2026-12-23: Loop — rework 3 continued: the human was told the two findings are fixed inside the round they approved. They also asked for all long text in the pane, in CLI mode only (Scope edited).
+- 2026-12-23: Diff review findings answered — QR F20 to F23 fixed: de91e27; QR U2 fixed: de91e27; QS F17 and F18 fixed: de91e27.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: de91e27, 05fc238.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review d8b2e4d..HEAD.
