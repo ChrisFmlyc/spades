@@ -496,13 +496,17 @@ const handOver = async ($: EngineInterface, from: string, to: string): Promise<v
   if (kept.path === from) kept = { ...kept, path: to }
 }
 
-// Reads a file into the pane. Answers why it could not, or nothing.
-const load = async ($: EngineInterface, path: string): Promise<string> => {
+// Reads a file into the pane. Answers why it could not, or nothing, and the path
+// whose place the file took, for `handOver`.
+const load = async (
+  $: EngineInterface,
+  path: string,
+): Promise<{ reason: string; from: string }> => {
   let doc: Doc
   try {
     doc = parse(path, await $.fs.read(path))
   } catch {
-    return `could not read ${path}`
+    return { reason: `could not read ${path}`, from: path }
   }
   const old = heldAs(await read($, docs), path)?.path
   await update($, docs, list =>
@@ -510,9 +514,8 @@ const load = async ($: EngineInterface, path: string): Promise<string> => {
       ? [...list, doc].slice(-MAX_DOCS)
       : list.map(one => (one.path === old ? doc : one)),
   )
-  if (old !== undefined) await handOver($, old, path)
 
-  return ''
+  return { reason: '', from: old ?? path }
 }
 
 const isThere = async ($: EngineInterface, path: string): Promise<boolean> => {
@@ -609,29 +612,34 @@ const place = async ($: EngineInterface, path: string): Promise<string> => {
     await read($, current),
     await read($, turned),
   ]
-  const reason = await load($, path)
+  const { reason, from } = await load($, path)
   if (reason !== '') return reason
-  await update($, docs, now => [
-    ...now.filter(one => one.path !== path),
-    ...now.filter(one => one.path === path),
-  ])
-  await turnTo($, path)
-  await update($, turned, () => ({ ...FIRST, path }))
-  seat = ''
-  await update($, shows, now => now + 1)
-  const opened = await $.ui.open({ id: PANE, title: 'SPADES', columns: 90 })
-  if (!opened.isPlaced) return opened.reason
+  let isRefused = false
+  try {
+    await update($, docs, now => [
+      ...now.filter(one => one.path !== path),
+      ...now.filter(one => one.path === path),
+    ])
+    await turnTo($, path)
+    await update($, turned, () => ({ ...FIRST, path }))
+    seat = ''
+    await update($, shows, now => now + 1)
+    const opened = await $.ui.open({ id: PANE, title: 'SPADES', columns: 90 })
+    if (!opened.isPlaced) return opened.reason
 
-  // The surface seats a drawing first, and may refuse it right after.
-  for (let waited = 0; seat === '' && waited < 2000; waited += 50)
-    await $.clock.sleep(50)
-  await $.clock.sleep(100)
-  if (seat === '') return 'the pane was not drawn'
-  if (seat !== 'refused') return ''
+    // The surface seats a drawing first, and may refuse it right after.
+    for (let waited = 0; seat === '' && waited < 2000; waited += 50)
+      await $.clock.sleep(50)
+    await $.clock.sleep(100)
+    if (seat === '') return 'the pane was not drawn'
+    isRefused = seat === 'refused'
+    if (!isRefused) return ''
+  } finally {
+    // Once handed over, a draft's comments cannot be told from the record's own.
+    if (!isRefused) await handOver($, from, path)
+  }
 
   // The pane goes back to what it held.
-  const old = heldAs(list, path)
-  if (old !== undefined) await handOver($, path, old.path)
   await update($, docs, () => list)
   await update($, current, () => before)
   await update($, turned, () => page)
@@ -729,8 +737,9 @@ export const register: Register = on => {
     const path = e.file_path
     if (/[\\/]\.spades[\\/]config$/.test(path)) await start($)
     if (heldAs(await read($, docs), path) === undefined) return ran
-    const reason = await load($, path)
-    if (reason !== '') $.ui.log(`not refreshed: ${reason}`, { to: 'debug' })
+    const { reason, from } = await load($, path)
+    if (reason === '') await handOver($, from, path)
+    else $.ui.log(`not refreshed: ${reason}`, { to: 'debug' })
 
     return ran
   })

@@ -256,9 +256,12 @@ test('a call of show asks nobody, and the person’s rule or hook decides', asyn
 })
 
 // Breaks a value the drawing needs, while a file is drawn and `isBad` says so.
-const refusing = ($: any, on: any, files: Record<string, string>, isBad: () => boolean) => {
+const refusing = (
+  $: any, on: any, files: Record<string, string>, isBad: () => boolean, more: object = {},
+) => {
   let isDrawing = false
   const made = engine($, on, {
+    ...more,
     files,
     onDraw: (now: boolean) => {
       isDrawing = now
@@ -315,6 +318,50 @@ test('a record the surface refuses to draw leaves its draft, with its comments',
   await after.unmount()
   expect(seen.sent[0]).toMatch(/\/\.tmp\/S-demo\.md": reword this/)
 })
+
+for (const state of ['waiting', 'being sent'])
+  test(`a refused record leaves comments ${state} with the file each is on`, async ($, on) => {
+    const others = [1, 2, 3, 4, 5].map(n => `/repo/.spades/plans/P-${n}.md`)
+    let isBad = false
+    let fail = (_: any): void => undefined
+    let answer = (): any => new Promise(resolve => {
+      fail = resolve
+    })
+    const { seen } = refusing(
+      $,
+      on,
+      Object.fromEntries([SCOPE, DRAFT, ...others].map(path => [path, TEXT])),
+      () => isBad,
+      { submit: () => answer() },
+    )
+    const comment = async (text: string) => {
+      const ui = await $.ui.mount(pane())
+      await ui.input({ key: 'comment', text })
+      await ui.unmount()
+    }
+    await show($, SCOPE)
+    await comment('on the record')
+    for (const path of others) await show($, path)
+    await show($, DRAFT)
+    await comment('on the draft')
+    const ui = await $.ui.mount(pane())
+    const sent = state === 'being sent' ? ui.press({ key: 'send' }) : undefined
+    while (sent !== undefined && seen.sent.length === 0) await clock.advance(50)
+    await ui.unmount()
+    isBad = true
+
+    expect(await show($, SCOPE)).toMatch(/^Not shown: the pane cannot draw/)
+    fail({ drop: 'a Stop stands' })
+    await sent
+    answer = () => ({ text: '' })
+    const after = await $.ui.mount(pane())
+    await after.press({ key: 'send' })
+    await after.unmount()
+    expect(seen.sent.at(-1)?.split('\n').slice(1)).toEqual([
+      `- ${JSON.stringify(SCOPE)}: on the record`,
+      `- ${JSON.stringify(DRAFT)}: on the draft`,
+    ])
+  })
 
 test('a file the surface refuses to draw pushes no other out of the pane', async ($, on) => {
   const paths = [1, 2, 3, 4, 5, 6].map(n => `/repo/.spades/plans/P-${n}.md`)
@@ -700,6 +747,30 @@ test('a comment on a draft follows it to its record', async ($, on) => {
   await after.unmount()
   expect(seen.sent[0]).toMatch(/\/scopes\/S-demo\.md": reword this/)
 })
+
+for (const [end, answer, more] of [
+  ['is drawn', /^"Shown/, {}],
+  ['has no room', /^"Not shown: no room/, { reason: 'no room' }],
+  ['is never drawn', /^"Not shown: the pane was not drawn/, { isRefused: true }],
+  ['cannot open', /^{}$/, {
+    onDraw: () => {
+      throw new Error('another plugin has it')
+    },
+  }],
+] as const)
+  test(`a comment on a draft follows it to a record whose pane ${end}`, async ($, on) => {
+    const { seen } = engine($, on, { files: { [DRAFT]: TEXT, [SCOPE]: TEXT }, ...more })
+    await show($, DRAFT)
+    const ui = await $.ui.mount(pane())
+    await ui.input({ key: 'comment', text: 'reword this' })
+    await ui.unmount()
+    expect(JSON.stringify(await show($, SCOPE))).toMatch(answer)
+
+    const after = await $.ui.mount(pane())
+    await after.press({ key: 'send' })
+    await after.unmount()
+    expect(seen.sent[0]).toMatch(/\/scopes\/S-demo\.md": reword this/)
+  })
 
 test('a comment whose send fails follows its draft to the record saved meanwhile', async ($, on) => {
   let fail = (_: any): void => undefined
