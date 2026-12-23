@@ -77,8 +77,11 @@ When delivery is already established, use `/repo:newbranch --resume
 <branch>`. Every Plan in the Scope shares that delivery context, including
 artefact/action records. Re-read the Plan, Scope and dependency records in
 the returned worktree and recheck the pre-flight gates before marking
-anything delivering. In HTML mode, open the Plan's page there. Pass that
-path to every command and worker. Record the branch in Step 2's audit line.
+anything delivering.
+
+In both cases, pass the returned worktree's path to every command and
+worker, record the branch in Step 2's audit line and, in HTML mode, open
+the Plan's page there.
 
 Existing commits belong to this branch's PR. Resolve pre-existing
 uncommitted changes per § Carry-Forward before incorporation; reuse

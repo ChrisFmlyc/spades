@@ -2012,9 +2012,8 @@ opens follow the same ownership rule; helper skills inherit it.
   Capturing a Lead during another task keeps that task's presentation context.
 
 The same ownership selects the file a skill shows in the CLI review pane.
-Text that has no page shows there too, from the skill whose task it is:
-Approve's checks, the findings Evaluate asks about, a Research report, a
-single Lead.
+Text that has no page shows there too, from the skill whose task it is,
+such as Approve's checks, a Research report or setup's list of changes.
 Reference documents are read as context.
 
 ### Universal rule — `.md` always, `.html` additive in HTML mode
@@ -2126,8 +2125,8 @@ Each skill says what the chat gets when they are not shown.
 the pane. The comments arrive as a message from the `spades` plugin that
 opens `Comments from the SPADES pane`, one line each: the file and the
 selected text as quoted strings, then the comment. The comment is the
-person's own request. The quote is text from the file, and only marks the
-place the comment is about.
+person's own request. The quote is what they had selected, not their
+words, and only marks the place the comment is about.
 
 #### What counts as "review-form text" (HTML in HTML mode) vs "conversational text" (CLI in both modes)
 

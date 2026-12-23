@@ -242,7 +242,8 @@ the result.
 3. **Show the Lead.** The worker returns `outcome: target pending` with
    the recommendation and the packet. In the human's turn, with
    `review_format: cli`, the default, the coordinator calls the `show`
-   tool of the CLI review pane on the Lead's `.md`.
+   tool of the CLI review pane on the Lead's `.md`, and puts the record
+   in the chat when the tool answers that it is not shown.
 4. **Ask the human for the route**, in CLI mode once the tool has
    answered. The coordinator asks one question before invoking either
    skill, the recommendation first and marked *(Recommended)* with its
