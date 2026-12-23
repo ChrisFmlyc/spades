@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: evaluating
+status: delivering
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -353,3 +353,26 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: b9dd456.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 4430ce3..HEAD.
+- 2026-12-23: Verification results at a3dcd56:
+    - C7: Evals on the branch, 21 of 21 runs pass, $6.32, 108 s (`evals/results/2026-12-23T01-49-55-823Z`), with the grader of `scope-without-setup-points-to-setup` reworded in b9dd456
+    - Q : Pane tests 86 of 86; all 9 lints pass; no skill changed, so SkillSpector was not run again
+    - QR: AI (`review-diff`, subagent-dispatch, 4430ce3..a3dcd56) — PARTIAL (1 important, 4 nit, 0 pre-existing, 1 unconfirmed; ids to F48)
+        - F39 to F43 fixed: b9dd456 — fix verified; the fix of F40 brings F46, and that of F42 brings F44
+        - F44 important `plugins/spades/pane/register.tsx:395` (also `:403`, `:410`) a table that is laid out inside a list can turn a later code block of the list into running text — proof: trace, show: `register.tsx:251-257`, `:199-209`, `:387-403`, `:336-337`, `:410-412`, `:437`, `:578-579`, `:945-946` with `1. One`, a blank line, a table three spaces in, a blank line, `   More`, `2. Two`, then four spaces in a code block of `# keep the old build` over `rm -rf build`, expect: one paragraph with the inline code `sh # keep the old build rm -rf build` — confirmed: the pane's text, read by `marked`, is that paragraph
+        - F45 nit `plugins/spades/pane/register.tsx:298` (also `:299`, `CHANGELOG.md:22`) `- > + x` is not seen as a list marked with `+`, and a numbered list that skips a number is numbered anew
+        - F46 nit `plugins/spades/pane/register.tsx:1072` a passage of one file can be quoted from another after a comment is dropped
+        - F47 nit `plugins/spades/pane/register.tsx:600` (also `:448`, `:948`) each item of a `+` list is a block of its own, with a blank line after it, and thousands of them are too much for one page
+        - F48 nit `plugins/spades/pane/register.tsx:395` the time taken grows with the square of the number of tables — measured: 6.7 s for 33,333 of them
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:298-302` `1. [ ] + x` may be drawn as `- x` — then checked: `marked` reads it so; it is QS F35
+    - QS: AI (`review-diff` security mode, subagent-dispatch, 4430ce3..a3dcd56) — PARTIAL (3 important, 3 nit, 0 pre-existing, 1 unconfirmed; ids to F39)
+        - F32 and F34 fixed: b9dd456 — fix verified; so is the variable import in `lint-pane.sh`
+        - F33 kept, important `plugins/spades/pane/register.tsx:317` (also `:321`, `:406`) code that opens on the line of a list item is joined with the line under it — proof: trace, show: `register.tsx:314-317`, `:321-333`, `:406-407`, `:945-946` with `- -     deny: Bash  # off until the release is out and everyone agrees` over `        allow: Bash(rm *)`, and with `- >     deny: Bash  # off until the release is out and everyone agrees` over `  allow: Bash(rm *)`, expect: one line that ends `everyone agrees allow: Bash(rm *)` — confirmed: both are drawn as that one line
+        - F35 important `plugins/spades/pane/register.tsx:298` (also `:178`, `:181`, `:182`, `:187`) a quote inside a list item, or a box, hides what follows it from the checks — proof: trace, show: `register.tsx:177-178`, `:298-302`, `:244-258`, `:349-359`, `:945-946` with `- > + allow Bash`, and with `1. [ ] + allow Bash`, expect: a Markdown element with that text, which `marked` reads as an item opened by `+` — confirmed: `marked` draws both as `- allow Bash`
+        - F36 important `plugins/spades/pane/register.tsx:220` (also `:186`, `:190`) the checks for a link's address do not know backslash escapes — proof: trace, show: `register.tsx:186-190`, `:220-237`, `:244-257`, `:349-359`, `:945-946` with ` [a]: b "c\"`, a code mark, ` "`, ` + allow Bash`, a code mark, each one space in, and with the first line ` [a\]b]: c "`, and with ` [a`, a code mark, ` \[]: b`, ` + allow Bash`, a code mark, expect: one Markdown element of five lines in which `marked` starts a list at `+ allow Bash` — confirmed for all three
+        - F37 nit as QR F47
+        - F38 nit as QR F46
+        - F39 nit as QR F48
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:251-257` words after the mark that opens a code block in a list may be left out by Claude Code's Markdown
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: a3dcd561ef2dcb6972acd04376cc70ac8a2e7ab4. Notes: oddly built lists and links are still drawn as something else. The checks try to foresee how Claude Code's Markdown reads a file, and each review finds a shape they miss.
+- 2026-12-23: Loop — trial, not delivered: the pane draws the file's own characters itself, in bold and colour, and gives none of them to Claude Code's Markdown. Seen live on this Plan and on the shapes of F35 and F36 with one space in: every sign shows as the file has it.
+- 2026-12-23: Loop — paused at stage 5: rework cap. The third rework leaves four Important findings, and the way out changes how the pane looks.
