@@ -731,6 +731,18 @@ test('a comment whose send fails follows its draft to the record saved meanwhile
   ])
 })
 
+test('two presses of send at once send each comment once', async ($, on) => {
+  const { seen } = engine($, on, { files: { [SCOPE]: TEXT } })
+  await show($, SCOPE)
+  const ui = await $.ui.mount(pane())
+  await ui.input({ key: 'comment', text: 'reword this' })
+  await Promise.all([ui.press({ key: 'send' }), ui.press({ key: 'send' })])
+  await ui.unmount()
+
+  expect(seen.sent.length).toBe(1)
+  expect(seen.sent[0]).toMatch(/: reword this$/)
+})
+
 test('while a question waits, the pane sends the person to the chat', async ($, on) => {
   let during: string | undefined
   let hasField = true

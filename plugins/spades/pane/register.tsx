@@ -974,10 +974,19 @@ export const register: Register = on => {
             key="send"
             variant="primary"
             onPress={async () => {
-              const batch = { list: await read($, comments) }
-              if (batch.list.length === 0) return
+              const batch: { list: Comment[] } = { list: [] }
               sending.add(batch)
-              await update($, comments, () => [])
+              // One step, so a second press finds nothing left to send.
+              await update($, comments, now => {
+                batch.list = now
+
+                return []
+              })
+              if (batch.list.length === 0) {
+                sending.delete(batch)
+
+                return
+              }
               await update($, notice, () => 'Sending when Claude is free.')
               let reason: string | undefined
               try {
