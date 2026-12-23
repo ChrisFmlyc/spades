@@ -133,8 +133,9 @@ entries contradict. Refresh is a human-gated housekeeping pass.
    whose tag sets have Jaccard similarity ≥ 0.5 (`|A ∩ B| / |A ∪ B|`
    over case-insensitive, de-duplicated tags) and whose titles
    appear to contradict ("prefer X over Y" and "prefer Y over X").
-   Put each qualifying pair to the human to resolve, both texts shown as
-   step 3 shows a candidate.
+   Surface qualifying pairs for the human to resolve. With
+   `review_format: cli`, the default, first call the `show` tool of the
+   CLI review pane on each file of the pair.
 2. **List active learnings older than 180 days** (`find
    .spades/learnings -name '*.md' -not -path '*/private/*'`, plus
    private on request), cross-referencing `created:`.

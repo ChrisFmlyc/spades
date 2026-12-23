@@ -2012,6 +2012,9 @@ opens follow the same ownership rule; helper skills inherit it.
   Capturing a Lead during another task keeps that task's presentation context.
 
 The same ownership selects the file a skill shows in the CLI review pane.
+Text that has no page shows there too, from the skill whose task it is:
+Approve's checks, the findings Evaluate asks about, a Research report, a
+single Lead.
 Reference documents are read as context.
 
 ### Universal rule — `.md` always, `.html` additive in HTML mode

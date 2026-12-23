@@ -31,8 +31,9 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `/spades:list` and the Leads board included, and the long text that has no
   page: a research report, a single Lead, Approve's checklist, diff-review
   findings to decide, the learnings `--refresh` puts to the person, the
-  `.coderabbit.yaml` that `/spades:review-rules` offers to create, and any
-  other text of more than about ten lines. Close, Ship and Deliver show their
+  `.coderabbit.yaml` that `/spades:review-rules` and `/spades:setup` offer to
+  create, the changes a new setup run would make, and any other text of more
+  than about ten lines. Close, Ship and Deliver show their
   record as a step of its own, before the question or the work. HTML mode is
   unchanged.
 - `INTENT.md`, `ARCHITECTURE.md`, `ANTI-PATTERNS.md` and `PATTERNS.md` allow

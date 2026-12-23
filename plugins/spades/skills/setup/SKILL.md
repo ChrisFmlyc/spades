@@ -276,7 +276,9 @@ record, its `linear_project_id` decides:
   prompts)?"*
   Ask: **Yes, refresh** / **Cancel — exit without
   writes**.
-- **Something changed** → show the diff and confirm:
+- **Something changed** → show the diff and confirm. With CLI chosen in
+  Step 2, the diff goes in a code block in `.spades/.tmp/setup-changes.md`
+  and shows in the CLI review pane:
 
 ```
 Detected pre-existing SPADES config. Confirm these changes
@@ -446,10 +448,10 @@ For each, in that order:
 With `review_tool: coderabbit`, connect CodeRabbit once `REVIEW.md` is
 in place, as § Connecting CodeRabbit of `/spades:review-rules` sets
 out. The question that offers the `REVIEW.md` scaffold says that it
-also adds `REVIEW.md` to CodeRabbit's code guidelines, the file content
-that section puts above its question goes above this one, and a yes
-covers both. A
-`REVIEW.md` that was already complete gets that section's own question.
+also adds `REVIEW.md` to CodeRabbit's code guidelines, and a yes covers
+both. A file that this creates is shown before the question, the way that
+section shows it. A `REVIEW.md` that was already complete gets that
+section's own question.
 
 The facilitator skills fill or tune the content later, when the human
 runs them; Step 16 lists them as next steps.

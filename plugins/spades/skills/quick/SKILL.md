@@ -16,8 +16,8 @@ before running.
 
 ## Pre-Flight
 
-Read `.spades/config` for `backend:`, `scm:`, and `project:`; a
-missing config points at `/spades:setup`.
+Read `.spades/config` for `backend:`, `scm:`, `review_format:`, and
+`project:`; a missing config points at `/spades:setup`.
 
 ## The gate — all ten must hold
 

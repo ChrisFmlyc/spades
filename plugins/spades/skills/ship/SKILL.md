@@ -37,11 +37,10 @@ files current while the Plan remains the active review page.
    suggest `/spades:evaluate P-…`.
 4. **Read the Plan and its parent Scope** in the resolved Scope worktree
    per § Scope Worktrees. Reuse that context for all drivers.
-5. **Show the Plan.** With `review_format: cli`, the default, call the
-   `show` tool of the CLI review pane on the Plan's `.md`. With
-   `review_format: html`, open the Plan's page. The human follows the
-   shipment there, so the checks below and the git work start once the tool
-   has answered or the page is open.
+5. **CLI mode: show the Plan.** With `review_format: cli`, the default,
+   call the `show` tool of the CLI review pane on the Plan's `.md`. The
+   human follows the shipment there, so the checks below and the git work
+   start once the tool has answered.
 6. **Verify ancestors active** per § Target Resolution →
    Parent-status precondition; hard abort on an `abandoned` Scope or
    an `abandoned` / `archived` Project.
@@ -57,6 +56,7 @@ files current while the Plan remains the active review page.
 9. **Verify Leads completion and carry-forward** for every participating
    Plan per `docs/FRAMEWORK.md § Leads handoff → Evaluation and
    publication`, before publishing.
+10. **HTML mode: open the Plan's page** per § Output format.
 
 ## Step 1 — Fresh run or resume
 

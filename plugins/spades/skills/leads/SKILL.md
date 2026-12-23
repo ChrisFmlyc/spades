@@ -207,7 +207,7 @@ views; they report reconciliation needs for a later management operation.
 | Operation | Result |
 |---|---|
 | `--show L-<id>` | Show the record: its `.md` in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) in CLI mode, or in the chat in HTML mode and when it is not shown. The chat gets its source worktree and current publication/mirror evidence. |
-| `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 5 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
+| `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 6 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
 | `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. Mirror the reason and close each mirror: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue closed after a comment giving the reason, the Linear issue in the team's appropriate terminal state. |
 | `--sync L-<id>` | Read the local record and each configured mirror, then complete pending mirror operations, creating a missing mirror, for the recorded decision. Verify the result and append reconciliation evidence. |
 
@@ -239,11 +239,14 @@ the result.
    type, effort, confidence; every sighting's evidence; related Lead IDs;
    the recommended route with its reasoning; and whether the request came
    through `/spades:loop`.
-3. **Ask the human for the route.** The worker returns `outcome: target
-   pending` with the recommendation and the packet. In the human's turn,
-   the coordinator shows the Lead as `--show` does, then asks one question
-   before invoking either skill, the recommendation first and marked
-   *(Recommended)* with its reason:
+3. **Show the Lead.** The worker returns `outcome: target pending` with
+   the recommendation and the packet. In the human's turn, with
+   `review_format: cli`, the default, the coordinator calls the `show`
+   tool of the CLI review pane on the Lead's `.md`.
+4. **Ask the human for the route**, in CLI mode once the tool has
+   answered. The coordinator asks one question before invoking either
+   skill, the recommendation first and marked *(Recommended)* with its
+   reason:
    - Gate holds: **Fix it now with `/spades:quick`** / **Write a Scope with
      `/spades:scope`** / **Keep it as a Lead**.
    - Gate fails: **Write a Scope with `/spades:scope`** / **Keep it as a
@@ -251,7 +254,7 @@ the result.
 
    A route the human already named in the request is their answer.
    Keeping it as a Lead ends the promotion with the Lead unchanged.
-4. **Hand off.** Invoke the chosen skill with the packet (Claude Code: the
+5. **Hand off.** Invoke the chosen skill with the packet (Claude Code: the
    Skill tool; Codex: `$spades:scope` / `$spades:quick`), stating that the
    human chose this route, and let it run its own drafts, questions and
    gates. The chosen skill composes and writes the record, using the
@@ -259,7 +262,7 @@ the result.
    `/spades:scope` ends at the Scope's confirmation, which offers
    `/spades:loop` when the promotion came through `/spades:loop`, and
    returns the Scope ID and the human's loop choice to this step.
-5. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
+6. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
    confirmed, run `--promote L-<id> <work-id>`, split by route:
    - **Quick target:** finish the local promotion at once in the Quick
      worktree — set `status: promoted` and `promoted_to:`, append the

@@ -55,8 +55,7 @@ stays current.
    - A dependency that is not ready per § Scope Worktrees → ask:
      **Wait** (abort, finish the dependency first) / **Proceed
      anyway** (record the override in the audit trail).
-8. **Keep the source context** for transfer or resume in Step 1; open the
-   review surface in the established delivery worktree afterwards.
+8. **Keep the source context** for transfer or resume in Step 1.
 
 ## Step 1 — Establish or resume the delivery worktree
 
@@ -78,8 +77,8 @@ When delivery is already established, use `/repo:newbranch --resume
 <branch>`. Every Plan in the Scope shares that delivery context, including
 artefact/action records. Re-read the Plan, Scope and dependency records in
 the returned worktree and recheck the pre-flight gates before marking
-anything delivering. Open the review surface there, and pass that path to
-every command and worker. Record the branch in Step 2's audit line.
+anything delivering. In HTML mode, open the Plan's page there. Pass that
+path to every command and worker. Record the branch in Step 2's audit line.
 
 Existing commits belong to this branch's PR. Resolve pre-existing
 uncommitted changes per § Carry-Forward before incorporation; reuse
