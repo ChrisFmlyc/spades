@@ -7,8 +7,7 @@ The merge that produces the findings is SKILL.md's job.
 
 ## Contents
 
-- Report envelope — its fields, where each artefact carries them, and
-  the Plan stamp
+- Report envelope — the JSON block, its fields, and the Plan stamp
 - Dispatch-mode banner — the three-point agreement check
 - Tiered digest — ordering, budgets, both shapes
 - Persisted report — canonical `.md`, `worker-html-review`,
@@ -18,13 +17,12 @@ The merge that produces the findings is SKILL.md's job.
 
 ## Report envelope
 
-The digest carries the envelope as a JSON code block immediately after
-the banner. The persisted report carries the same fields as its
-frontmatter.
+A JSON code block immediately after the banner, valid JSON, for
+downstream tooling:
 
 ```json
 {
-  "schema_version": "3.0.0",
+  "schema_version": "2.0.0",
   "dispatch_mode": "subagent-dispatch",
   "personas_spawned": 4,
   "personas_completed": 4,
@@ -34,7 +32,7 @@ frontmatter.
 
 | Field | Contract |
 |---|---|
-| `schema_version` | `"3.0.0"`. Independent of `.spades/version` and of the setup marker. Bumps when the shape of a finding, the envelope's fields, or where an artefact carries them changes. |
+| `schema_version` | `"2.0.0"`. Independent of `.spades/version` and of the setup marker. Bumps when finding shape changes. |
 | `dispatch_mode` | `subagent-dispatch` \| `sequential-inproc` \| `degraded`; the banner's value. |
 | `personas_spawned` | Personas actually invoked: `4`. |
 | `personas_completed` | Personas whose `spades-findings` block parsed. Counted, not estimated; a parse failure shows its prose and does not count. |
@@ -47,22 +45,15 @@ frontmatter. The Plan template reads them; absent, it shows
 
 ## Dispatch-mode banner
 
-`Dispatch mode: <value>` is the first line of the digest, and the first
-line under the persisted report's heading. The title follows the mode,
-as the digest's section title and as the report's `# ` heading:
-
-| Mode | Digest | Persisted report |
-|---|---|---|
-| `subagent-dispatch`, `sequential-inproc` | `PANEL SECOND OPINION` | `# Panel second opinion: <target>` |
-| `degraded` | `SINGLE-CONTEXT SIMULATION (degraded)` | `# Single-context simulation (degraded): <target>` |
-
-`<target>` is the reviewed artefact's ID, or its title without one. In
-a `degraded` artefact the framing prose of its digest shape below comes
-before anything the personas said; it describes the run as a single
-context re-prompted per persona.
+`Dispatch mode: <value>` is the first line of both artefacts, before
+the envelope, so `head -n 1` surfaces it. The section title follows
+the mode: `PANEL SECOND OPINION` for `subagent-dispatch` and
+`sequential-inproc`; `SINGLE-CONTEXT SIMULATION (degraded)` for
+`degraded`, whose header and framing prose describe the run as a
+single context re-prompted per persona.
 
 **Three-point agreement.** The banner line, the envelope's
-`dispatch_mode`, and the title agree. A reader confirms a
+`dispatch_mode`, and the section title agree. A reader confirms a
 genuine multi-context panel by checking all three; disagreement
 means the report is malformed. This holds in the digest and the
 file alike, and is what lets a consumer citing "multi-persona
@@ -93,7 +84,7 @@ SKILL.md § Output format or § Failure fallback below calls for it. Order:
 Dispatch mode: subagent-dispatch
 
 ```json
-{"schema_version":"3.0.0","dispatch_mode":"subagent-dispatch",
+{"schema_version":"2.0.0","dispatch_mode":"subagent-dispatch",
  "personas_spawned":4,"personas_completed":4,"findings_total":14}
 ```
 
@@ -144,7 +135,7 @@ Full report: .spades/reviews/s-add-ai-helper-bot-2026-05-17.md
 Dispatch mode: degraded
 
 ```json
-{"schema_version":"3.0.0","dispatch_mode":"degraded",
+{"schema_version":"2.0.0","dispatch_mode":"degraded",
  "personas_spawned":4,"personas_completed":4,"findings_total":14}
 ```
 
@@ -188,23 +179,22 @@ presented.
   `YYYY-MM-DD`.
 - **Collision:** a repeat run on the same date appends `-2`, `-3`, …
   Each run is its own audit record.
-- **Contents:** the envelope, the title, the banner, every persona's
-  prose verbatim, every merged finding at every severity in full,
-  and the cross-model synthesis, as Markdown that reads well in the
-  review pane:
+- **Contents:** banner, envelope, section title, every merged finding
+  at every severity in full, every persona's prose verbatim, and the
+  cross-model synthesis, as Markdown that reads well in the review
+  pane. The section title is a `# ` heading that ends with the reviewed
+  artefact's ID, or its title without one. In a `degraded` report the
+  framing prose of its digest shape follows that heading.
 
-  ```markdown
-  ---
-  schema_version: "3.0.0"
-  dispatch_mode: subagent-dispatch
-  personas_spawned: 4
-  personas_completed: 4
-  findings_total: 14
-  ---
-
-  # Panel second opinion: S-add-ai-helper-bot
-
+  ````markdown
   Dispatch mode: subagent-dispatch
+
+  ```json
+  {"schema_version":"2.0.0","dispatch_mode":"subagent-dispatch",
+   "personas_spawned":4,"personas_completed":4,"findings_total":14}
+  ```
+
+  # PANEL SECOND OPINION: S-add-ai-helper-bot
 
   ## Findings
 
@@ -227,7 +217,7 @@ presented.
   ## Cross-model synthesis
 
   <the synthesis of SKILL.md § Cross-model synthesis>
-  ```
+  ````
 
   A severity with no finding has no heading, and a panel with no
   finding at all says so under `## Findings`.
