@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -428,3 +428,8 @@ Other risks:
 - 2026-12-23: Leads check for this verdict: due with the next verdict. Neither review reports a pre-existing finding.
 - 2026-12-23: Loop — trial, not delivered: the pane joins no line after a file's first HTML tag outside code, and none in a block with a link definition. All the examples of F42, F43, F52, F53, F54 and QS U1 come out right. No wrong join in 1,128 real files and 136,000 random ones, 132 of 132 pane tests pass, and each of 69 planted bugs is caught. In 469 SPADES records and project documents it still joins 99% of the lines that the current code joins; in all 1,128 files, 41%, as many of those hold HTML.
 - 2026-12-23: Loop — paused at stage 5: rework cap. The human approved one more round, and it leaves three Important findings (QR F52, QS F42 and F43), which are one gap.
+- 2026-12-23: Loop — rework 6, as the human directed after the pause: "Just get rid of it from the markdown file." The text SPADES writes holds no HTML tags, so the pane gets no more code for them. Of 469 SPADES records and project documents, none has an HTML tag.
+- 2026-12-23: Diff review findings answered — QR F52 and QS F42, and QS U1: resolved by the human for HTML tags: `docs/FRAMEWORK.md § CLI review pane` says the text is Markdown without HTML tags (b0d54aa), and how the pane joins lines in a file that has them stays as it is; QR F52, for link definitions, and QS F43 fixed: b0d54aa; QR F53 and F54 fixed: b0d54aa.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: b0d54aa.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review 9469b5a..HEAD.
