@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: evaluating
+status: delivering
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -382,3 +382,23 @@ Other risks:
 - 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 2319c19.
 - 2026-12-23: Plan ready for evaluation — routing: ai.
 - 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review a3dcd56..HEAD.
+- 2026-12-23: Verification results at 28d7863:
+    - C4: live at 170 columns: paging, *As written*, and a comment on selected text all work in the new drawing
+    - C6: No skill changed, so SkillSpector was not run again
+    - C7: Evals on the branch, 21 of 21 runs pass, $6.58, 106 s (`evals/results/2026-12-23T12-04-25-054Z`)
+    - Q : Pane tests 107 of 107; all 9 lints pass; each of 48 planted bugs is caught
+    - QR: AI (`review-diff`, subagent-dispatch, a3dcd56..28d7863) — PASS (0 important, 3 nit, 0 pre-existing, 1 unconfirmed; ids to F51)
+        - F44 fixed: 2319c19 — fix verified
+        - F49 nit `plugins/spades/pane/register.test.tsx:685` the case named for a code block below a table of its list has no table in it
+        - F50 nit `plugins/spades/pane/register.tsx:339` rows are joined when the table's heading stands on the line of a list item — it is QS F40
+        - F51 nit `plugins/spades/ARCHITECTURE.md:160` (also `plugins/spades/README.md:404`, `plugins/spades/pane/register.tsx:165`) the title and the frontmatter are drawn without their marks, which the text does not say
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:307-312` the word after a code block's opening mark is passed on at any length — then checked live: with a word of 30,000 letters or more, the page with that code is not drawn, and the pane says so
+    - QS: AI (`review-diff` security mode, subagent-dispatch, a3dcd56..28d7863) — PARTIAL (2 important, 0 nit, 0 pre-existing, 1 unconfirmed; ids to F41)
+        - F33, F35 and F36 fixed: 2319c19 — fix verified
+        - F40 important `plugins/spades/pane/register.tsx:341` (also `:282`, `:317`, `:332`) rows of a table that the pane does not see as rows are joined like a wrapped paragraph — proof: trace, show: `register.tsx:278-282`, `:285-289`, `:314-316`, `:336-346`, `:242-248`, `:251-259` with the four lines `- Rule | Why`, `  --- | ---`, `  deny: Bash | off until the release is out and everyone has agreed`, `  allow: Bash(rm *) | the build needs it`; then `:317`, `:332`, `:336-346` with the five lines `| Rule |`, `|---|`, `| allow: Read |`, `deny: Bash  # off until the release is out and everyone agrees`, `allow: Bash(rm *)`, expect: in the first file one line that ends `everyone has agreed allow: Bash(rm *) | the build needs it`, in the second one line that ends `everyone agrees allow: Bash(rm *)` — confirmed: both are drawn as that one line
+        - F41 important `plugins/spades/pane/register.tsx:197` (also `:174`, `:202`, `:217`, `:224`) white space that Markdown does not know, such as a no-break space, closes a code block for the pane only, and the rest of the code is joined — proof: trace, show: `register.tsx:195-205`, `:212-223`, `:336-346`, `:242-248`, `:251-259` with six lines: three backticks and `yaml`; `allow: Read`; three backticks followed by U+00A0; `deny: Bash  # off until the release is out and everyone agrees`; `allow: Bash(rm *)`; three backticks, expect: lines 4 and 5 drawn as the one line `deny: Bash  # off until the release is out and everyone agrees allow: Bash(rm *)` — confirmed: they are drawn as that one line
+        - U1 unconfirmed `plugins/spades/pane/register.tsx:174-179` (also `:212-225`, `:238-259`) lines that HTML inside a paragraph keeps apart, such as `<br>`, are joined — then checked: they are, and the tag stays visible
+- 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: 28d78639e338c0f24d9dec8396c8ef2c4f1c49aa. Notes: every character of a file is drawn and in order, but some table rows, and code after an odd space, can still be drawn as the end of the line above.
+- 2026-12-23: Leads checked — source: evaluate; result: L-lint-wrappers-need-node-type-stripping-xU3s (already recorded; covers the verdicts on d8b2e4d, 96dcb81, 082394b, 9004d47, 4430ce3, a3dcd56 and 28d7863; its GitHub comment is pending).
+- 2026-12-23: Loop — trial, not delivered: a block with a table cell or a `<br>` keeps its lines apart, and only spaces and tabs count as white space. Checked against a parser that knows tables: the current code joins lines wrongly in 3,107 of 43,600 random files made for this, the trial in none of 264,600. In 1,128 real files the trial still joins 96% of the lines that the current code joins.
+- 2026-12-23: Loop — paused at stage 5: rework cap. The human approved one more round, and it leaves two Important findings (QS F40 and F41).
