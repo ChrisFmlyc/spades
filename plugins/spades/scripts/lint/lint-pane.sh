@@ -156,7 +156,8 @@ check_tree() {
     local gap="[[:space:]$end]|/\*([^*]|\*+[^*/])*\*+/|//[^$end]*$end"
     while IFS= read -r line; do
         [ -z "$line" ] || listed "$line" "$ALLOWED_IMPORTS" || problem "register.tsx imports $line"
-    done < <(tr '\n' '\001' < "$root/pane/register.tsx" |
+    done < <(LC_ALL=C sed $'s/\xe2\x80[\xa8\xa9]/\\\n/g' "$root/pane/register.tsx" |
+        tr '\r\n' '\001\001' |
         grep -oE "(from|import|require)($gap|\()*['\"\`][^'\"\`]*" |
         sed -E "s/^.*['\"\`]//" | sort -u)
 
@@ -272,6 +273,10 @@ plant() { printf "import { z } from\n  'zod'\n" >> pane/register.tsx; }
 self_test broken-import 'imports zod'
 plant() { printf "import { z } from /* '../a' */ // b\n  'zod'\n" >> pane/register.tsx; }
 self_test commented-import 'imports zod'
+plant() { printf "import { z } from // a\r'zod'\n" >> pane/register.tsx; }
+self_test return-import 'imports zod'
+plant() { printf "import { z } from // a\342\200\250'zod'\n" >> pane/register.tsx; }
+self_test separator-import 'imports zod'
 plant() { echo "import { z } from '../scripts/lint/frontmatter.ts'" >> pane/register.tsx; }
 self_test other-code 'imports ../scripts/lint/frontmatter.ts'
 plant() { in_hook "await import('zod')"; }

@@ -27,9 +27,11 @@ const docs = atom({ plugin: 'spades', key: 'docs' } as const, [], {
 const current = atom({ plugin: 'spades', key: 'current' } as const, '', {
   shape: 'current-1',
 })
-// The page of a long file the person is on. A file not named here is on its first.
-const turned = atom({ plugin: 'spades', key: 'turned' } as const, { path: '', page: 0 }, {
-  shape: 'turned-1',
+// The page of a file the person is on, and whether they see the file as written.
+// A file not named here is on its first page, laid out.
+const START = { path: '', page: 0, isWritten: false }
+const turned = atom({ plugin: 'spades', key: 'turned' } as const, START, {
+  shape: 'turned-2',
 })
 const comments = atom({ plugin: 'spades', key: 'comments' } as const, [], {
   shape: 'comments-1',
@@ -49,6 +51,9 @@ const shows = atom({ plugin: 'spades', key: 'shows' } as const, 0, {
 // What became of the last drawing: where the surface put it, or `refused`.
 // Only a drawing is told.
 let seat = ''
+
+// What was selected when the file on show last changed.
+let earlier = ''
 
 const KINDS: Record<string, string> = {
   scopes: 'Scope',
@@ -111,15 +116,20 @@ const headingOf = (rest: string): { line: string; name: string } => {
   return { line: found?.[0] ?? '', name: found?.[1]?.trim() ?? '' }
 }
 
+// The characters with no look of their own. Claude Code draws the number of each.
+const UNSEEN = /[\p{DI}\p{Cf}\p{Zl}\p{Zp}]/gu
+
 const parse = (path: string, source: string): Doc => {
   // Claude Code refuses a drawing that holds a control character, but for tab and
-  // newline, or one of the characters it places its own pictures with.
+  // newline, or one of the characters it places its own pictures with: U+10EEEE,
+  // and the blank U+2800 before a combining mark.
   const text = source
     .replace(/^\uFEFF/, '')
     .replace(/\r\n?/g, '\n')
-    .replace(/[^\P{Cc}\t\n]|\u{10EEEE}|\u2800(?=\p{M})/gu, '\uFFFD')
+    .replace(/[^\P{Cc}\t\n]|\u{10EEEE}|\u2800/gu, '\uFFFD')
   const { front, rest } = split(text)
-  const above = (value: string): string => (value.length > MAX_ABOVE ? '' : value)
+  const above = (value: string): string =>
+    value.replace(UNSEEN, '<U+00000>').length > MAX_ABOVE ? '' : value
 
   return {
     path,
@@ -372,12 +382,25 @@ const cut = (part: Part): Part[] => {
   ).map((rows, at) => ({ ...part, rows, isMore: at > 0 }))
 }
 
-const drawn = (cell: string): string => cell.replace(/[`*]/g, '')
+// Does a cell open with the mark of a list, a quote, a heading, a rule or a code
+// block? Markdown would draw that instead of the mark.
+const opensBlock = (cell: string): boolean =>
+  /^(?:>|(?:#{1,6}|[-+*]|\d+[.)])(?=\s|$)|([-*_])(?:\s*\1){2,}\s*$|~{3}|`{3}[^`]*$)/.test(cell)
+
+// A cell as wide as it is drawn: by Markdown, or as written.
+const drawn = (cell: string): string =>
+  opensBlock(cell) ? cell : cell.replace(/[`*]/g, '')
+
+// Text that Markdown draws as written.
+const literal = (text: string): string => text.replace(/[!-/:-@[-`{-~]/g, '\\$&')
 
 // The width of each column within `room`, or nothing when they cannot all fit.
 const widthsOf = (rows: string[][], room: number): number[] | undefined => {
   const most = (sizes: number[]): number => Math.max(1, ...sizes)
-  const columns = (rows[0] ?? []).map((_, at) => rows.map(row => drawn(row[at] ?? '')))
+  const columns = (rows[0] ?? []).map((name, at) => [
+    name,
+    ...rows.slice(1).map(row => drawn(row[at] ?? '')),
+  ])
   const whole = columns.map(cells => most(cells.map(cell => cell.length)))
   const least = columns.map(cells =>
     Math.min(16, most(cells.flatMap(cell => cell.split(/\s+/).map(word => word.length)))),
@@ -410,7 +433,7 @@ const pieceOf = (part: Part, room: number): Piece => {
   if ('code' in part) return part
   const { head, rows, isMore } = part
   const widths = widthsOf([head, ...rows], room)
-  if (widths !== undefined) return { ...part, head: head.map(drawn), widths }
+  if (widths !== undefined) return { ...part, widths }
 
   // A table with no rows still has its headings to show.
   return {
@@ -462,7 +485,8 @@ export const checked = (doc: Doc, pages: Piece[][], room: number): Piece[][] =>
     ? pages
     : paged([{ text: doc.text, look: 'plain' }], room)
 
-const layOut = (doc: Doc, room: number): Piece[][] => {
+const layOut = (doc: Doc, room: number, isWritten: boolean): Piece[][] => {
+  if (isWritten) return paged([{ text: doc.text, look: 'plain' }], room)
   const { front, rest } = split(doc.text)
   const { line, name } = headingOf(rest)
   const body = withBoxes(name === doc.title ? rest.slice(line.length) : rest).trim()
@@ -474,12 +498,14 @@ const layOut = (doc: Doc, room: number): Piece[][] => {
 
 // The last file laid out: the pane is drawn again far more often than its file
 // or its width changes.
-let laid: { path: string; text: string; room: number; pages: Piece[][] } | undefined
+let laid: { doc: Doc; room: number; isWritten: boolean; pages: Piece[][] } | undefined
 
-const pagesOf = (doc: Doc, room: number): Piece[][] => {
-  const { path, text } = doc
-  if (laid?.path !== path || laid.text !== text || laid.room !== room)
-    laid = { path, text, room, pages: layOut(doc, room) }
+const pagesOf = (doc: Doc, room: number, isWritten: boolean): Piece[][] => {
+  const isSame =
+    laid?.doc.path === doc.path && laid.doc.text === doc.text &&
+    laid.room === room && laid.isWritten === isWritten
+  if (laid === undefined || !isSame)
+    laid = { doc, room, isWritten, pages: layOut(doc, room, isWritten) }
 
   return laid.pages
 }
@@ -592,6 +618,13 @@ const start = async ($: EngineInterface): Promise<void> => {
 }
 
 // Puts a file in the pane. Answers why it is not drawn, or nothing.
+// Puts a file on show. What is selected by then was not selected in it.
+const turnTo = async ($: EngineInterface, path: string): Promise<void> => {
+  if ((await read($, current)) !== path)
+    earlier = (await $.ui.selection())?.text.trim() ?? ''
+  await update($, current, () => path)
+}
+
 const place = async ($: EngineInterface, path: string): Promise<string> => {
   const before = await read($, current)
   const reason = await load($, path)
@@ -600,8 +633,8 @@ const place = async ($: EngineInterface, path: string): Promise<string> => {
     ...list.filter(one => one.path !== path),
     ...list.filter(one => one.path === path),
   ])
-  await update($, current, () => path)
-  await update($, turned, () => ({ path, page: 0 }))
+  await turnTo($, path)
+  await update($, turned, () => ({ ...START, path }))
   seat = ''
   await update($, shows, now => now + 1)
   const opened = await $.ui.open({ id: PANE, title: 'SPADES', columns: 90 })
@@ -639,21 +672,21 @@ const plain = (text: string): string =>
   text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase()
 
 // Is a selection made of the file's words? The pane may draw them in another
-// order, in a wide table for one, and numbers a list by itself.
+// order, in a wide table for one, and numbers a list by itself. A selection that
+// was there before this file must have its words together in the file.
 const isFrom = (doc: Doc, picked: string): boolean => {
   const [words, text] = [plain(picked), plain(doc.text)]
+  if (words === '') return false
+  if (picked === earlier) return text.includes(words)
 
-  return (
-    words !== '' &&
-    words.split(' ').every(word => text.includes(word) || /^\d+$/.test(word))
-  )
+  return words.split(' ').every(word => text.includes(word) || /^\d+$/.test(word))
 }
 
 // Paths and quotes are written as JSON strings, so the text of a file cannot end
 // its quote and read as the person's own words.
 const asPrompt = (list: readonly Comment[]): string =>
   [
-    'Comments from the SPADES pane. Quoted text is from the file.',
+    'Comments from the SPADES pane. Quoted text is what was selected, not the person’s words.',
     ...list.map(
       one =>
         `- ${JSON.stringify(one.path)}${one.quote ? `, on ${JSON.stringify(one.quote)}` : ''}: ${one.text}`,
@@ -733,7 +766,7 @@ export const register: Register = on => {
     const asking = await read($, isAsking)
     const all = await read($, comments)
     const told = await read($, notice)
-    const { path: turnedPath, page: turnedPage } = await read($, turned)
+    const at = await read($, turned)
     const doc = list.find(one => one.path === wanted) ?? list.at(-1)
 
     if (doc === undefined)
@@ -748,12 +781,13 @@ export const register: Register = on => {
       )
 
     // Less the padding of the pane and of the part that scrolls.
-    const pages = pagesOf(doc, e.props.bodyColumns - 5)
-    const page = turnedPath === doc.path ? Math.min(turnedPage, pages.length - 1) : 0
+    const { isWritten, page: wantedPage } = at.path === doc.path ? at : START
+    const pages = pagesOf(doc, e.props.bodyColumns - 5, isWritten)
+    const page = Math.min(wantedPage, pages.length - 1)
     const turn = (to: number, label: string) => (
       <Button
         key={`page:${label}`}
-        onPress={() => update($, turned, () => ({ path: doc.path, page: to }))}
+        onPress={() => update($, turned, () => ({ path: doc.path, page: to, isWritten }))}
       >
         {label}
       </Button>
@@ -785,7 +819,9 @@ export const register: Register = on => {
           <Box flexDirection="column" rowGap={1} marginY={1}>
             {piece.list.map(row => (
               <Markdown
-                text={row.map(({ name, cell }) => `- **${name}:** ${cell}`).join('\n')}
+                text={row
+                  .map(({ name, cell }) => `- **${literal(name)}:** ${cell}`)
+                  .join('\n')}
               />
             ))}
           </Box>
@@ -812,7 +848,11 @@ export const register: Register = on => {
               <Box columnGap={GAP}>
                 {row.map((cell, column) => (
                   <Box width={widths[column] ?? 1} flexShrink={0}>
-                    {cell === '' ? <Text> </Text> : <Markdown text={cell} />}
+                    {cell === '' || opensBlock(cell) ? (
+                      <Text>{cell || ' '}</Text>
+                    ) : (
+                      <Markdown text={cell} />
+                    )}
                   </Box>
                 ))}
               </Box>
@@ -831,7 +871,7 @@ export const register: Register = on => {
                 key={`doc:${one.path}`}
                 plain
                 dimColor={one.path !== doc.path}
-                onPress={() => update($, current, () => one.path)}
+                onPress={() => turnTo($, one.path)}
               >
                 {[one.kind, one.title.slice(0, 24)].filter(Boolean).join(': ')}
               </Button>
@@ -841,11 +881,23 @@ export const register: Register = on => {
         <Text bold color="claude">
           {doc.title}
         </Text>
-        <Text dimColor>
-          {[doc.kind, doc.status, nameOf(doc.path)].filter(Boolean).join(' · ')}
-        </Text>
+        <Box flexWrap="wrap" columnGap={2}>
+          <Text dimColor>
+            {[doc.kind, doc.status, nameOf(doc.path)].filter(Boolean).join(' · ')}
+          </Text>
+          <Button
+            key="written"
+            plain
+            dimColor
+            onPress={() =>
+              update($, turned, () => ({ path: doc.path, page: 0, isWritten: !isWritten }))
+            }
+          >
+            {isWritten ? 'Formatted' : 'As written'}
+          </Button>
+        </Box>
         <Box
-          key={`body:${doc.path}:${doc.title}:${page}`}
+          key={`body:${doc.path}:${doc.title}:${page}:${isWritten}`}
           flexDirection="column"
           overflowY="scroll"
           paddingRight={3}

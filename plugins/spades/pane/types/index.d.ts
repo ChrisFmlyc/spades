@@ -5,7 +5,7 @@ export type Doc = {
   /** Shown above the text, as the status is. */
   title: string
   status: string
-  /** The whole file, with its control characters marked. */
+  /** The whole file, with the characters that Claude Code refuses to draw marked. */
   text: string
 }
 
@@ -17,7 +17,7 @@ declare module 'claude-code' {
     spades: {
       docs: Shaped<Doc[]>
       current: Shaped<string>
-      turned: Shaped<{ path: string; page: number }>
+      turned: Shaped<{ path: string; page: number; isWritten: boolean }>
       comments: Shaped<Comment[]>
       isAsking: Shaped<boolean>
       notice: Shaped<string>
