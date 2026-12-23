@@ -201,9 +201,9 @@ or `/spades:close P-…`.
 ## Step 6 — Output
 
 **CLI mode** — write Steps 2–5 to `.spades/.tmp/list.md` as Markdown, with
-each warning in a fenced code block, show the file in the CLI review pane,
-and print Step 5's next actions as the brief. When it is not shown, print
-Steps 2–5.
+each warning and the commands of the empty state in fenced code blocks, show
+the file in the CLI review pane, and print Step 5's next actions as the
+brief. When it is not shown, print Steps 2–5.
 
 **HTML mode** — dispatch `worker-html-list` per
 `docs/FRAMEWORK.md § worker-html-*`, using the wave to run the

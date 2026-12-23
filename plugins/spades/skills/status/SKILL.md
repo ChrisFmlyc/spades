@@ -173,10 +173,10 @@ No active SPADES work for project "<slug>".
 ## Step 6 — Output
 
 **CLI mode** — write Steps 2–5 to `.spades/.tmp/status.md` as Markdown,
-with each Scope's Plan list in a fenced code block, show the file in the
-CLI review pane, and print Step 4's recommendation as the brief. When it is
-not shown, print Steps 2–5; for 50+ Scopes, print the summary first and
-stream the detail.
+with each Scope's Plan list and the commands of the empty state in fenced
+code blocks, show the file in the CLI review pane, and print Step 4's
+recommendation as the brief. When it is not shown, print Steps 2–5; for 50+
+Scopes, print the summary first and stream the detail.
 
 **HTML mode** — dispatch `worker-html-status` per
 `docs/FRAMEWORK.md § worker-html-*`, running the drift probe in
