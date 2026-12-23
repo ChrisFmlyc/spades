@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -376,3 +376,9 @@ Other risks:
 - 2026-12-23: Evaluation — verdict: PARTIAL. Evaluated revision: a3dcd561ef2dcb6972acd04376cc70ac8a2e7ab4. Notes: oddly built lists and links are still drawn as something else. The checks try to foresee how Claude Code's Markdown reads a file, and each review finds a shape they miss.
 - 2026-12-23: Loop — trial, not delivered: the pane draws the file's own characters itself, in bold and colour, and gives none of them to Claude Code's Markdown. Seen live on this Plan and on the shapes of F35 and F36 with one space in: every sign shows as the file has it.
 - 2026-12-23: Loop — paused at stage 5: rework cap. The third rework leaves four Important findings, and the way out changes how the pane looks.
+- 2026-12-23: Loop — rework 4, on the human's go-ahead after the pause: the pane draws every character of a file itself and no longer uses Claude Code's Markdown, so marks such as `**` and `##` stay visible.
+- 2026-12-23: Diff review findings answered — QR F44, F45, F46, F47 and F48 fixed: 2319c19; QS F33, F35, F36, F37, F38 and F39 fixed: 2319c19; QS U1 fixed: 2319c19. No text of a file goes to Claude Code's Markdown any more.
+- 2026-12-23: Loop — checks of the new drawing against the `commonmark` parser: in all 1,128 real files and 2.4 million random ones, every character is drawn in the file's order, no line is joined across a paragraph, and no table is lined up inside code or HTML.
+- 2026-12-23: Deliver phase complete — routing: ai. Tasks completed: 7. Commits: 2319c19.
+- 2026-12-23: Plan ready for evaluation — routing: ai.
+- 2026-12-23: Evaluation started — routing: hybrid. The agreed verification plan carries over; QR and QS review a3dcd56..HEAD.
