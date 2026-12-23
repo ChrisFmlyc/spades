@@ -2,7 +2,7 @@
 id: S-show-review-text-in-the-claude-code-pane
 title: "Show review text in the Claude Code pane"
 project: spades-framework
-status: evaluating
+status: shipping
 branch: feat/show-review-text-in-the-claude-code-pane
 base_commit: 58683550ab923d4a6096c8ed6a4877a2d0502dff
 type: feature

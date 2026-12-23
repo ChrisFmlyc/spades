@@ -4,7 +4,7 @@ id_suffix: 68SN
 scope: S-show-review-text-in-the-claude-code-pane
 title: "Ship the review pane"
 depends_on: []
-status: evaluating
+status: shipping
 delivery: ai
 evaluation: hybrid
 deliverable_type: code
@@ -447,3 +447,10 @@ Other risks:
         - F43 fixed: b0d54aa — fix verified
 - 2026-12-23: AI verification phase complete. Awaiting human report on QL, QH.
 - 2026-12-23: Loop — paused at stage 5A: the pane in the person's own terminal (QL), and the sign-off on the CI change and the self-approved `show` tool (QH).
+- 2026-12-23: Human verification complete.
+    - QL: Human (look at the pane in their own terminal) — PASS ("that looks really good")
+    - QH: Human (sign off `.github/workflows/lint.yml` and the self-approved `show` tool in `pane/register.tsx`) — PASS (the human approved both)
+- 2026-12-23: Evaluation — verdict: PASS. Evaluated revision: 43be7172ba062e667e16ef89abb55cc104fcf136. Notes: every criterion is met; in CLI mode long text shows in the pane and questions stay in the chat, and HTML mode is unchanged.
+- 2026-12-23: Loop — evaluate sign-off: human (2 human-verified row(s)).
+- 2026-12-23: Leads checked — source: evaluate; result: L-lint-wrappers-need-node-type-stripping-xU3s (already recorded; covers the verdicts on 9469b5a and 43be717; its GitHub comment is verified).
+- 2026-12-23: Ship phase started — deliverable_type: code — "The review pane for CLI mode, plugin 6.19.0".
