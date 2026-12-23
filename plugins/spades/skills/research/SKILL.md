@@ -80,11 +80,13 @@ to post it as a comment on the Scope's issue.
 
 When a post fails (MCP unreachable, issue resolved mid-flight,
 write rejected): surface which step failed and the error; show the
-report again as in step 4, so it survives the scroll-back; retry once
-for a transient failure; after two failures proceed to the mandatory leads
-handoff with the posting error in its context. Research output is
-ephemeral by design — the human copies it into a file if they want
-it kept.
+report again as the post carried it, the human's edits included, so it
+survives the scroll-back; retry once with that same text for a transient
+failure; after two failures proceed to the mandatory leads handoff with
+the posting error in its context. A report the pane showed is shown again
+from its file, which already holds that text and stays as it is; any
+other is printed whole in the chat. Research output is ephemeral by
+design — the human copies it into a file if they want it kept.
 
 ## Boundaries
 
