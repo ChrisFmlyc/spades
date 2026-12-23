@@ -151,10 +151,15 @@ and the person one command, `/pane`; `docs/FRAMEWORK.md § CLI review
 pane` says how skills use them.
 
 - **It reads and draws.** It reads the Markdown files it is told to
-  show, looks for `.spades/config`, and draws the pane. It writes no
-  files, starts no processes and makes no network calls. The one thing
-  it sends is the person's own comments, into their own session, when
-  they press Send.
+  show and draws them in the pane. To see whether the repository uses
+  SPADES, it looks for `.spades/config` in the session's folder and the
+  folders under and above it, and for the `.git` that marks where the
+  repository ends. It writes no files, starts no processes and makes no
+  network calls. The one thing it sends is the person's own comments, into
+  their own session, when they press Send.
+- **It leaves nothing out.** Before it draws a file, it compares what it
+  laid out with the file's text. A file it cannot lay out whole is drawn
+  as written.
 - **It approves its own `show` tool.** The tool displays a Markdown file
   to the person, so it runs without a permission prompt. A deny or ask
   from the person's rules or hooks, or from their organisation, decides
@@ -165,8 +170,10 @@ pane` says how skills use them.
 - **It has no dependencies and no build step.** Claude Code compiles the
   source as it loads it.
 
-`scripts/lint/lint-pane.sh` lists the calls the module may make and the
-events it may hook, and fails CI on any other. A change to that list is a change to this section.
+`scripts/lint/lint-pane.sh` lists the calls the module may make, the
+events it may hook, and the tool and command it adds. It compares that
+list with Claude Code's own report of the module, and fails CI on any
+difference. A change to the list is a change to this section.
 
 ### TypeScript under `scripts/lint/` is for CI only
 

@@ -2,11 +2,11 @@
 export type Doc = {
   path: string
   kind: string
+  /** Shown above the text, as the status is. */
   title: string
   status: string
-  /** The record's other frontmatter, as one line. */
-  details: string
-  body: string
+  /** The whole file, with its control characters marked. */
+  text: string
 }
 
 /** A comment the person typed and has not sent. `quote` is what they selected. */

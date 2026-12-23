@@ -161,7 +161,7 @@ spades/                                       # repo root (this repo)
 | Backend       | Linear (via Linear MCP), local filesystem | n/a | Two drivers in-tree; others via `docs/EXTENDING-BACKENDS.md` |
 | CI lints      | TypeScript on Node 22.18+ (built-ins only) + bash | n/a | Lives in `scripts/lint/` only; no skill or agent runs it. Run directly via native type-stripping — no build step, no `package.json` |
 | CI runner     | GitHub Actions          | n/a     | For lint validation on every PR |
-| Display module tests | `claude plugin validate` and `claude plugin test` (Claude Code) | pinned in `lint.yml` | CI installs it from npm; neither command needs an account |
+| Display module checks | `claude plugin validate` and `claude plugin test` (Claude Code) | pinned in `lint.yml` | CI installs it from npm; neither command needs an account |
 | Behavioural evals | `claude plugin eval` (Claude Code) + bash + git | n/a | Cases and fixture live in `evals/` only; a maintainer runs them by hand, and no skill or agent reads them |
 | Skill scan    | SkillSpector (`skillspector`) | n/a | A maintainer runs it by hand on each skill directory a change edits; nothing in the plugin tree calls it |
 
@@ -190,8 +190,8 @@ tree.
 ## Verification
 
 - **Lint.** `./scripts/lint/run-all.sh`, run from `plugins/spades/` on
-  Node 22.18 or later with `jq` installed — exits 0 and ends
-  `lint checks passed.`
+  Node 22.18 or later with `jq` and Claude Code installed — exits 0 and
+  ends `lint checks passed.`
 - **Pane tests.** `claude plugin validate plugins/spades` and `claude
   plugin test plugins/spades`, run from the repository root — both exit
   0, with every test passing. They show what the module does with each

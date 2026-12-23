@@ -8,7 +8,7 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
-## [6.19.0] — 2026-12-22
+## [6.19.0] — 2026-12-23
 
 - **Minor**: In Claude Code, `review_format: cli` shows review text in a
   pane beside the chat. The plugin ships one display module, `pane/`, with a
@@ -16,13 +16,14 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   person can see it, and a `/pane` command that opens it. The person can
   switch between the last five files, comment on selected text and send the
   comments to Claude. Paragraphs and tables are laid out to the pane's width.
-  A file of any length shows in full, with pages when it is very long. `show`
-  runs without a permission prompt unless one of the person's rules or hooks
-  asks.
-- Text for review has no length limit: the sentence and line counts are gone
-  from the Scope, Plan, evaluation, Objective, Project, learning, Lead and
-  research formats, and the Leads board gives each area and closing reason in
-  full.
+  A file of any length shows in full, with pages when it is very long. The
+  pane compares what it laid out with the file, and draws a file as written
+  when any of it is missing. `show` runs without a permission prompt unless one
+  of the person's rules or hooks asks.
+- The sentence and line counts are gone from the Scope, Plan, evaluation,
+  Objective, Project, learning, Lead and research formats, and the Leads board
+  gives each area and closing reason in full. The project documents, which
+  agents load every session, and the panel reviewers' reports keep theirs.
 - `docs/FRAMEWORK.md § CLI review pane` is the one rule for showing text in
   CLI mode: write it to a file, show the file, ask in the chat, and put the
   text in the chat when it is not shown. Drafts go to `.spades/.tmp/`. It
@@ -37,8 +38,9 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   text reaches the chat when there is no pane.
 - `/spades:review` saves its report as Markdown with headings, so it reads
   well in the pane, with the envelope's fields as frontmatter.
-- CI checks what the display module may call and hook, runs its tests on a pinned
-  Claude Code, and checks that the five plugin versions match.
+- CI holds the display module to a list of what it may call and hook, by
+  Claude Code's own report of it, runs its tests on a pinned Claude Code, and
+  checks that the five plugin versions match.
 - `agents_version` 3.9.1. Skills bumped: anti-patterns 1.6.0, approve 3.5.0,
   architecture 1.6.0, close 4.18.0, deliver 4.5.0, evaluate 3.16.0, intent
   4.5.0, leads 3.6.0, learn 5.1.0, list 3.7.0, loop 1.20.1, newproject 3.9.0,

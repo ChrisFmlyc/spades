@@ -1,5 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+import { checked } from './register'
+
 const SHOW = 'mcp__spades__show'
 const SCOPE = '/repo/.spades/scopes/S-demo.md'
 const DRAFT = '/repo/.spades/.tmp/S-demo.md'
@@ -165,7 +167,7 @@ test('show puts a file in the pane and says it is shown', async ($, on) => {
   expect(await words($, /scoped/)).toBe('Scope · scoped · S-demo.md')
   expect(await words($, /priority/)).toBe(
     'status: scoped   # set by /spades:plan · priority: high · ' +
-      'deliverable type: code · created: 2026-12-22',
+      'deliverable type: code · strategy_link: · created: 2026-12-22',
   )
 
   const ui = await $.ui.mount(pane())
@@ -255,21 +257,6 @@ test('a file the surface refuses to draw is not shown, and leaves the pane', asy
 
   expect(await show($, '/repo/other.md')).toBe(
     'Not shown: the pane cannot draw /repo/other.md.',
-  )
-  expect(await words($, /^Demo scope$/)).toBe('Demo scope')
-})
-
-test('a title or frontmatter that would crowd the text out is not shown', async ($, on) => {
-  const { held } = engine($, on, { files: { [SCOPE]: TEXT } })
-  await show($, SCOPE)
-  held['/repo/big.md'] = `# ${'a'.repeat(1001)}\n\nhidden`
-  held['/repo/front.md'] = `---\ntags: ${'a'.repeat(50_000)}\n---\nhidden`
-
-  expect(await show($, '/repo/big.md')).toBe(
-    'Not shown: the title of /repo/big.md fills the pane.',
-  )
-  expect(await show($, '/repo/front.md')).toBe(
-    'Not shown: the frontmatter of /repo/front.md fills the pane.',
   )
   expect(await words($, /^Demo scope$/)).toBe('Demo scope')
 })
@@ -486,8 +473,11 @@ test('/pane opens the pane, shows a file, and reports a missing one', async ($, 
   expect(seen.opened).toBe(2)
 })
 
-const draw = async ($: any, on: any, body: string) => {
-  engine($, on, { files: { [SCOPE]: `# Demo\n\n${body}\n` } })
+const draw = async ($: any, on: any, body: string) =>
+  drawFile($, on, `# Demo\n\n${body}\n`)
+
+const drawFile = async ($: any, on: any, text: string) => {
+  engine($, on, { files: { [SCOPE]: text } })
   await show($, SCOPE)
   const ui = await $.ui.mount(pane())
   const texts = (await ui.findAll({ type: 'Text' })).map((one: any) => one.text)
@@ -523,6 +513,32 @@ test('a table with too many columns is drawn one field to a line', async ($, on)
   expect(marks[0]).toMatch(/^- \*\*Heading12345:\*\* value\n/)
 })
 
+test('a wide table with no rows shows its headings', async ($, on) => {
+  const row = (cell: string) => `|${` ${cell} |`.repeat(8)}`
+  const { marks } = await draw($, on, `${row('Heading12345')}\n${row('---')}`)
+
+  expect(marks[0]?.split('\n')).toEqual(Array(8).fill('- **Heading12345:** '))
+})
+
+test('text after a code block in a list is not read as code', async ($, on) => {
+  const { marks } = await draw(
+    $,
+    on,
+    '- Step\n\n    ```sh\n    ls\n    ```\n\n    Then **check** it.\n    - sub\n- Next',
+  )
+
+  expect(marks).toEqual([
+    '- Step\n', '```sh\nls\n```', '\nThen **check** it.\n- sub\n- Next',
+  ])
+})
+
+test('a long line that opens a code block is in the block', async ($, on) => {
+  const open = `~~~ ${'word '.repeat(600).trim()} end`
+  const { marks } = await draw($, on, `${open}\n~~~`)
+
+  expect(marks).toEqual([`~~~\n${open}\n~~~`])
+})
+
 test('a table in a code block stays as written', async ($, on) => {
   const code = '```markdown\n| a | b |\n|---|---|\n| 1 | 2 |\n```'
   const { marks } = await draw($, on, code)
@@ -552,6 +568,46 @@ test('no part of a file is left out', async ($, on) => {
   const ui = await $.ui.mount(pane())
   expect((await ui.find({ type: 'Markdown' }))?.text).toBe('# Fix a typo and more')
   await ui.unmount()
+})
+
+test('a file with nothing under its title shows its frontmatter', async ($, on) => {
+  const { texts } = await drawFile(
+    $,
+    on,
+    '---\ntitle: Demo\nnote: Also turn off the check\n---\n\n# Demo\n',
+  )
+
+  expect(texts).toContain('note: Also turn off the check')
+})
+
+test('a title or status too long to stay above the text is in the text', async ($, on) => {
+  const title = 'long title '.repeat(40).trim()
+  const status = 'long status '.repeat(40).trim()
+  const { texts, marks } = await drawFile(
+    $,
+    on,
+    `---\nstatus: ${status}\n---\n# ${title}\n\nbody\n`,
+  )
+
+  expect(texts.slice(0, 3)).toEqual([
+    'S-demo.md', 'Scope · S-demo.md', `status: ${status}`,
+  ])
+  expect(marks).toEqual([`# ${title}\n\nbody`])
+})
+
+test('pages that leave a part of the file out give way to the file as written', () => {
+  const text = '---\nstatus: draft\n---\n# Demo\n\nfirst\n\nsecond\n'
+  const doc = { path: SCOPE, kind: 'Scope', title: 'Demo', status: 'draft', text }
+  const whole = [[{ text: 'first\n\nsecond', look: 'markdown' as const }]]
+
+  expect(checked(doc, whole, 65)).toBe(whole)
+  for (const pages of [
+    [[]],
+    [[{ text: 'second', look: 'markdown' as const }]],
+    [[{ text: 'first', look: 'markdown' as const }]],
+    [[{ text: 'second\n\nfirst', look: 'markdown' as const }]],
+  ])
+    expect(checked(doc, pages, 65)).toEqual([[{ text, look: 'plain' }]])
 })
 
 test('a cell beyond the heading joins the last column', async ($, on) => {
@@ -676,3 +732,74 @@ test('a quoted title keeps its number sign', async ($, on) => {
 
   expect(await words($, /^Say/)).toBe('Say "go" #12 now')
 })
+
+// Files put together at random from the shapes that Markdown takes. Every word
+// is numbered, so one that is not drawn is missed. In sets, each well within the
+// time that one test may take.
+const odd = (set: number) => async ($: any, on: any) => {
+  const { held } = engine($, on, { files: {} })
+  let seed = set * 7919
+  const pick = (below: number): number => {
+    seed = (seed * 48271) % 2147483647
+
+    return seed % below
+  }
+  let count = 10_000
+  const word = () => `w${(count += 1)}`
+  const many = (one: () => string, most: number, join: string): string =>
+    Array.from({ length: pick(most) + 1 }, one).join(join)
+  const text = () => many(word, 14, pick(4) ? ' ' : ' | ')
+  const row = () => `${pick(3) ? '| ' : ''}${many(text, pick(5) ? 4 : 12, ' | ')} |`
+  const rule = () => `|${'---|'.repeat(pick(12) + 1)}`
+  const shapes: (() => string)[] = [
+    text,
+    () => many(text, 5, '\n'),
+    () => '',
+    () => `${'#'.repeat(pick(6) + 1)} ${text()}`,
+    () => `- [${pick(2) ? 'x' : ' '}] ${text()}\n  ${text()}`,
+    () => `1. ${text()}\n\n   ${text()}`,
+    () => `> ${text()}\n> ${row()}\n> ${rule()}\n> ${row()}`,
+    () => {
+      const heads = pick(12) + 1
+
+      return [
+        `|${` ${word()} |`.repeat(heads)}`,
+        `|${':-:|'.repeat(heads)}`,
+        ...Array.from({ length: pick(4) }, row),
+      ].join('\n')
+    },
+    () => `${row()}\n${rule()}\n${row()}`,
+    () => `${pick(2) ? '```' : '~~~~'}${pick(2) ? word() : ''}\n${row()}\n${pick(4) ? '```' : ''}`,
+    () => `    ${text()}\n\t${text()}`,
+    () => `<!-- ${text()} -->\n<b>${word()}</b>`,
+    () => `[${word()}]: https://example.com/${word()}\n---\n***`,
+    () => `**${word()}:** ${text()}  \n${text()}\\\n${text()}`,
+  ]
+  const nested = () => {
+    const one = shapes[pick(shapes.length)]?.() ?? ''
+
+    return pick(3) ? one : one.replace(/^/gm, ' '.repeat(pick(7)))
+  }
+  const front = () =>
+    ['---', `title: ${text()}`, `status: "${word()}"`, 'tags:', `  - ${word()}`,
+      `${word()}: ${word()} # ${word()}`, `${word()}:`, '---'].join('\n')
+
+  for (let file = 0; file < 25; file += 1) {
+    const source = [pick(3) ? front() : '', pick(2) ? `# ${text()}` : '', many(nested, 12, '\n')]
+      .filter(Boolean)
+      .join('\n')
+    held['/repo/odd.md'] = source
+    expect(await show($, '/repo/odd.md')).toMatch(/^Shown/)
+    const ui = await $.ui.mount(pane())
+    const [texts, marks] = [
+      await ui.findAll({ type: 'Text' }), await ui.findAll({ type: 'Markdown' }),
+    ].map(found => found.map((one: any) => one.text))
+    await ui.unmount()
+    const all = new Set([texts, marks].flat().join('\n').match(/w\d{5}/g))
+    expect((source.match(/w\d{5}/g) ?? []).filter(one => !all.has(one))).toEqual([])
+    // Laid out, rather than drawn as written.
+    expect(texts).not.toContain(source)
+  }
+}
+for (const set of [1, 2, 3, 4, 5, 6])
+  test(`every word of an odd file is drawn, set ${set}`, odd(set))
