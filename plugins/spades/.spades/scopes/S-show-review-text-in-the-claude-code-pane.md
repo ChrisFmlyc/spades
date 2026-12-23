@@ -2,7 +2,7 @@
 id: S-show-review-text-in-the-claude-code-pane
 title: "Show review text in the Claude Code pane"
 project: spades-framework
-status: shipping
+status: done
 branch: feat/show-review-text-in-the-claude-code-pane
 base_commit: 58683550ab923d4a6096c8ed6a4877a2d0502dff
 type: feature
@@ -73,3 +73,4 @@ Mostly AI-delivered. A person looks at the pane once in their own terminal befor
 - 2026-12-22: Plan approved — P-ship-the-review-pane-68SN, routing: ai.
 - 2026-12-22: Scope worktree established. Branch: feat/show-review-text-in-the-claude-code-pane. Base: 58683550ab923d4a6096c8ed6a4877a2d0502dff.
 - 2026-12-23: Scope edited — acceptance criteria. The human asked for all long text in the pane, in CLI mode only, so text without a page is included: a research report, a single Lead, Approve's checklist, findings to decide and the CodeRabbit file.
+- 2026-12-23: All plans shipped. Scope done. Outcome: none.
