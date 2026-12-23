@@ -79,10 +79,11 @@ for. Link code, docs, or prior issues where helpful.
 
 1. **Read the context.** A Scope or Plan ID in the request becomes
    `scope_ref` / `plan_ref`; a file path or area pre-fills `area`.
-2. **Draft the whole learning** from the conversation so far.
-   CLI mode shows it in the CLI review pane before the correction
-   question; HTML mode presents it on the page written at Step 4.
-   The CLI draft can hold private detail, so before writing it make
+2. **Draft the whole learning** from the conversation so far, and
+   choose a slug that reads well (`onboarding-must-be-idempotent`).
+   CLI mode shows the draft in the CLI review pane before the
+   correction question; HTML mode presents it on the page written at
+   Step 4. The CLI draft can hold private detail, so before writing it make
    sure `.spades/.tmp/.gitignore` holds the line `*`. Git then ignores
    the whole folder, with or without SPADES setup.
 3. **Classify** — ask:
@@ -95,10 +96,9 @@ for. Link code, docs, or prior issues where helpful.
 
    Once the human has chosen, delete the CLI draft: straight away on
    Skip, otherwise when Step 4 has written the record.
-4. **Write.** Choose a slug that reads well
-   (`onboarding-must-be-idempotent`). Write the `.md` at the public
-   or private path. In HTML mode dispatch `worker-html-learning` in
-   the same wave per `docs/FRAMEWORK.md § worker-html-*`:
+4. **Write** the `.md` at the public or private path, under the
+   draft's slug. In HTML mode dispatch `worker-html-learning` in the
+   same wave per `docs/FRAMEWORK.md § worker-html-*`:
    - `open_path`: the absolute `output_path` for this skill’s initial review
      presentation; `null` for refreshes or background use, per
      `docs/FRAMEWORK.md § Review-page ownership`.

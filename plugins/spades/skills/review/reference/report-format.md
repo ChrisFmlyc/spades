@@ -56,10 +56,10 @@ as the digest's section title and as the report's `# ` heading:
 | `subagent-dispatch`, `sequential-inproc` | `PANEL SECOND OPINION` | `# Panel second opinion: <target>` |
 | `degraded` | `SINGLE-CONTEXT SIMULATION (degraded)` | `# Single-context simulation (degraded): <target>` |
 
-`<target>` is the reviewed artefact's ID, or its title without one. A
-`degraded` artefact opens with the framing prose of its digest shape
-below, which describes the run as a single context re-prompted per
-persona.
+`<target>` is the reviewed artefact's ID, or its title without one. In
+a `degraded` artefact the framing prose of its digest shape below comes
+before anything the personas said; it describes the run as a single
+context re-prompted per persona.
 
 **Three-point agreement.** The banner line, the envelope's
 `dispatch_mode`, and the title agree. A reader confirms a
