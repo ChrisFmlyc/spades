@@ -24,7 +24,7 @@ frontmatter.
 
 ```json
 {
-  "schema_version": "2.0.0",
+  "schema_version": "3.0.0",
   "dispatch_mode": "subagent-dispatch",
   "personas_spawned": 4,
   "personas_completed": 4,
@@ -34,7 +34,7 @@ frontmatter.
 
 | Field | Contract |
 |---|---|
-| `schema_version` | `"2.0.0"`. Independent of `.spades/version` and of the setup marker. Bumps when finding shape changes. |
+| `schema_version` | `"3.0.0"`. Independent of `.spades/version` and of the setup marker. Bumps when the shape of a finding, the envelope's fields, or where an artefact carries them changes. |
 | `dispatch_mode` | `subagent-dispatch` \| `sequential-inproc` \| `degraded`; the banner's value. |
 | `personas_spawned` | Personas actually invoked: `4`. |
 | `personas_completed` | Personas whose `spades-findings` block parsed. Counted, not estimated; a parse failure shows its prose and does not count. |
@@ -93,7 +93,7 @@ SKILL.md § Output format or § Failure fallback below calls for it. Order:
 Dispatch mode: subagent-dispatch
 
 ```json
-{"schema_version":"2.0.0","dispatch_mode":"subagent-dispatch",
+{"schema_version":"3.0.0","dispatch_mode":"subagent-dispatch",
  "personas_spawned":4,"personas_completed":4,"findings_total":14}
 ```
 
@@ -144,7 +144,7 @@ Full report: .spades/reviews/s-add-ai-helper-bot-2026-05-17.md
 Dispatch mode: degraded
 
 ```json
-{"schema_version":"2.0.0","dispatch_mode":"degraded",
+{"schema_version":"3.0.0","dispatch_mode":"degraded",
  "personas_spawned":4,"personas_completed":4,"findings_total":14}
 ```
 
@@ -195,7 +195,7 @@ presented.
 
   ```markdown
   ---
-  schema_version: "2.0.0"
+  schema_version: "3.0.0"
   dispatch_mode: subagent-dispatch
   personas_spawned: 4
   personas_completed: 4

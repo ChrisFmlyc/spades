@@ -45,7 +45,10 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - A new eval case, `approve-puts-plan-in-chat-without-pane`, checks that the
   text reaches the chat when there is no pane.
 - `/spades:review` saves its report as Markdown with headings, so it reads
-  well in the pane, with the envelope's fields as frontmatter.
+  well in the pane. **Breaking for tools that read saved reports**: the
+  envelope's fields are the report's YAML frontmatter, in place of the JSON
+  code block, and `schema_version` is `3.0.0`. The digest in the chat keeps
+  the JSON block.
 - CI holds the display module to a list of what it may call and hook, by
   Claude Code's own report of it, runs its tests on a pinned Claude Code, and
   checks that the five plugin versions match.
