@@ -76,7 +76,18 @@ const nameOf = (path: string): string => path.split(/[\\/]/).pop() ?? path
 const kindOf = (path: string): string =>
   KINDS[/[\\/]\.spades[\\/]([^\\/]+)[\\/]/.exec(path)?.[1] ?? ''] ?? ''
 
-const isDraft = (path: string): boolean => /[\\/]\.spades[\\/]\.tmp[\\/]/.test(path)
+// A draft is in `.spades/.tmp/`, under the name its record will have. The record is
+// elsewhere in that `.spades`, or beside it, as INTENT.md is.
+const DRAFTS = '/.spades/.tmp/'
+const isDraftOf = (draft: string, path: string): boolean => {
+  const [from = '', to = ''] = [draft, path].map(one => one.replaceAll('\\', '/'))
+  const [root, name] = from.split(DRAFTS)
+  if (name === undefined || to.includes(DRAFTS)) return false
+
+  return (
+    to === `${root}/${name}` || (to.startsWith(`${root}/.spades/`) && to.endsWith(`/${name}`))
+  )
+}
 
 // A frontmatter value without its quotes, and the comment that follows it.
 const valueOf = (raw: string): { value: string; note: string } => {
@@ -124,14 +135,14 @@ const headingOf = (rest: string): { line: string; name: string } => {
 // The characters with no look of their own. Claude Code draws the number of each.
 const UNSEEN = /[\p{DI}\p{Cf}\p{Zl}\p{Zp}]/gu
 
+// Claude Code refuses a drawing that holds a control character, but for tab and
+// newline, or one of the characters it places its own pictures with: U+10EEEE, and
+// the blank U+2800 before a combining mark.
+const drawable = (text: string): string =>
+  text.replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\t\n]|\u{10EEEE}|\u2800/gu, '\uFFFD')
+
 const parse = (path: string, source: string): Doc => {
-  // Claude Code refuses a drawing that holds a control character, but for tab and
-  // newline, or one of the characters it places its own pictures with: U+10EEEE,
-  // and the blank U+2800 before a combining mark.
-  const text = source
-    .replace(/^\uFEFF/, '')
-    .replace(/\r\n?/g, '\n')
-    .replace(/[^\P{Cc}\t\n]|\u{10EEEE}|\u2800/gu, '\uFFFD')
+  const text = drawable(source.replace(/^\uFEFF/, ''))
   const { front, rest } = split(text)
   const above = (value: string): string =>
     value.replace(UNSEEN, '<U+00000>').length > MAX_ABOVE ? '' : value
@@ -481,8 +492,7 @@ const pagesOf = (doc: Doc, isWritten: boolean): Part[][] => {
 // The entry a file takes the place of: its own, or that of the draft it was
 // saved from.
 const heldAs = (list: readonly Doc[], path: string): Doc | undefined =>
-  list.find(one => one.path === path) ??
-  list.find(one => isDraft(one.path) && nameOf(one.path) === nameOf(path))
+  list.find(one => one.path === path) ?? list.find(one => isDraftOf(one.path, path))
 
 // Hands what belongs to one file, such as its comments, to the file in its place.
 const handOver = async ($: EngineInterface, from: string, to: string): Promise<void> => {
@@ -490,32 +500,23 @@ const handOver = async ($: EngineInterface, from: string, to: string): Promise<v
   await update($, turned, now => (now.path === from ? { ...now, path: to } : now))
   const moved = (list: Comment[]): Comment[] =>
     list.map(one => (one.path === from ? { ...one, path: to } : one))
-  // Ahead of the comments in the pane, which one of these can join at any time.
-  for (const batch of sending) batch.list = moved(batch.list)
-  await update($, comments, moved)
+  // In one step, since a send can take the comments in the pane, or return its own
+  // to them, at any time.
+  await update($, comments, list => {
+    for (const batch of sending) batch.list = moved(batch.list)
+
+    return moved(list)
+  })
   if (kept.path === from) kept = { ...kept, path: to }
 }
 
-// Reads a file into the pane. Answers why it could not, or nothing, and the path
-// whose place the file took, for `handOver`.
-const load = async (
-  $: EngineInterface,
-  path: string,
-): Promise<{ reason: string; from: string }> => {
-  let doc: Doc
+// A file as the pane holds it, or nothing when it cannot be read.
+const docAt = async ($: EngineInterface, path: string): Promise<Doc | undefined> => {
   try {
-    doc = parse(path, await $.fs.read(path))
+    return parse(path, await $.fs.read(path))
   } catch {
-    return { reason: `could not read ${path}`, from: path }
+    return undefined
   }
-  const old = heldAs(await read($, docs), path)?.path
-  await update($, docs, list =>
-    old === undefined
-      ? [...list, doc].slice(-MAX_DOCS)
-      : list.map(one => (one.path === old ? doc : one)),
-  )
-
-  return { reason: '', from: old ?? path }
 }
 
 const isThere = async ($: EngineInterface, path: string): Promise<boolean> => {
@@ -607,19 +608,13 @@ const turnTo = async ($: EngineInterface, path: string): Promise<void> => {
 
 // Puts a file in the pane. Answers why it is not drawn, or nothing.
 const place = async ($: EngineInterface, path: string): Promise<string> => {
-  const [list, before, page] = [
-    await read($, docs),
-    await read($, current),
-    await read($, turned),
-  ]
-  const { reason, from } = await load($, path)
-  if (reason !== '') return reason
+  const doc = await docAt($, path)
+  if (doc === undefined) return `could not read ${path}`
+  const [before, page] = [await read($, current), await read($, turned)]
+  const from = heldAs(await read($, docs), path)?.path ?? path
   let isRefused = false
   try {
-    await update($, docs, now => [
-      ...now.filter(one => one.path !== path),
-      ...now.filter(one => one.path === path),
-    ])
+    await update($, docs, now => [...now.filter(one => one.path !== path), doc])
     await turnTo($, path)
     await update($, turned, () => ({ ...FIRST, path }))
     seat = ''
@@ -635,14 +630,19 @@ const place = async ($: EngineInterface, path: string): Promise<string> => {
     isRefused = seat === 'refused'
     if (!isRefused) return ''
   } finally {
-    // Once handed over, a draft's comments cannot be told from the record's own.
-    if (!isRefused) await handOver($, from, path)
+    // A refused file pushes no other out, and its draft keeps its place and comments.
+    if (!isRefused) {
+      await handOver($, from, path)
+      await update($, docs, now =>
+        now.filter(one => one.path === path || one.path !== from).slice(-MAX_DOCS),
+      )
+    }
   }
 
-  // The pane goes back to what it held.
-  await update($, docs, () => list)
-  await update($, current, () => before)
-  await update($, turned, () => page)
+  const left = await update($, docs, now => now.filter(one => one.path !== path))
+  if ((await read($, current)) === path)
+    await turnTo($, (left.find(one => one.path === before) ?? left.at(-1))?.path ?? '')
+  await update($, turned, now => (now.path === path ? page : now))
 
   return `the pane cannot draw ${path}`
 }
@@ -666,7 +666,7 @@ const show = async ($: EngineInterface, path: string): Promise<string> => {
 const plain = (text: string): string =>
   text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase()
 
-const asQuote = (picked: string): string => picked.replace(/\s+/g, ' ')
+const asQuote = (picked: string): string => drawable(picked).replace(/\s+/g, ' ')
 
 // Is a selection made of the file's words, or of its marks where it has no words?
 // In a table they can come in another order.
@@ -737,9 +737,19 @@ export const register: Register = on => {
     const path = e.file_path
     if (/[\\/]\.spades[\\/]config$/.test(path)) await start($)
     if (heldAs(await read($, docs), path) === undefined) return ran
-    const { reason, from } = await load($, path)
-    if (reason === '') await handOver($, from, path)
-    else $.ui.log(`not refreshed: ${reason}`, { to: 'debug' })
+    const doc = await docAt($, path)
+    if (doc === undefined) {
+      $.ui.log(`not refreshed: could not read ${path}`, { to: 'debug' })
+
+      return ran
+    }
+    let from = path
+    await update($, docs, list => {
+      from = heldAs(list, path)?.path ?? path
+
+      return list.map(one => (one.path === from ? doc : one))
+    })
+    await handOver($, from, path)
 
     return ran
   })
@@ -960,7 +970,7 @@ export const register: Register = on => {
             placeholder="select text above first to quote it"
             submitLabel="add"
             onSubmit={async value => {
-              const text = value.trim()
+              const text = drawable(value).trim()
               if (text === '') return
               const selected = await $.ui.selection()
               const picked = selected?.text.trim() ?? ''
@@ -1008,7 +1018,7 @@ export const register: Register = on => {
                 reason = String(error)
               }
               await update($, notice, () =>
-                reason === undefined ? '' : `Not sent: ${reason}`,
+                reason === undefined ? '' : `Not sent: ${drawable(reason)}`,
               )
               if (reason !== undefined)
                 await update($, comments, later =>
