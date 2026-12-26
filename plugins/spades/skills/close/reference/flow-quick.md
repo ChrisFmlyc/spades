@@ -102,7 +102,7 @@ trace. Continue to Q5.
 2. **Leads** — follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work
    ships` in that worktree.
 3. **B3** with `chore(spades): ship <Q-id>`. One commit: the marker and each
-   Lead that step 2 closed.
+   Lead that step 2 changed.
 4. **B4** — push and open the bookkeeping PR. Its body uses the shared
    B4 shape: `## Summary` (the Quick item shipped, and any Lead closed with
    it), `## Linked artefacts` (the Q-id, its PR and merge SHA, each Lead, and

@@ -194,7 +194,7 @@ finalise."* ("MR" on GitLab).
 `status: shipped`, `updated: <today>`, with `- YYYY-MM-DD: Shipped
 (local-git). Branch: <name>. Commit: <sha>.` as its last audit line, `<sha>`
 being the item's commit. Follow `docs/FRAMEWORK.md § Leads handoff → When a
-Lead's work ships`, commit the marker and any Lead it closed through
+Lead's work ships`, commit the marker and any Lead it changed through
 `/repo:branch` with `chore(spades): ship <Q-id>`, push that commit as
 § Carry-Forward → Phase handoffs sets out, and print
 `✓ <Q-id> shipped. Commit: <sha>.` with its Lead lines. Single-phase; the item
