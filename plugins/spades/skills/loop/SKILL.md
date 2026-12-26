@@ -1,7 +1,7 @@
 ---
 name: loop
 description: Drives one existing Scope from Plan to closed-out — plan, approve, deliver, evaluate, ship, bot review, squash-merge, deploy, close — answering for the human at every step the AI can answer. On GitHub or GitLab it commits and pushes the Scope's branch, then opens and squash-merges its pull or merge request and the bookkeeping one into the default branch without a separate confirmation. Runs only on direct user invocation or delegation from a user-created goal or driver.
-version: 1.21.0
+version: 1.22.0
 ---
 
 # /spades:loop
@@ -194,6 +194,7 @@ indistinguishable and a human can take over at any boundary:
 | `evaluating`, hand-off line (`Awaiting human report on …` / `awaiting human execution`), no verdict after it | 5A — human verification pause |
 | `evaluating`, verdict PASS, no `Loop — evaluate sign-off` | 5B — record the sign-off, then 6 |
 | `evaluating`, PASS, sign-off recorded | 6 — Ship |
+| `shipping`, no `PR opened:` or `MR opened:` line | 6 — Ship |
 | `shipping`, `PR opened:` or `MR opened:`, no `Loop — bot review clean` | 7 — Bot review |
 | `shipping`, review clean, PR not `MERGED` | 8 — Merge |
 | `shipping`, PR `MERGED`, no `Loop — learning` line | 9 — Deploy gate → 10 — Learning gate |

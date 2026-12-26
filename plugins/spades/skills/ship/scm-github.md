@@ -47,11 +47,11 @@ For a new PR, invoke `/repo:pr` with a title and body covering the Scope's
 result, all participating Plan IDs, approval/evaluation evidence and relevant
 validation.
 
-Write the `/repo:pr` result to a body file, then create the PR with
-`open_review`:
+Write the `/repo:pr` result to a title file and a body file, then create
+the PR with `open_review`:
 
 ```bash
-gh pr create -R <gh-repo> --head <scope-branch> --base <default-branch> --title "<title>" --body-file <body-file>
+gh pr create -R <gh-repo> --head <scope-branch> --base <default-branch> --title "$(cat <title-file>)" --body-file <body-file>
 ```
 
 `<gh-repo>` is the repository behind `<configured-remote>`, read from its

@@ -8,6 +8,33 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.21.0] — 2026-12-26
+
+- **Minor**: A Lead closes when the work it was promoted to has shipped.
+  `/spades:close` closes it when it marks a Quick item shipped or rolls a Scope
+  up to `done`, whoever merged the work. Where no `/spades:close` run follows,
+  `/spades:quick` (local-git) and `/spades:ship` (a Scope that ends with a
+  local-git, artefact or action Plan) close it.
+- The Lead closes as `done`, with the PR and merge SHA, the commit or the
+  artefact as evidence and a note of any part that was left out. Its GitHub,
+  GitLab or Linear issue closes too, and its record goes in the same commit as
+  the finished work's. When an issue cannot be closed, the run still finishes
+  and prints the `/spades:leads --sync` command.
+- Quick with local-git, and Ship when it finishes a Scope, commit the finished
+  record on the work's own branch.
+- `/spades:quick` records a Lead's promotion in the item's own commit, so the
+  Lead is there to close when the item ships.
+- Rolling a Scope up counts every Plan on the default branch and in each
+  worktree, so a Plan that Close has already finished is never read as unfinished.
+- Ship settles the rollup question before it marks the Plan `shipped`, so a run
+  that stops at the question can be resumed. It takes an artefact's reference
+  from the request and asks only when the request has none.
+- PR, MR and issue titles and comments reach `gh` and `glab` from a file, so
+  backticks in them are posted as written. Closing a Lead's GitHub issue posts a
+  comment with the reason, as on GitLab.
+- Skills bumped: close 4.20.0, leads 3.7.0, loop 1.22.0, quick 2.11.0,
+  ship 3.10.0.
+
 ## [6.20.1] — 2026-12-26
 
 - **Patch**: Record the verified shipment of

@@ -50,12 +50,12 @@ For a new MR, invoke `/repo:pr` with a title and body covering the Scope's
 result, all participating Plan IDs, approval/evaluation evidence and
 relevant validation.
 
-Write the `/repo:pr` result to a body file, then create the MR with
-`open_review`:
+Write the `/repo:pr` result to a title file and a body file, then create
+the MR with `open_review`:
 
 ```bash
 glab mr create -R <repo-url> --head <repo-url> --source-branch <scope-branch> --target-branch <default-branch> \
-  --title "<title>" --description-file <body-file> --squash-before-merge --yes
+  --title "$(cat <title-file>)" --description-file <body-file> --squash-before-merge --yes
 ```
 
 `<repo-url>` is `https://<gitlab.host>/<gitlab.project>`. `glab mr

@@ -1,7 +1,7 @@
 ---
 name: close
 description: Closes a SPADES Plan, Scope, Project, Objective or Quick item. Finalises it as shipped, done, archived or complete, rejects a Plan, or abandons the rest, and records that on the default branch through a pull or merge request it commits, pushes and opens. Removes shipped work's local worktrees and branches through /repo:sync. Use when someone says "close this Plan", "close S-…", "complete this objective", "abandon this scope", "reject this plan", or that a Quick item's PR or MR closed unmerged.
-version: 4.19.0
+version: 4.20.0
 ---
 
 # /spades:close
@@ -191,9 +191,9 @@ proposed commit. Commit through `/repo:branch` with the flow's
 ### B4 — Open the bookkeeping PR
 
 Pass the draft title/body through `/repo:pr` and write its result to a
-body file. Push to the configured remote (with `scm: gitlab`, after
-checking it against `gitlab.host` and `gitlab.project`), then open the
-PR with `open_review(<bookkeeping-branch>, <default-branch>, <title>,
+title file and a body file. Push to the configured remote (with
+`scm: gitlab`, after checking it against `gitlab.host` and
+`gitlab.project`), then open the PR with `open_review(<bookkeeping-branch>, <default-branch>, <title-file>,
 <body-file>)`:
 
 ```bash
@@ -219,7 +219,7 @@ Probe the bookkeeping PR with `review_state` and read the state and
 merge SHA as `docs/FRAMEWORK.md § SCM Drivers` normalises them.
 
 - **`MERGED`** → capture the SHA; continue to B6.
-- **`OPEN`** → a driver that opened this PR and can merge it merges it
+- **`OPEN`** → under `/spades:loop`, the loop reviews and merges it
   here. Otherwise say so and exit cleanly; once the human merges it,
   re-run `/spades:close <id>`, which verifies the merge and finishes B6
   and B7.
@@ -230,9 +230,10 @@ merge SHA as `docs/FRAMEWORK.md § SCM Drivers` normalises them.
 
 ### B6 — Linear mirror (`backend: linear`)
 
-Runs after the bookkeeping commit is on `main`, so Linear never
-leads the audit trail. Each flow states its own transition and
-comment. With `backend: local` the file on `main` is the record.
+Moves the closed record's own issue once the bookkeeping commit is on
+`main`; a Lead's issue closes with the Lead (`docs/FRAMEWORK.md § Leads
+handoff → When a Lead's work ships`). Each flow states its own transition
+and comment. With `backend: local` the file on `main` is the record.
 
 ### B7 — Remove the shipped worktrees
 

@@ -1,7 +1,7 @@
 ---
 name: ship
 description: Ships the deliverable produced by an approved Plan after evaluation. Branches on `deliverable_type:` — code gets a GitHub PR or GitLab MR + review + merge; artefact gets a recorded reference (URL, path, doc ID); action gets evidence of completion. Use after `/spades:evaluate` has issued a PASS, when someone says "ship this", "release this", "merge it", or when a Plan is in status `evaluating` with a PASS verdict or in status `shipping`.
-version: 3.9.1
+version: 3.10.0
 ---
 
 # /spades:ship
@@ -121,11 +121,11 @@ markers.
 The deliverable is a tangible thing outside the repo: a document, a
 video, a dataset, a configuration landing somewhere else.
 
-1. Ask what kind of reference it is: **URL** /
-   **File path** / **Record in a system** (Confluence or Notion page
-   ID, S3 key, …).
-2. Capture the exact reference free-form. Check its shape: a
-   well-formed URL, an existing path, an identifiable record.
+1. Take the exact reference from the human's request, or ask for it: a
+   **URL**, a **file path** or a **record in a system** (Confluence or
+   Notion page ID, S3 key, …).
+2. Check its shape: a well-formed URL, an existing path, an
+   identifiable record.
 3. Verify reachability where possible — fetch a URL, stat a path.
    An unreachable artefact is surfaced, and the human decides whether
    to proceed.
@@ -160,9 +160,11 @@ Continue to Step 4.
 ## Step 4 — Finalise (single-phase paths)
 
 Reached from the local-git driver, from Branches B and C, and from a
-Step 1 resume whose shipment is already recorded. Set the
-Plan to `status: shipped`, `updated: <today>`, then apply the Scope
-rollup per `docs/FRAMEWORK.md § Scope status rollup`:
+Step 1 resume whose shipment is already recorded. The Plan's own status is
+the last edit, so a run that stops before it resumes here.
+
+Settle the Scope rollup per `docs/FRAMEWORK.md § Scope status rollup`, with
+this Plan counted as `shipped`. A Scope that already reads `done` is settled.
 
 - **Every sibling `shipped`** → Scope `status: done`; append
   `- YYYY-MM-DD: All plans shipped. Scope done.`
@@ -176,6 +178,14 @@ rollup per `docs/FRAMEWORK.md § Scope status rollup`:
   declined).`
 - **A sibling still in flight** → no rollup.
 
+With the Scope at `done`, follow `docs/FRAMEWORK.md § Leads handoff → When a
+Lead's work ships`.
+
+Then set the Plan to `status: shipped`, `updated: <today>`. With the Scope at
+`done`, go straight on to commit the finished records and any Lead that
+changed through `/repo:branch` with `chore(spades): record <scope_id> as
+done`, and push that commit as § Carry-Forward → Phase handoffs sets out.
+
 With `backend: linear`, move the sub-issue to Done, and the parent
 Issue to Done when the Scope rolls up to `done`.
 
@@ -188,6 +198,7 @@ Single-phase paths print:
 ✓ Plan shipped:   P-rag-pipeline-lookup-3HyD
 ✓ Scope:          S-add-ai-helper-bot (done — all plans shipped)
 ✓ Artefact:       https://docs.example.com/…  (or commit / evidence)
+<the Lead lines of Step 4>
 ✓ Status:         shipped
 
 Next:

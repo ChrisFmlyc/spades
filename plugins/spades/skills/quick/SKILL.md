@@ -1,7 +1,7 @@
 ---
 name: quick
 description: Delivers trivial work through the SPADES fast-track path — small fixes, one-line tweaks and docs typos that pass every fast-track gate criterion. Use when a requested change passes the gate, or when someone asks for "the SPADES quick path" or "a quick SPADES fix". Work that touches architecture, auth or schemas, breaks a public API, or needs more than one commit takes /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
-version: 2.10.0
+version: 2.11.0
 ---
 
 # /spades:quick
@@ -56,6 +56,11 @@ security-sensitive code"; when Step 3's diff review sends the item here,
 it is what that review left open. `/spades:scope` opens its reply to the
 human with it, as its § Hand-off from `/spades:quick` sets out.
 
+When the item comes from a Lead, the request names that Lead and the
+Scope is written for its promotion: once the Scope is confirmed,
+`/spades:leads --promote L-<id> S-<slug>` records the Scope as the
+Lead's target in place of the Quick item.
+
 Record in the Scope's context:
 
 - the Quick worktree path;
@@ -108,7 +113,9 @@ On resume, use the marker's recorded branch through `--resume` and resolve
 pre-existing uncommitted work before inclusion.
 
 Make the approved fix and marker in a single commit, following
-`docs/FRAMEWORK.md § Carry-Forward → Commit contents`.
+`docs/FRAMEWORK.md § Carry-Forward → Commit contents`. When the item comes
+from a Lead, run `/spades:leads --promote L-<id> <Q-id>` in this worktree
+first, so that commit carries the promotion.
 
 Nearby code stays as it is; tidying "while you're there" is a
 second concern. A defect you notice there goes to `/spades:leads`.
@@ -191,9 +198,14 @@ finalise."* ("MR" on GitLab).
 **`scm: local-git`** — push the branch when a remote is configured
 (`local_git.remote:`, default `origin`; a rejected push stops here, per
 `docs/FRAMEWORK.md § SCM Drivers → Pushing`), then write the marker at
-`status: shipped` with `- YYYY-MM-DD: Shipped (local-git). Branch:
-<name>. Commit: <sha>.` as its last audit line. Single-phase; there
-is nothing to close.
+`status: shipped`, `updated: <today>`, with `- YYYY-MM-DD: Shipped
+(local-git). Branch: <name>. Commit: <sha>.` as its last audit line, `<sha>`
+being the item's commit. Follow `docs/FRAMEWORK.md § Leads handoff → When a
+Lead's work ships`, commit the marker and any Lead it changed through
+`/repo:branch` with `chore(spades): ship <Q-id>`, push that commit as
+§ Carry-Forward → Phase handoffs sets out, and print
+`✓ <Q-id> shipped. Commit: <sha>.` with its Lead lines. Single-phase; the item
+has no `/spades:close` run.
 
 #### PR description (github, gitlab)
 

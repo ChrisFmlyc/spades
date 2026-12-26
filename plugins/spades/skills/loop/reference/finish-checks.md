@@ -448,6 +448,10 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
   Deploy        success <url>   |  not configured
   Close PR      #<m> merged        <short-sha>
   Scope         done — <n> plan(s) shipped
+  Leads         closed <L-id>[ — left out: <part>]
+                issue still open: <url> — <reason>
+                to close it: <what clears the reason>, then
+                /spades:leads --sync <L-id> in an up-to-date <branch that holds its record>
   Worktrees     removed <branch> (was <short-sha>)
                 kept <branch> — <reason>
                 not a leftover: <path> — <why>
@@ -457,7 +461,8 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
 ════════════════════════════════════════════════════════
 ```
 
-The `Worktrees` lines cover each branch removed and each one left or kept, as
+The `Leads` lines are left out when the Scope came from no Lead. The
+`Worktrees` lines cover each branch removed and each one left or kept, as
 that section's last step sets out. For a Scope that its step 1 does not count
 as shipped, the one line is `kept — waits for <what step 1 names>`. On GitLab the block reads `Ship MR` and
 `Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`.
