@@ -38,12 +38,11 @@ and the marker tells them when their copy went stale.
 
 # SPADES Framework — Agent Operating Rules
 
-These rules are mandatory for every AI agent working in this project,
-in any harness that reads `AGENTS.md`. They augment the other agent
-instructions in this file. Each rule's full contract is in the SPADES
-plugin: the skill named here, or `docs/FRAMEWORK.md` at the section
-cited. `docs/FRAMEWORK.md § The Six Phases` holds the operating
-principles.
+These rules bind every AI agent working in this project, in any harness
+that reads `AGENTS.md`. They augment the other agent instructions in
+this file. Each rule's full contract is in the SPADES plugin: the skill
+named here, or `docs/FRAMEWORK.md` at the section cited.
+`docs/FRAMEWORK.md § The Six Phases` holds the operating principles.
 
 ## The SPADES Loop
 
@@ -86,9 +85,9 @@ and keep the turn open until the answer arrives, so the final message
 comes after it: `AskUserQuestion` in Claude Code; in Codex,
 `request_user_input` when listed, otherwise `request_user_input_async`
 followed by `sleep` for up to a minute at a time; in any other harness,
-its own question tool. Where the harness has no question tool, put the
-question and its numbered options in the final message and end the
-turn; the human's next message is the answer.
+its own question tool. Where there is none, put the question and its
+numbered options in the final message and end the turn; the human's next
+message is the answer.
 
 ## Working Practice
 
@@ -150,18 +149,18 @@ operations and review-bot triage:
 | Clean up after a merge | `/repo:sync` |
 | Refuse to commit on `main` / `master` | `/repo:branch` |
 | Clear a PR's review-bot findings | `/codereview:loop` |
-| Fix one or more review findings | `/codereview:fix` |
+| Fix review findings | `/codereview:fix` |
 
 - Scope, Plan and Approve share one documentation worktree. The first
   `/spades:deliver` creates the Scope's delivery branch and worktree,
-  shared by its Plans; its code Plans share one delivery PR. Once
-  the close PR merges, Close removes them
-  (`docs/FRAMEWORK.md § Scope Worktrees`, § Freshness).
+  shared by its Plans; its code Plans share one delivery PR. Once a
+  shipped Scope's close PR merges, Close or the loop removes its branches
+  and worktrees where it safely can (`docs/FRAMEWORK.md § Scope
+  Worktrees`, § Freshness).
 - Pre-existing uncommitted changes, including staged changes and
-  deletions, require the human's inclusion decision before
-  incorporation. Before each commit, inspect the entire proposed commit
-  and preserve excluded staged/unstaged work (`docs/FRAMEWORK.md
-  § Carry-Forward of SPADES-Owned Artefacts`).
+  deletions, require the human's inclusion decision first. Before each
+  commit, inspect the whole commit and preserve excluded staged/unstaged
+  work (`docs/FRAMEWORK.md § Carry-Forward of SPADES-Owned Artefacts`).
 - Present only the active skill's review page (`docs/FRAMEWORK.md
   § Review-page ownership`).
 
