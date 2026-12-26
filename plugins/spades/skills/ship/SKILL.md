@@ -160,11 +160,11 @@ Continue to Step 4.
 ## Step 4 — Finalise (single-phase paths)
 
 Reached from the local-git driver, from Branches B and C, and from a
-Step 1 resume whose shipment is already recorded. Settle the Scope
-rollup first, with this Plan counted as `shipped`, so a run that stops at
-its question resumes here. Then set the Plan to `status: shipped`,
-`updated: <today>`. The rollup, per `docs/FRAMEWORK.md § Scope status
-rollup`:
+Step 1 resume whose shipment is already recorded. The Plan's own status is
+the last edit, so a run that stops before it resumes here.
+
+Settle the Scope rollup per `docs/FRAMEWORK.md § Scope status rollup`, with
+this Plan counted as `shipped`. A Scope that already reads `done` is settled.
 
 - **Every sibling `shipped`** → Scope `status: done`; append
   `- YYYY-MM-DD: All plans shipped. Scope done.`
@@ -179,9 +179,12 @@ rollup`:
 - **A sibling still in flight** → no rollup.
 
 With the Scope at `done`, follow `docs/FRAMEWORK.md § Leads handoff → When a
-Lead's work ships`, then commit the finished records and any Lead it changed
-through `/repo:branch` with `chore(spades): record <scope_id> as done`, and
-push that commit as § Carry-Forward → Phase handoffs sets out.
+Lead's work ships`.
+
+Then set the Plan to `status: shipped`, `updated: <today>`. With the Scope at
+`done`, go straight on to commit the finished records and any Lead that
+changed through `/repo:branch` with `chore(spades): record <scope_id> as
+done`, and push that commit as § Carry-Forward → Phase handoffs sets out.
 
 With `backend: linear`, move the sub-issue to Done, and the parent
 Issue to Done when the Scope rolls up to `done`.
