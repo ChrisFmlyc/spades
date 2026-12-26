@@ -92,22 +92,21 @@ trace. Continue to Q5.
 **After Q3.** Land the edit through the shared bookkeeping machinery:
 
 1. **B2** with the description *"ship <Q-id>"* and the preferred name
-   `chore/ship-<q-slug>`, where `<q-slug>` is the marker's ID without
-   the `Q-` prefix and the suffix, truncated to fit the branch-name limit.
-   Apply the Q3 edit to the marker in the returned worktree; it already carries
+   `chore/ship-<q-slug>`, where `<q-slug>` is the marker's slug without
+   the `Q-` prefix, truncated to fit the branch-name limit. Apply the
+   Q3 edit to the marker in the returned worktree; it already carries
    `status: shipping` and `pr_url` from the Quick PR. If a replacement
-   PR landed the work without the marker, copy the source marker, and the
-   source record of any Lead promoted to the item, into the worktree first,
-   then apply the edit.
-2. **Leads** — with the marker at `shipped`, follow `docs/FRAMEWORK.md
-   § Leads handoff → When a Lead's work ships` in that worktree.
-3. **B3** with `chore(spades): ship <Q-id>`. One commit: the marker, and each
-   Lead that step 2 changed.
+   PR landed the work without the marker, bring the source marker and the
+   promotion of the item's Lead into the worktree first, then apply the edit.
+2. **Leads** — follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work
+   ships` in that worktree.
+3. **B3** with `chore(spades): ship <Q-id>`. One commit: the marker and each
+   Lead that step 2 closed.
 4. **B4** — push and open the bookkeeping PR. Its body uses the shared
    B4 shape: `## Summary` (the Quick item shipped, and any Lead closed with
    it), `## Linked artefacts` (the Q-id, its PR and merge SHA, each Lead, and
-   the Linear issue if any), `## Files touched` (the marker and each changed
-   Lead), and the plain statement that the PR contains audit-trail changes.
+   the Linear issue if any), `## Files touched`, and the plain statement
+   that the PR contains audit-trail changes.
 5. **B5** — verify that PR merged. The re-run after a human merge is
    `/spades:close Q-<id>`.
 6. **B6** — the mirror below.
@@ -130,8 +129,8 @@ bookkeeping commit is on `main` for Q3):
   convention); comment *"Quick item dropped — PR closed without
   merging."*
 
-Confirm in one line: `✓ <Q-id> shipped. Merge: <merge-sha>. Bookkeeping:
+Confirm in one line: `✓ Q-<id> shipped. Merge: <merge-sha>. Bookkeeping:
 <bookkeeping-pr-url>.` followed by the Lead lines of step 2 and the worktree
 lines of **B7**, or
-`✓ <Q-id> dropped. Marker deleted from the checkout; the Quick branch keeps
+`✓ Q-<id> dropped. Marker deleted from the checkout; the Quick branch keeps
 the trace.`

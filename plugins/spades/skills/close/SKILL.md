@@ -73,8 +73,9 @@ so the already-presented page shows the terminal status.
   branch's name shows (`chore/close-…` a Plan pass, `chore/rollup-…` a Scope
   roll-up, `chore/ship-…` a Quick item) at its first step still to do. While
   the bookkeeping worktree holds the records uncommitted, that is the flow's
-  edit step: resume the worktree with `/repo:newbranch --resume <branch>`
-  and ask each question of that step whose answer the records do not hold.
+  edit step: resume the worktree with `/repo:newbranch --resume <branch>`,
+  where the edits this flow makes to the records count as this run's own, and
+  ask each question of that step whose answer the records do not hold.
   `find_review` on the bookkeeping branch gives its PR, and the records there
   hold what the confirmation prints.
 
@@ -173,9 +174,9 @@ source worktree's files and index.
 
 When the flow finalises shipped work (a Plan pass, a Scope roll-up or a
 shipped Quick item), two of its edits go on the Scope or the Quick marker: this
-branch added to `bookkeeping_branches:`, and, when files were just
-transferred, the carry-over line for them (`docs/FRAMEWORK.md § Carry-Forward →
-The carry-over line`). B7 reads both.
+branch added to `bookkeeping_branches:`, and the carry-over line
+(`docs/FRAMEWORK.md § Carry-Forward → The carry-over line`) for the files just
+transferred. B7 reads both.
 
 On resume, locate the existing bookkeeping PR/branch for the same target
 and call `/repo:newbranch --resume <branch>` to use the recorded worktree.
@@ -209,7 +210,7 @@ that the PR contains audit-trail changes and any approved transferred records.
 
 ```
 ○ Bookkeeping PR opened: <bookkeeping-pr-url>        # "MR" on GitLab
-○ Merge it on <GitHub|GitLab> — squash recommended — then return here.   # when the person merges it (B5)
+○ Merge it on <GitHub|GitLab> — squash recommended — then return here.
 ```
 
 ### B5 — Verify the bookkeeping PR merged
@@ -231,7 +232,7 @@ merge SHA as `docs/FRAMEWORK.md § SCM Drivers` normalises them.
 
 Runs after the bookkeeping commit is on `main`, so Linear never
 leads the audit trail. Each flow states its own transition and
-comment. A Lead's own issue is closed with the Lead, ahead of this step
+comment. A Lead's own issue closes earlier, with the Lead
 (`docs/FRAMEWORK.md § Leads handoff → When a Lead's work ships`). With
 `backend: local` the file on `main` is the record.
 

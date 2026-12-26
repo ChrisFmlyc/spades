@@ -163,8 +163,9 @@ gives. Dispatch the workers in one wave per § Sub-agent Dispatch. Supply each w
 record, its resolved target, the context key and external-write
 authorization. Group a Lead's pending changes into one operation per mirror
 and inspect the current issue before writing. A saved `github_issue:`,
-`gitlab_issue:` or `linear_issue_id:` identifies the mirror; otherwise
-search the target for the full Lead ID (on GitHub and GitLab, issue
+`gitlab_issue:` or `linear_issue_id:` identifies the mirror when that issue
+names the full Lead ID, and is a reconciliation conflict when it does not;
+otherwise search the target for the full Lead ID (on GitHub and GitLab, issue
 titles in every state, through `find_issue`) and inspect
 plausible legacy title/body matches before creating an issue. Reuse a
 single verified identity match, including after a lost create response;
@@ -173,7 +174,7 @@ ambiguous matches return a reconciliation conflict.
 New mirrors are titled `<Lead ID> — <title>`, carry the public-safe body
 and are labelled `spades:lead` and `<type>`, so a `bug` Lead is filed
 under `bug` and a `feature` Lead under `feature`. A Linear issue also takes
-the team's triage/backlog state. A `security` body states the affected
+the team's triage/backlog state. A `security` body or comment states the affected
 area and the consequence and cites the evidence by reference, leaving
 reproduction steps, secrets and exploit detail in the local record.
 Apply the recorded promotion or closure in that same operation when the
@@ -208,7 +209,7 @@ views; they report reconciliation needs for a later management operation.
 |---|---|
 | `--show L-<id>` | Show the record: its `.md` in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) in CLI mode, or in the chat in HTML mode and when it is not shown. The chat gets its source worktree and current publication/mirror evidence. |
 | `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 6 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
-| `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. On each mirror, comment with the reason and that evidence, then close it: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue as closed, the Linear issue in the team's appropriate terminal state. |
+| `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. On each mirror, comment with the reason and a public-safe summary of that evidence, then close it: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue as closed, the Linear issue in the team's appropriate terminal state. |
 | `--sync L-<id>` | Read the local record and each configured mirror, then complete pending mirror operations, creating a missing mirror, for the recorded decision. Verify the result and append reconciliation evidence. |
 
 Write related local fields together and read them back before mirroring.
@@ -265,10 +266,10 @@ the result.
    returns the Scope ID and the human's loop choice to this step.
 6. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
    confirmed, run `--promote L-<id> <work-id>`, split by route:
-   - **Quick target:** finish the local promotion as soon as the item has
-     its ID and worktree — set `status: promoted` and `promoted_to:`, append
-     the `## History` line naming the target and the invoking skill — so it
-     ships in that item's commit; update the mirrors at once.
+   - **Quick target:** finish the local promotion at once in the Quick
+     worktree — set `status: promoted` and `promoted_to:`, append the
+     `## History` line naming the target and the invoking skill — so it
+     ships in that item's PR; update the mirrors at once.
    - **Scope target:** update the mirrors at once (the promotion comment
      naming the Scope, `spades:lead` removed) and record the local write
      as pending: note it in the receipt and append an audit line on the
@@ -289,12 +290,11 @@ ownership from the linked work records or the user's decision; an unresolved
 owner returns target pending. Document changes follow the owner's approved
 Plan or Quick workflow, including its evaluation and shipment requirements.
 
-When a promoted Lead's work ships, the skill that finishes that work asks the
-person whether to close the Lead and hands the answer over
-(`docs/FRAMEWORK.md § Leads handoff → When a Lead's work ships`). To close a
-promoted Lead as `done`, use the authorised closure decision and record the
-owner's shipment evidence together with the result that addresses the
-discovery. For a document, cite its delivered revision or published
+A promoted Lead closes as `done` when its work ships, by the skill that
+finishes that work (`docs/FRAMEWORK.md § Leads handoff → When a Lead's work
+ships`). To close one at any other time, use the authorised closure decision
+and record the owner's shipment evidence together with the result that addresses
+the discovery. For a document, cite its delivered revision or published
 reference and the section that addresses the Lead. Apply the same local
 closure and mirror verification procedure as `--close`.
 

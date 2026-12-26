@@ -448,10 +448,8 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
   Deploy        success <url>   |  not configured
   Close PR      #<m> merged        <short-sha>
   Scope         done — <n> plan(s) shipped
-  Leads         closed <L-id>, <L-id>
-                kept <L-id>, still promoted
-                issue still open: <url> — <reason>. Once that is put right, run
-                /spades:leads --sync <L-id> in an up-to-date <default branch>
+  Leads         closed <L-id>[ — left out: <part>]
+                issue still open: <url> — <reason>, then /spades:leads --sync <L-id>
   Worktrees     removed <branch> (was <short-sha>)
                 kept <branch> — <reason>
                 not a leftover: <path> — <why>
@@ -461,14 +459,14 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
 ════════════════════════════════════════════════════════
 ```
 
-The `Leads` lines give what became of each Lead the Scope came from, and are
-left out when there was none. The `Worktrees` lines cover each branch removed
-and each one left or kept, as that section's last step sets out. For a Scope
-that its step 1 does not count as shipped, the one line is `kept — waits for
-<what step 1 names>`. On GitLab the block reads `Ship MR` and `Close MR` with
-`!<iid>` references, and `GitLab` in place of `GitHub`. Where assertion 2
-counted approved bot statuses as green, the `GitLab` line ends `checks green
-except <status> by <bot>; … (failed bot status you approved merging over)`.
+The `Leads` lines are left out when the Scope came from no Lead. The
+`Worktrees` lines cover each branch removed and each one left or kept, as
+that section's last step sets out. For a Scope that its step 1 does not count
+as shipped, the one line is `kept — waits for <what step 1 names>`. On GitLab the block reads `Ship MR` and
+`Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`.
+Where assertion 2 counted approved bot statuses as green, the `GitLab` line
+ends `checks green except <status> by <bot>; … (failed bot status you
+approved merging over)`.
 
 ### 1. Ship PR squash-merged
 

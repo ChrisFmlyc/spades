@@ -10,30 +10,23 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 
 ## [6.21.0] — 2026-12-26
 
-- **Minor**: SPADES asks whether to close a Lead once the work it was promoted
-  to has shipped. `/spades:close` asks "Merged. Should I close the Lead?" when
-  it marks a Quick item shipped or rolls a Scope up to `done`. Where no
-  `/spades:close` run follows, `/spades:quick` (local-git) and `/spades:ship` (a
-  Scope that ends with a local-git, artefact or action Plan) ask "Shipped.
-  Should I close the Lead?". The question names any part of the Lead that did
-  not ship. Several Leads make one question that picks which to close, and work
-  that came from no Lead raises none.
-- A yes closes the Lead as `done` with the PR and merge SHA (or the commit or
-  artefact) as evidence, closes its GitHub, GitLab or Linear issue, and puts
-  the Lead's record in the same commit as the finished work's. A no leaves it
-  `promoted`. The answer is recorded, so a close that stopped partway does not
-  ask twice. When an issue cannot be closed, the close still finishes and
-  prints the `/spades:leads --sync` command.
-- `/spades:loop` leaves the question to the person: it pauses once the work has
-  shipped and before it opens the bookkeeping PR, then continues with the
-  answer. It also resumes a Plan at `shipping` that has no PR yet at Ship.
+- **Minor**: A Lead closes when the work it was promoted to has shipped.
+  `/spades:close` closes it when it marks a Quick item shipped or rolls a Scope
+  up to `done`, whoever merged the work. Where no `/spades:close` run follows,
+  `/spades:quick` (local-git) and `/spades:ship` (a Scope that ends with a
+  local-git, artefact or action Plan) close it.
+- The Lead closes as `done`, with the PR and merge SHA, the commit or the
+  artefact as evidence and a note of any part that was left out. Its GitHub,
+  GitLab or Linear issue closes too, and its record goes in the same commit as
+  the finished work's. When an issue cannot be closed, the run still finishes
+  and prints the `/spades:leads --sync` command.
 - Quick with local-git, and Ship when it finishes a Scope, commit the finished
-  record on the work's own branch. Ship asks before it finishes a Scope whose
-  acceptance criteria are not all covered, as Close does.
-- Closing a Lead's GitHub issue posts a comment with the reason, as on GitLab.
-- The status and audit lines that a SPADES skill left uncommitted on the work's
-  own records in an earlier run count as part of the work, so the next run
-  carries them without asking.
+  record on the work's own branch.
+- Rolling a Scope up counts every Plan on the default branch and in each
+  worktree, so a Plan that Close has already finished is never read as unfinished.
+- Issue titles and comments reach `gh` and `glab` from a file, so backticks in a
+  Lead's text are posted as written. Closing a Lead's GitHub issue posts a
+  comment with the reason, as on GitLab.
 - Skills bumped: close 4.20.0, leads 3.7.0, loop 1.22.0, quick 2.11.0,
   ship 3.10.0.
 

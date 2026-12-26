@@ -43,10 +43,6 @@ delivery is not a learning.
 - **Nothing to carry** → append `Loop — learning declined: <one
   line>.`
 
-An artefact or action Plan has no bookkeeping PR to carry these. When Ship has
-committed its finished Scope, commit the learning and the line on the same
-branch, per `docs/FRAMEWORK.md § Carry-Forward → Commit contents`.
-
 ## Stage 11 — Close
 
 Invoke **`/spades:close P-<plan-id>`**, pick *Pass*, and pass it the
@@ -57,17 +53,6 @@ applies those changes to its fresh records, writes `shipped` and the
 `Shipped` marker for all participating code Plans, rolls up terminal
 siblings, and opens one bookkeeping PR. A mixed-terminal rollup
 acknowledgement is a human decision — pause there.
-
-**A Lead behind the Scope** is Pause 29. When Close reaches its question about
-closing the Lead (`docs/FRAMEWORK.md § Leads handoff → When a Lead's work
-ships`), pause before anything is committed: the shipped records are written in
-the bookkeeping worktree and no bookkeeping PR is open. The block carries the
-question with its opening word, each Lead's ID and title, what is missing from
-it, the options and which one is recommended. Take the human's reply back to
-`/spades:close P-<plan-id>`, which continues at that question. Ship asks the
-same question at Stage 6 for a Scope that ends with an artefact or action
-Plan, and `/spades:ship P-<plan-id>` continues from the reply. Without a
-Lead to ask about there is no such pause.
 
 Close then reaches **B5**, which probes the bookkeeping PR. It isn't
 merged yet; that is Stages 12–13.
@@ -96,8 +81,7 @@ that record each time it derives the stage:
   `git show <remote>/<default-branch>:./.spades/plans/<plan_id>.md`
   and check for `status: shipped` and its `Shipped (github)` or
   `Shipped (gitlab)` line. While the default branch lacks them, the
-  bookkeeping PR has not merged: return to Stages 12–13, or to Stage 11 when
-  Close has yet to open that PR.
+  bookkeeping PR has not merged: return to Stages 12–13.
 - **Artefact or action Plan** — in the Scope's delivery worktree, where
   `/spades:ship` wrote `status: shipped` and its `Shipped (artefact)` or
   `Shipped (action)` line.

@@ -64,10 +64,8 @@ Write the line for the configured `scm:`.
 
 ### P3.2 — Scope rollup
 
-List the Scope's Plans from the bookkeeping worktree: every
-`.spades/plans/P-*.md` whose `scope:` is this Scope. Count the verified PR's
-participating Plans as `shipped`, and classify each Plan on the list as
-`shipped`, `rejected`, or in flight.
+List and classify the Scope's Plans as `docs/FRAMEWORK.md § Scope status
+rollup` sets out, counting the verified PR's participating Plans as `shipped`.
 
 | Situation | Action |
 |---|---|
@@ -119,8 +117,8 @@ Scope outside a strategy is a valid Scope.
 
 ### P3.4 — Leads
 
-When this run has set the Scope to `done`, follow `docs/FRAMEWORK.md § Leads
-handoff → When a Lead's work ships` in the bookkeeping worktree.
+With the Scope at `done`, follow `docs/FRAMEWORK.md § Leads handoff → When a
+Lead's work ships` in the bookkeeping worktree.
 
 ## P4 — Commit, PR, merge, mirror, worktrees
 
@@ -136,8 +134,8 @@ Scope <scope_id> rolled up to `done`.   # only when rolled up
 Lead <L-id> closed as done.             # one line per Lead closed
 ```
 
-Then **B4** (body lists the Plan, Scope, each Lead closed, ship PR, merge
-SHA, merged-by, files touched), **B5**, and **B6** with:
+Then **B4** (body lists the Plan, Scope, each Lead closed, ship PR,
+merge SHA, merged-by, files touched), **B5**, and **B6** with:
 
 - Each participating Plan sub-issue → Done.
 - Parent Issue → Done when P3.2 rolls the Scope up to `done`. With an
@@ -159,7 +157,7 @@ Then **B7**.
 ✓ Scope:                 <scope_id> (done — <n> shipped[, <m> rejected])   # when rolled up
 ✓ Outcome:               O-<slug> — <title>  (or: none)          # when rolled up
 ✓ Linear mirror:         sub-issue Done[, parent Issue Done[, labelled outcome/O-<slug>]]   # backend: linear; parent when rolled up
-<the Lead lines of P3.4>                                         # when P3.4 found a Lead
+<the Lead lines of P3.4>
 <the worktree lines of B7>
 ✓ Status:                shipped
 

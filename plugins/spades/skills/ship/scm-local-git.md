@@ -55,9 +55,8 @@ Append to the Plan's audit trail:
   Pushed to: <remote>/<branch>.    # only when pushed
 ```
 
-Return to `/spades:ship` Step 4, which rolls the Scope up and sets
-`status: shipped`. When it commits a finished Scope, push that commit with the
-command in § 3 if the first push went out.
+Return to `/spades:ship` Step 4, which sets `status: shipped` and
+runs the Scope rollup.
 
 ## Edge cases
 

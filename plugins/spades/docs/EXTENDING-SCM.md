@@ -223,7 +223,7 @@ checked against the others in the same PR (the repo-root `AGENTS.md`,
 | Evaluate | `skills/evaluate/SKILL.md` | the shipped-state check |
 | Loop | `skills/loop/SKILL.md`, `skills/loop/reference/*.md` | a section per review host; local-git doesn't run the loop |
 | Leads | `skills/leads/SKILL.md` | an issue mirror per host with issues |
-| Closing a Lead when its work ships | `docs/FRAMEWORK.md § Leads handoff → When a Lead's work ships`, called by Close, Quick and Ship | who asks: Close with a review host, Quick and Ship with local-git |
+| Closing a Lead when its work ships | `docs/FRAMEWORK.md § Leads handoff → When a Lead's work ships` | who closes it: Close with a review host, Quick and Ship with local-git, and Ship on any host for a Scope that ends with an artefact or action Plan |
 | Branch, PR, review bots | the `repo` and `codereview` plugins | a GitHub and a GitLab path in each skill |
 
 Read the row for the flow you changed and open each driver's part.

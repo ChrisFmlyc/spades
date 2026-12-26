@@ -108,9 +108,7 @@ On resume, use the marker's recorded branch through `--resume` and resolve
 pre-existing uncommitted work before inclusion.
 
 Make the approved fix and marker in a single commit, following
-`docs/FRAMEWORK.md § Carry-Forward → Commit contents`. For an item promoted
-from a Lead, that commit also holds the promotion `/spades:leads` wrote in
-this worktree.
+`docs/FRAMEWORK.md § Carry-Forward → Commit contents`.
 
 Nearby code stays as it is; tidying "while you're there" is a
 second concern. A defect you notice there goes to `/spades:leads`.
@@ -192,20 +190,13 @@ finalise."* ("MR" on GitLab).
 
 **`scm: local-git`** — push the branch when a remote is configured
 (`local_git.remote:`, default `origin`; a rejected push stops here, per
-`docs/FRAMEWORK.md § SCM Drivers → Pushing`). Then:
-
-1. Write the marker at `status: shipped`, `updated: <today>`, with the audit
-   line `- YYYY-MM-DD: Shipped (local-git). Branch: <name>. Commit: <sha>.`,
-   where `<sha>` is the item's commit.
-2. Follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work ships` for
-   the item.
-3. Commit the marker and each Lead that changed through `/repo:branch` with
-   `chore(spades): ship <Q-id>`, and push that commit when the first push went
-   out.
-4. Print `✓ <Q-id> shipped. Commit: <sha>.`, with the same `<sha>`, and the
-   Lead lines of step 2.
-
-The item is finished here; it has no `/spades:close` run.
+`docs/FRAMEWORK.md § SCM Drivers → Pushing`), then write the marker at
+`status: shipped` with `- YYYY-MM-DD: Shipped (local-git). Branch:
+<name>. Commit: <sha>.` as its last audit line, `<sha>` being the item's
+commit. Follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work
+ships`, commit the marker and any Lead it closed through `/repo:branch` with
+`chore(spades): ship <Q-id>` (§ Carry-Forward → Phase handoffs), and print
+its Lead lines. Single-phase; the item has no `/spades:close` run.
 
 #### PR description (github, gitlab)
 
