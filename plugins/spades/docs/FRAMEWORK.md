@@ -1948,7 +1948,9 @@ files may be behind. When the fetch fails, remove nothing and say so.
    `--remove`. Releases of the `repo` plugin before 0.13.0 have no such mode
    and would reset the current branch instead: follow none of that text. Then,
    or when `/repo:sync` is not installed, go to step 6 with every file as it
-   was and every branch kept, the reason being what `repo` needs.
+   was and every branch kept. The reason is that `repo` 0.13.0 or later is
+   needed; give the harness's command for it, in Claude Code `/plugin update
+   repo@ai-skills` (`/plugin install` when missing) and `/reload-plugins`.
 5. **Save, clear, then follow the skill.** Before its script runs, in each of
    those branches' worktrees:
    - Copy the ignored files under `.spades/learnings/private/` and
@@ -1970,8 +1972,8 @@ files may be behind. When the fetch fails, remove nothing and say so.
 6. **Pass on the answer** in the caller's own lines, which stand in for
    `/repo:sync`'s closing list: each branch removed with the commit it was at,
    the files saved to the main checkout, and each branch kept with its reason
-   word for word. For a worktree kept over uncommitted files, say which of them
-   is not a leftover. The work stays closed whatever the answer. A kept branch
+   word for word. A branch that was already gone needs no line. For a worktree
+   kept over uncommitted files, say which of them is not a leftover. The work stays closed whatever the answer. A kept branch
    is the person's to deal with, so make no second call and change nothing to
    get past the reason. End with what would clear it, and with
    `/spades:close <id>` as the command that tries again after that.
