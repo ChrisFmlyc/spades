@@ -341,9 +341,11 @@ Dispatched in Step 7's wave per `docs/FRAMEWORK.md § worker-html-*`:
 - `template_path`: `${CLAUDE_PLUGIN_ROOT}/skills/scope/template.html`
 - `output_path`: `.spades/scopes/S-<description-slug>.html`
 - `frontmatter`: `{ id, title, status, project, type, priority,
-  origin, branch, created, updated }`, plus `base_commit` when established,
-  also embedded verbatim in `<script id="spades-frontmatter">`. Omit the
-  template's `base_commit:` line when that field is absent.
+  origin, branch, created, updated }`, plus each of `base_commit`,
+  `documentation_branch` and `bookkeeping_branches` the Scope has, also
+  embedded verbatim in `<script id="spades-frontmatter">`. Supply
+  `bookkeeping_branches` as a one-line YAML list, `[<branch>, <branch>]`.
+  Omit the template's line for each of the three the Scope lacks.
 - `criteria_count` *(scalar)*: number of acceptance criteria
 - `blocks`:
   - `acceptance-items` — one per criterion. Fields: `text, checked`.
