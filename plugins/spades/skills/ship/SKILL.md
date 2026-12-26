@@ -180,8 +180,8 @@ rollup`:
 
 With the Scope at `done`, follow `docs/FRAMEWORK.md § Leads handoff → When a
 Lead's work ships`, then commit the finished records and any Lead it closed
-through `/repo:branch` with `chore(spades): record <scope_id> as done`
-(§ Carry-Forward → Phase handoffs).
+through `/repo:branch` with `chore(spades): record <scope_id> as done`, and
+push that commit as § Carry-Forward → Phase handoffs sets out.
 
 With `backend: linear`, move the sub-issue to Done, and the parent
 Issue to Done when the Scope rolls up to `done`.
