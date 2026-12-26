@@ -1991,7 +1991,10 @@ files may be behind. When the fetch fails, remove nothing and say so.
        has no other change staged: no deletion, and no version (`git rev-parse
        :./<path>`) whose hash is neither that one nor its committed version's
        (`git rev-parse HEAD:./<path>`)
-     - the `.html` page beside such a file
+     - the `.html` page beside such a file, when it is SPADES's render of that
+       file: everything in it, and in any version staged for it, comes from the
+       file, from the page's template, or from what a render adds itself (the
+       date, the plugin version, a Scope's list of Plans)
      - an untracked scratch file under `.spades/.tmp/` (step 3)
 
      When every listed file is a leftover, return each one to its committed
