@@ -431,10 +431,10 @@ with the deliverable types it shipped — `n/a (artefact)`,
 only that no PR or MR is left open, and reads `n/a` the same way when
 no Plan in the Scope opened one.
 
-An unmet assertion is Pause 27. On GitLab, a failed bot status that no
-approval covers (§ Failed pipeline) is Pause 28 instead: the MR is merged, so
-it asks only whether the human accepts that status on the merge commit, and the answer
-counts as the approval. When all four hold, follow
+An unmet assertion is Pause 27. On GitLab, a failed bot status that the
+human has yet to approve (§ Failed pipeline) is Pause 28 instead: the MR is
+merged, so it asks only whether the human accepts that status on the merge
+commit, and the answer counts as the approval. When all four hold, follow
 `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` for the
 Scope, which makes the run's one `/repo:sync --remove` call, then print:
 

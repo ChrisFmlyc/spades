@@ -33,12 +33,12 @@ Format`:
 ## Hand-off from `/spades:quick`
 
 An argument that carries a line reading `Fast-track gate failed:
-<reason>`, or gives that reason in other words, is a hand-off from
-`/spades:quick`. The rest of the argument
-is the description, and the work takes the full loop for that reason,
-so Step 1 continues with this skill. Open the first reply to the human
-with the sentence below, whether that reply is a Pre-Flight stop, a
-question or the draft:
+<reason>`, or says in other words that `/spades:quick` handed the work
+over and why, is a hand-off from `/spades:quick`. The rest of the
+argument is the description, and the work takes the full loop for that
+reason, so Step 1 continues with this skill. Open the first reply to the
+human with the sentence below, whether that reply is a Pre-Flight stop,
+a question or the draft:
 
 > This doesn't fit the fast-track gate because <reason>, so it takes
 > the full loop through `/spades:scope`.

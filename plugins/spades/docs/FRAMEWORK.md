@@ -1982,11 +1982,10 @@ files may be behind. When the fetch fails, remove nothing and say so.
    - Clear SPADES's own leftovers. `git status --porcelain
      --untracked-files=all` lists what is uncommitted, and a listed file is a
      leftover when it is one of these:
-     - a record or learning that the default branch has, whose
-       `git hash-object` equals the hash for it in the latest carry-over line
-       from this branch, on its Scope or Quick marker (§ Carry-Forward → The
-       carry-over line)
-     - the `.html` page beside such a record
+     - a file that the default branch has, whose `git hash-object` equals the
+       hash for it in the latest carry-over line from this branch, on the
+       Scope or Quick marker (§ Carry-Forward → The carry-over line)
+     - the `.html` page beside such a file
      - an untracked scratch file under `.spades/.tmp/` (step 3)
 
      When every listed file is a leftover, delete the untracked ones and

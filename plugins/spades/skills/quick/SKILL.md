@@ -45,8 +45,8 @@ gate.
 
 Recheck the gate as the fix develops. When any criterion fails, stop
 with the work uncommitted and invoke `/spades:scope`. Its argument is
-the request, then this line, with the words before the colon as they
-are here, because `/spades:scope` knows the hand-off by them:
+the request, then this line, with the words before the colon exactly as
+they are here:
 
 > Fast-track gate failed: <reason>
 

@@ -69,14 +69,15 @@ so the already-presented page shows the terminal status.
   `bookkeeping_branches:`; and a branch that record names still exists
   locally, taking names as step 2 of
   `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.
-  Skip Steps 1 to 4, run **B1**, and continue the flow that made the close-out
-  (a Plan pass when its commit closes a Plan) at its first step still to do.
-  While the bookkeeping worktree holds the records uncommitted, that is the
-  flow's edit step: resume the worktree with `/repo:newbranch
-  --resume <branch>`, where the edits this flow makes to the records count as
-  this run's own, and ask each question of that step whose answer the records
-  do not hold. `find_review` on the bookkeeping branch gives its PR,
-  and the records there hold what the confirmation prints.
+  Skip Steps 1 to 4, run **B1**, and continue the flow that the bookkeeping
+  branch's name shows (`chore/close-…` a Plan pass, `chore/rollup-…` a Scope
+  roll-up, `chore/ship-…` a Quick item) at its first step still to do. While
+  the bookkeeping worktree holds the records uncommitted, that is the flow's
+  edit step: resume the worktree with `/repo:newbranch --resume <branch>`,
+  where the edits this flow makes to the records count as this run's own, and
+  ask each question of that step whose answer the records do not hold.
+  `find_review` on the bookkeeping branch gives its PR, and the records there
+  hold what the confirmation prints.
 
 **Step 1 — Show the target.** Read `review_format:` from `.spades/config`.
 With `cli`, the default, call the `show` tool of the CLI review pane
