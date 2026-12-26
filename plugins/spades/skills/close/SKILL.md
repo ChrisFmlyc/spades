@@ -63,13 +63,14 @@ so the already-presented page shows the terminal status.
   *Project* (`active`).
 - **Ambiguous phrase** — offer the best one to three candidates.
 - A Quick item skips Step 2: its action is unambiguous.
-- **A close-out under way** — `bookkeeping_branches:` on the target's Scope
-  or on the Quick marker, read in any worktree or on the default branch,
-  lists a branch that exists locally and holds the target at `shipped` or
-  `done`. Skip Steps 1 to 4 and continue that flow in that branch's worktree
-  at the first of B3 to B7 still to do, resuming it through `/repo:newbranch
-  --resume <branch>` for B3 and B4. `find_review` on the branch gives its PR,
-  and the records there hold what the confirmation prints.
+- **A close-out with steps left** — the target reads `shipped` or `done` in
+  the latest copy of its record, on the default branch or in a bookkeeping
+  worktree; its Scope or Quick marker there has `bookkeeping_branches:`; and a
+  branch that record names still exists locally. Skip Steps 1 to 4 and
+  continue that flow at the first of B3 to B7 still to do, through
+  `/repo:newbranch --resume <branch>` for B3 and B4. `find_review` on the
+  bookkeeping branch gives its PR, and the records there hold what the
+  confirmation prints.
 
 **Step 1 — Show the target.** Read `review_format:` from `.spades/config`.
 With `cli`, the default, call the `show` tool of the CLI review pane
@@ -78,8 +79,8 @@ opens Step 2: `Shown`, and the human reads the target beside the question;
 `Not shown`, and the target's text goes in the message above the question.
 
 **Step 2 — Ask what kind of close**, once Step 1's answer is in. Options
-depend on the target's `status:`. The rows that abort are for a target with no
-close-out under way.
+depend on the target's `status:`. The rows that abort are for a target whose
+close-out has no steps left.
 
 | Plan status | Menu |
 |---|---|
@@ -234,12 +235,13 @@ for that Scope or Quick item, and put the result in the confirmation:
 
 ```
 ✓ Worktrees removed:     <branch> (was <short-sha>), <branch> (was <short-sha>)
+✓ Files saved:           <path>, <path> → the main checkout
 ○ Worktree kept:         <branch> — <reason>      # one line per branch left or kept
-                         after that: /repo:sync --remove <branch>
 ○ Worktree kept:         no `<field>:` recorded on <id>, so one may remain
-○ Worktrees kept:        <scope-id> waits for <plan-id> (<status>)   # not shipped yet: this line alone
+○ To remove it:          <what clears the reason>, then /spades:close <id>
 ```
 
-Print the lines that apply. In a `/spades:loop` run the loop does this step at
-its Stage 15, so Close skips the step and its lines. Every other route ends at
-B6 and keeps its worktrees.
+Print the lines that apply. While the work has not shipped, the one line is
+`○ Worktrees kept: <scope-id> waits for <plan-id> (<status>)`. In a
+`/spades:loop` run the loop does this step at its Stage 15, so Close skips the
+step and its lines. Every other route ends at B6 and keeps its worktrees.

@@ -1937,7 +1937,8 @@ files may be behind. When the fetch fails, remove nothing and say so.
    worktree, and leave the branch out, naming the file and the reason, when:
    - a file under `.spades/learnings/private/` or `.spades/reviews/` cannot go
      to the same path in the main checkout, because git does not ignore that
-     path there or a different file has it
+     path there or a different file has it. When the default branch already
+     ignores the path, updating the main checkout is what clears this.
    - `.spades/.tmp/` holds the draft of a record (`<id>.md`, or a learning's
      dated name) that the default branch lacks. Anything else there, such as a
      review's diff or an approval's `-checks.md`, is scratch.
@@ -1946,9 +1947,8 @@ files may be behind. When the fetch fails, remove nothing and say so.
    none left, make no call. Check that the text it loaded describes
    `--remove`. Releases of the `repo` plugin before 0.13.0 have no such mode
    and would reset the current branch instead: follow none of that text. Then,
-   or when `/repo:sync` is not installed, end here with every file as it was.
-   Say what `repo` needs, name the branches left, and say that running
-   `/spades:close <id>` once that is done removes them.
+   or when `/repo:sync` is not installed, go to step 6 with every file as it
+   was and every branch kept, the reason being what `repo` needs.
 5. **Save, clear, then follow the skill.** Before its script runs, in each of
    those branches' worktrees:
    - Copy the ignored files under `.spades/learnings/private/` and
@@ -1969,12 +1969,12 @@ files may be behind. When the fetch fails, remove nothing and say so.
      gives the reason.
 6. **Pass on the answer** in the caller's own lines, which stand in for
    `/repo:sync`'s closing list: each branch removed with the commit it was at,
-   and each one kept with the reason word for word. Beside a worktree kept for
-   uncommitted files, name the ones step 5 could not account for. A kept
-   branch is the person's to deal with, so make no second call and change
-   nothing to get past the reason. Give them the command for afterwards,
-   `/repo:sync --remove <branch>`, and for a branch step 3 left out, say that
-   it deletes the named file. The work stays closed whatever the answer.
+   the files saved to the main checkout, and each branch kept with its reason
+   word for word. For a worktree kept over uncommitted files, say which of them
+   is not a leftover. The work stays closed whatever the answer. A kept branch
+   is the person's to deal with, so make no second call and change nothing to
+   get past the reason. End with what would clear it, and with
+   `/spades:close <id>` as the command that tries again after that.
 
 ---
 

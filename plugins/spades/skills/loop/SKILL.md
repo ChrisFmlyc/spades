@@ -469,9 +469,8 @@ The authorisation in § Who may invoke this is bounded by these:
 
 ## Edge cases
 
-- **Scope already `done`** → Stage 15 when a branch in its
-  `bookkeeping_branches:` still exists locally, to finish an interrupted
-  run. Otherwise report and exit.
+- **Scope already `done`** → Stage 15 when it has `bookkeeping_branches:` and
+  a branch it names still exists locally. Otherwise report and exit.
 - **A Plan is `rejected`** → terminal; move to the next unblocked
   sibling. Stage 11 handles the rollup.
 - **Ship PR merged outside the loop** → Stage 7/8 sees `MERGED`;

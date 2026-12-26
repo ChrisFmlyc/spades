@@ -21,8 +21,8 @@ marker does, through a one-commit bookkeeping branch and PR from `main`
 1. **B1**, without its Scope resolution.
 2. **Read the marker** `.spades/quick/<Q-id>.md`: `id`, `pr_url`,
    `branch`, `linear_issue_id`, `status`. A marker already at
-   `shipped` is terminal: *"Quick item `<Q-id>` is already
-   `shipped`."*
+   `shipped`, with no close-out steps left (`SKILL.md` Step 0), is
+   terminal: *"Quick item `<Q-id>` is already `shipped`."*
 3. Read the marker from the current checkout; the Quick branch is not
    resumed. Leave the source marker unchanged until Q5: the Q3 edit is
    made in the bookkeeping worktree Q5 prepares, and the Q4 deletion
