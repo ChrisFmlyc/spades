@@ -96,8 +96,9 @@ trace. Continue to Q5.
    the `Q-` prefix and the suffix, truncated to fit the branch-name limit.
    Apply the Q3 edit to the marker in the returned worktree; it already carries
    `status: shipping` and `pr_url` from the Quick PR. If a replacement
-   PR landed the work without the marker, bring the source marker and the
-   promotion of the item's Lead into the worktree first, then apply the edit.
+   PR landed the work without the marker or the promotion of the item's Lead,
+   bring what it left out from the source into the worktree first, then apply
+   the edit.
 2. **Leads** — follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work
    ships` in that worktree.
 3. **B3** with `chore(spades): ship <Q-id>`. One commit: the marker and each
