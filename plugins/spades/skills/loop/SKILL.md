@@ -195,12 +195,12 @@ indistinguishable and a human can take over at any boundary:
 | Any other `shipped` Plan — complete per Stage 14 | 15 — Next Plan, or FINISHED |
 
 The loop adds audit lines only for facts SPADES does not otherwise
-record. It records each one in the Plan's `## Audit Trail`, in Close's
-bookkeeping worktree once that exists, until Close commits the records at
-Stage 11, and prints them from then on: a line written after that commit
-reaches no PR and leaves the worktree with an unsaved change. A
-printed approval holds for this run, and a run resumed in a new session asks
-for it again.
+record. It records each one in that Plan's `## Audit Trail`: in the delivery
+worktree, or in the bookkeeping worktree once Close has carried that Plan's
+records there. Once Close has committed them at Stage 11 it prints the line
+instead, because a line written later reaches no PR and leaves the worktree
+with an unsaved change. A printed approval holds for this run, and a run
+resumed in a new session asks for it again.
 
 ```markdown
 - YYYY-MM-DD: Loop — evaluate sign-off: AI (all <n> rows AI-verified).
@@ -216,7 +216,7 @@ for it again.
 - YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
 - YYYY-MM-DD: Loop — ship PR squash-merged: <merge-sha>.
 - YYYY-MM-DD: Loop — deploy: success (<url>). | not configured.
-- YYYY-MM-DD: Loop — learning captured: <path>.
+- YYYY-MM-DD: Loop — learning captured: <path | private>.
 - YYYY-MM-DD: Loop — learning declined: <one line on why>.
 - YYYY-MM-DD: Loop — paused at stage <k>: <reason>.
 ```

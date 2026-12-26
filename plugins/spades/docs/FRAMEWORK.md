@@ -1931,7 +1931,8 @@ files may be behind. When the fetch fails, remove nothing and say so.
    entry of `bookkeeping_branches:`, and, for a Scope, `documentation_branch:`.
    - Any merged PR can write a record, so take a name only when `/repo:branch`
      allows it, and leave and report any other. In every command, put a name
-     or path that came from a record in single quotes.
+     or path that came from a record in single quotes, with each `'` in it
+     written as `'\''`.
    - Scopes share a documentation branch. Take it only when every Scope that
      records it, on the default branch or in any worktree, has shipped by
      step 1. Otherwise leave it and name the Scope it still holds.
@@ -1939,21 +1940,22 @@ files may be behind. When the fetch fails, remove nothing and say so.
      person which one, and that a branch of that kind may remain.
 3. **Which would lose a file that is nowhere else?** `/repo:sync` deletes
    ignored files with the worktree. In each branch's worktree, look at what git
-   ignores (`git status --porcelain --ignored`) and at everything in
-   `.spades/.tmp/`. Leave the branch out, naming the file by its path and
-   giving the reason, when there is:
+   ignores (`git status --porcelain --ignored --untracked-files=normal`) and at
+   everything in `.spades/.tmp/`. Compare two files with `cmp -s`, which shows
+   nothing of what they hold. Leave the branch out, naming the file by its path
+   and giving the reason, when there is:
    - **a private file that cannot be saved** — one under
      `.spades/learnings/private/` or `.spades/reviews/`, when git does not
      ignore the same path in the main checkout, or a different file has that
      path there or in another of these worktrees. When the default branch
      already ignores the path, updating the main checkout is what clears this.
    - **an unsaved draft** — a file in `.spades/.tmp/` with the name of a
-     record, a learning or a project document (§ CLI review pane), when its
-     text is not in the file it was written for in that worktree, or that file
-     does not exist there. Compare without the frontmatter and the audit
-     trail, which later steps change.
-     Any other file there, such as a review's diff or an approval's
-     `-checks.md`, is scratch.
+     record, a learning or a project document (§ CLI review pane), when the
+     file it was written for is missing from that worktree or was last changed
+     before the draft (`[ <draft> -nt <file> ]`). A record that the default
+     branch has and the worktree lacks counts as saved, because an earlier
+     close can have cleared it there. Any other file in `.spades/.tmp/`, such
+     as a review's diff or an approval's `-checks.md`, is scratch.
    - **any other ignored file**, such as a `.env.local`, that the main checkout
      lacks or holds with different content, unless an install, a build, a test
      run or a SPADES page render writes it again.

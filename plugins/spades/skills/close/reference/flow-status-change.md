@@ -33,8 +33,8 @@ today. Files edited: `.spades/plans/<id>.md`,
 
 ## Route-specific pre-checks (after B1, before B2)
 
-**All routes** — a target already terminal aborts: *"`<id>` is
-already `<status>`."*
+**All routes** — a target already terminal, with no close-out steps left
+(`SKILL.md` Step 0), aborts: *"`<id>` is already `<status>`."*
 
 **Plan reject** — applies to `draft`, `approved`, `delivering`,
 `evaluating`, `shipping`. With a `PR opened:` or `MR opened:` line and no

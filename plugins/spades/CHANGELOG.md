@@ -37,7 +37,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - Branch names in a Scope must be ones `/repo:branch` allows; the frontmatter
   lint checks them.
 - The loop prints its audit lines once Close has committed the records, and
-  `Loop — FINISHED.` is printed only.
+  `Loop — FINISHED.` is printed only. Its line for a private learning says
+  `private` and leaves the file's name out.
 - `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` holds the
   rule and replaces *Retaining work*. Linear mirroring in Close is step B6 and
   the removal is B7.

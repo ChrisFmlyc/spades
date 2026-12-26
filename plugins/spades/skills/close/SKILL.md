@@ -155,8 +155,8 @@ Scope resolution; `flow-quick.md` selects which of B2–B7 apply.
    pending records per § Scope Worktrees and § Carry-Forward. Keep the
    source unchanged while preparing the bookkeeping handoff.
 5. **Verify ancestors active** per `docs/FRAMEWORK.md § Target
-   Resolution → Parent-status precondition`, on the Plan and Scope
-   Pass routes.
+   Resolution → Parent-status precondition`, when a Plan or Scope Pass
+   starts. A close-out that Step 0 continues has passed this already.
 6. **HTML mode: open the target's page** per § Output format.
 
 ### B2 — Bookkeeping worktree
@@ -247,6 +247,6 @@ for that Scope or Quick item, and put the result in the confirmation:
 ```
 
 Print the lines that apply. While the work has not shipped, the one line is
-`○ Worktrees kept: <scope-id> waits for <plan-id> (<status>)`. In a
+`○ Worktrees kept: <scope-id> waits for <what step 1 there names>`. In a
 `/spades:loop` run the loop does this step at its Stage 15, so Close skips the
 step and its lines. Every other route ends at B6 and keeps its worktrees.

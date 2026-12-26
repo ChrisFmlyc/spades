@@ -38,7 +38,8 @@ delivery is not a learning.
 - **Something to carry** → invoke **`/spades:learn`**, answering per
   [`../SKILL.md § What you answer`](../SKILL.md#what-you-answer); wait
   for Learn's mandatory leads subagent handoff, then append `Loop —
-  learning captured: <path>.`
+  learning captured: <path>.` For a private learning write `private` in place
+  of the path, because the line is published with the Plan.
 - **Nothing to carry** → append `Loop — learning declined: <one
   line>.`
 
