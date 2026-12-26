@@ -431,8 +431,9 @@ with the deliverable types it shipped — `n/a (artefact)`,
 only that no PR or MR is left open, and reads `n/a` the same way when
 no Plan in the Scope opened one.
 
-An unmet assertion is Pause 27. All four
-hold → append `Loop — FINISHED.` and print:
+An unmet assertion is Pause 27. When all four hold, follow
+`docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` for the
+Scope, which makes the run's one `/repo:sync --remove` call, then print:
 
 ```
 ════════════════════════════════════════════════════════
@@ -444,14 +445,16 @@ hold → append `Loop — FINISHED.` and print:
   Deploy        success <url>   |  not configured
   Close PR      #<m> merged        <short-sha>
   Scope         done — <n> plan(s) shipped
-  Working tree  retained at <worktree-path>
+  Worktrees     removed <branch>, <branch>
+                kept <branch> — <reason>
 
   Nothing outstanding. This Scope is closed.
 ════════════════════════════════════════════════════════
 ```
 
-On GitLab the block reads `Ship MR` and `Close MR` with `!<iid>`
-references, and `GitLab` in place of `GitHub`. Where assertion 2
+`kept` takes one line for each branch left or kept, and either line is left
+out when it has nothing to name. On GitLab the block reads `Ship MR` and
+`Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`. Where assertion 2
 counted approved bot statuses as green, the `GitLab` line ends `checks
 green except <status> by <bot>; … (failed bot status you approved
 merging over)`.
@@ -492,9 +495,9 @@ gh api --hostname <gh-host> "repos/<owner>/<repo>/commits/<merge-sha>/check-runs
 GitLab — the merge commit's pipelines, plus the statuses external
 services set on it. `<bot-ids>` is the bot-ID array from § Thread
 sweep, and `<approved-statuses>` is a JSON array holding
-`[<bot-id>, "<status>"]` for each pair in every approval line in the
-Scope's Plans that covers this merge commit (§ Failed pipeline), with
-`<bot-id>` as the ID § Thread sweep looked up for the pair's `<bot>`;
+`[<bot-id>, "<status>"]` for each pair in every approval line, in the
+Scope's Plans or printed in this run, that covers this merge commit
+(§ Failed pipeline), with `<bot-id>` as the ID § Thread sweep looked up for the pair's `<bot>`;
 `[]` when no line covers it:
 
 <!-- scm-test: gitlab-finished-checks -->
