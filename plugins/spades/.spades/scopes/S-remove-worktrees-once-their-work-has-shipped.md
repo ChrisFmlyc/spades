@@ -2,7 +2,7 @@
 id: S-remove-worktrees-once-their-work-has-shipped
 title: "Remove worktrees once their work has shipped"
 project: spades-framework
-status: delivering
+status: evaluating
 branch: feat/remove-worktrees-once-their-work-has-shipped
 base_commit: 6fa35224979fbd4dbb1c5ad16e6a36e35cbf2d4f
 documentation_branch: docs/remove-shipped-worktrees-scope
