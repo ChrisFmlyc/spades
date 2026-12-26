@@ -161,12 +161,13 @@ Every failure is an abort with a pointer.
    under it is terminal.
 8. Select the working context per § Scope Worktrees. For a Scope that step
    7 leaves out, that is the main checkout and the default branch's records:
-   announce the Scope and the one action this run takes, removing its local
-   worktrees and branches, then go to § Edge cases. For any other, stay in
-   the documentation context for Plan and Approve until delivery is
-   established. Stage 3 delegates creation to `/spades:deliver`; retain
-   its returned working directory for subsequent stages and workers. Resume
-   established delivery through `/repo:newbranch --resume <branch>`.
+   go to § Edge cases, and when it sends the run on, announce the Scope and
+   the one action this run takes, removing its local worktrees and branches.
+   For any other, stay in the documentation context for Plan and Approve
+   until delivery is established. Stage 3 delegates creation to
+   `/spades:deliver`; retain its returned working directory for subsequent
+   stages and workers. Resume established delivery through
+   `/repo:newbranch --resume <branch>`.
    Announce the Scope, current context, intended delivery branch, Plan count
    and resumed stage. List the irreversible actions this invocation
    authorises: pushing the Scope branch to the configured remote,

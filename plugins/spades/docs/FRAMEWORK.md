@@ -1311,6 +1311,9 @@ the **Pass** route (Plan ship and Scope rollup).
   parent-status check. An Objective is independent of the Project's
   lifecycle (§ Hierarchy → Objectives), so the team lead may wrap up an
   Objective even as its Project winds down.
+- **Finished work** passed this check when it closed, so a close-out with
+  steps left (`/spades:close` Step 0) and a `/spades:loop` run on a `done`
+  Scope whose Plans are all terminal go on, whatever became of the Project.
 - `/spades:list` and `/spades:status` are read-only; they surface
   abandoned ancestors and their descendants (under the `all` filter)
   without refusing.
@@ -2007,9 +2010,10 @@ files may be behind. When the fetch fails, remove nothing and say so.
    command that tries again after that, where `<id>` is a Plan of the Scope
    that shipped, or the Quick item. A file is cleared by copying what the
    person wants to keep to a place outside the worktree, then undoing the edit
-   or deleting the file there. A staged change is cleared with `git restore
-   --staged -- <path>`, once `git show :./<path>` has printed any version to
-   keep. Committing either would keep the branch as well.
+   or deleting the file there. A staged change is cleared with `git -C
+   '<worktree>' restore --staged -- '<path>'`, after `git -C '<worktree>' show
+   ':./<path>'` has printed any staged version to keep. Committing either would
+   keep the branch as well.
 
 ---
 

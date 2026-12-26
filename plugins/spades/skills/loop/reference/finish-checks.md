@@ -597,4 +597,6 @@ configured` both pass.
 
 ### 4. Close bookkeeping PR squash-merged
 
-The assertion-1 probe against the bookkeeping PR.
+The assertion-1 probe against the bookkeeping PR. A run that did not open it
+finds it with `find_review` on the last entry of the Scope's
+`bookkeeping_branches:`.
