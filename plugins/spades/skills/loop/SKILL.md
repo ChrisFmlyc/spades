@@ -143,12 +143,14 @@ Every failure is an abort with a pointer.
 5. The host's CLI installed and authenticated — `gh` for GitHub,
    `glab` for GitLab (`command -v`, then `probe_auth`). Every stage from
    7 onward depends on it.
-6. Resolve the target Scope per § Target Resolution (any
-   non-terminal status). A `P-…` argument resolves to its parent Scope
-   and pins that Plan. An `L-…` argument, with or without `--promote`,
-   names a Lead rather than a Scope. For a Lead, or zero Scope
-   candidates, end the run with "Write the Scope first", then start the
-   intake in the human's turn, noting that the human asked for the loop:
+6. Resolve the target Scope per § Target Resolution. The candidates are
+   the Scopes of any non-terminal status, and a `done` one when the
+   argument names it or one of its Plans; § Edge cases says whether that
+   run goes on. A `P-…` argument resolves to its parent Scope and pins
+   that Plan. An `L-…` argument, with or without `--promote`, names a
+   Lead rather than a Scope. For a Lead, or zero Scope candidates, end
+   the run with "Write the Scope first", then start the intake in the
+   human's turn, noting that the human asked for the loop:
    `/spades:leads --promote L-…` for a Lead, `/spades:scope
    <description>` otherwise. The human chooses the route and confirms
    the Scope there, and the Scope's confirmation offers a fresh
