@@ -1,7 +1,7 @@
 ---
 name: loop
 description: Drives one existing Scope from Plan to closed-out — plan, approve, deliver, evaluate, ship, bot review, squash-merge, deploy, close — answering for the human at every step the AI can answer. On GitHub or GitLab it commits and pushes the Scope's branch, then opens and squash-merges its pull or merge request and the bookkeeping one into the default branch without a separate confirmation. Runs only on direct user invocation or delegation from a user-created goal or driver.
-version: 1.21.0
+version: 1.22.0
 ---
 
 # /spades:loop
@@ -91,14 +91,14 @@ is *Hybrid*, with a one-line reason beside each `human` row.
 | Unknown uncommitted changes in the active worktree | Pause 21. |
 | `/spades:ship` — artefact reference | The path or URL you produced; Pause 24 when a human produced it. |
 | `/spades:ship` — action evidence | The evidence you produced; Pause 24 when a human performed the action. |
-| `/spades:close` — acceptance criteria left uncovered | *Leave the Scope open*; Stage 15 picks up the remaining Plans. |
+| `/spades:close`, `/spades:ship` — acceptance criteria left uncovered | *Leave the Scope open*; Stage 15 picks up the remaining Plans. |
+| `/spades:close`, `/spades:ship` — whether to close a Lead the work came from | The human's; Pause 29. |
 | `/spades:learn` — approve the draft | Approve. |
 | `/spades:learn` — public-safe or private | The skill's own rule; in doubt, `private/`. |
 
 Answer other questions from Plan onward from the artefacts; use Pause
-13 when they lack the information needed. The Scope and a Lead's
-promotion route are the human's, so a run starts from a Scope the human
-confirmed.
+13 when they lack the information needed. The Scope and a Lead's promotion
+route are the human's too, so a run starts from a Scope the human confirmed.
 
 ### Requests during the run
 
@@ -182,25 +182,26 @@ Read delivery events per `docs/FRAMEWORK.md § Delivery audit markers`.
 
 There is no state file. The stage comes from artefacts other skills
 already write, so a looped run and a hand-driven run are
-indistinguishable and a human can take over at any boundary:
+indistinguishable and a human can take over at any boundary. Take the
+first row that fits:
 
 | Observed state | Stage |
 |---|---|
 | Scope has no Plans | 1 — Plan |
-| All existing Plans terminal | 15 — finished gate; new delivery requires a new Scope |
 | Plan `draft` | 2 — Approve |
 | Plan `approved` / `delivering` | 3 — Deliver |
 | `evaluating`, no hand-off line and no `Evaluation — verdict:` since the last `Deliver phase complete` | 4 — Evaluate |
 | `evaluating`, hand-off line (`Awaiting human report on …` / `awaiting human execution`), no verdict after it | 5A — human verification pause |
 | `evaluating`, verdict PASS, no `Loop — evaluate sign-off` | 5B — record the sign-off, then 6 |
 | `evaluating`, PASS, sign-off recorded | 6 — Ship |
+| `shipping`, no `PR opened:` or `MR opened:` line | 6 — Ship |
 | `shipping`, `PR opened:` or `MR opened:`, no `Loop — bot review clean` | 7 — Bot review |
 | `shipping`, review clean, PR not `MERGED` | 8 — Merge |
 | `shipping`, PR `MERGED`, no `Loop — learning` line | 9 — Deploy gate → 10 — Learning gate |
 | `shipping`, PR `MERGED`, `Loop — learning` recorded | 11 — Close |
 | `shipped` artefact or action Plan, no `Loop — learning` line | 10 — Learning gate |
 | `shipped` code Plan that the default branch does not yet hold at `shipped` | 14 — Verify completion |
-| Any other `shipped` Plan — complete per Stage 14 | 15 — Next Plan, or FINISHED |
+| Any other `shipped` or `rejected` Plan | 15 — Next Plan, or the finished gate; new delivery requires a new Scope |
 
 The loop adds audit lines only for facts SPADES does not otherwise
 record. It records each one in that Plan's `## Audit Trail`, in the worktree
@@ -410,6 +411,7 @@ resuming re-enters at the derived stage.
 | 26 | Bookkeeping branch already exists; the pause surfaces close's message | 11 |
 | 27 | A FINISHED assertion is unmet; the pause names it and its evidence | 15 |
 | 28 | On GitLab, a listed review bot's failed status that the human has not approved merging over: one that failed the MR's pipeline while every CI job passed, or the bot's newest of its name on any pipeline of the head; the human chooses a fix, a false-positive mark, or merging over it (`reference/finish-checks.md § Failed pipeline`) | 8, 13, 15 |
+| 29 | The finished Scope came from a Lead, and only the human can say whether to close it (`reference/close-out.md § Stage 11`) | 6, 11 |
 
 A child skill's refusal is surfaced verbatim. For a refused command, the
 pause block names the command and the two ways forward: the human allows
@@ -479,10 +481,10 @@ The authorisation in § Who may invoke this is bounded by these:
 
 ## Edge cases
 
-- **Scope already `done`** → Stage 15 when it has `bookkeeping_branches:` and
-  a branch it names still exists locally, taking names as step 2 of
-  `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.
-  Otherwise report and exit.
+- **Scope `done` on the default branch** → Stage 15 when it has
+  `bookkeeping_branches:` and a branch it names still exists locally, taking
+  names as step 2 of `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped
+  worktrees` does. Otherwise report and exit.
 - **A Plan is `rejected`** → terminal; move to the next unblocked
   sibling. Stage 11 handles the rollup.
 - **Ship PR merged outside the loop** → Stage 7/8 sees `MERGED`;
