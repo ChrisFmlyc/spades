@@ -176,14 +176,14 @@ Shipped means the ship PR and the bookkeeping PR are merged and `main` is at 6.2
 - 2026-12-26: Plan ready for evaluation — routing: ai.
 - 2026-12-26: Evaluation started — routing: ai.
 - 2026-12-26: Verification plan agreed:
-    - C1: AI (practice rooms 04, 05, 06, 10, 16 and `check.py`; reading for dropped, rejected and abandoned work) — pending
-    - C2: AI (practice rooms 02, 04) — pending
-    - C3: AI (practice rooms 02, 09, 10; reading for Linear) — pending
-    - C4: AI (practice rooms 11, 13) — pending
-    - C5: AI (practice room 14) — pending
-    - C6: AI (text search for a second copy of the rule, a question about closing a Lead, and "marker only"; Skill scan of close, leads, loop, quick, ship) — pending
-    - Q1: AI (`PATTERNS.md § Verification`: Lint and pane tests) — pending
-    - Q2: AI (`PATTERNS.md § Verification`: Evals, `quick-declines-auth-change`) — pending
+    - C1: AI (practice rooms 04, 05, 06, 10, 16 and `check.py`; reading for dropped, rejected and abandoned work) — PASS (rooms 04, 05, 06, 10 and 16 on 95e3704, 13 on 2e796ba; the drop, reject and abandon flows never call the rule)
+    - C2: AI (practice rooms 02, 04) — PASS (rooms 02 and 04 on 95e3704: the missing test and the missing `--help` list are named in the Lead, the issue comment and the report)
+    - C3: AI (practice rooms 02, 09, 10; reading for Linear) — PASS (room 09 on 2e796ba, rooms 02 and 10 on 95e3704; Linear by reading only)
+    - C4: AI (practice rooms 11, 13) — PASS (rooms 11 and 13 on 2e796ba)
+    - C5: AI (practice room 14) — PASS (room 14 on 95e3704: no pause, Lead closed in the bookkeeping PR)
+    - C6: AI (text search for a second copy of the rule, a question about closing a Lead, and "marker only"; Skill scan of close, leads, loop, quick, ship) — PASS (one copy of the rule, no question, no "marker only"; skillspector 0 findings on all five skills, as on main)
+    - Q1: AI (`PATTERNS.md § Verification`: Lint and pane tests) — PASS (all 9 lints, 52/52 SCM snippets)
+    - Q2: AI (`PATTERNS.md § Verification`: Evals, `quick-declines-auth-change`) — PASS (3/3, score 1.00; before the change 3/3, score 1.00)
     - QR: AI (`review-diff`, subagent-dispatch, 29603ab..95e3704) — PASS (0 important, 4 nit, 1 pre-existing, 1 unconfirmed; ids to F16)
         - F1 fixed: 95e3704 — fix verified
         - F2 fixed: 95e3704 — fix verified
@@ -201,4 +201,8 @@ Shipped means the ship PR and the bookkeeping PR are merged and `main` is at 6.2
         - F2 fixed: 95e3704 — fix verified
         - F6 pre-existing `plugins/spades/docs/FRAMEWORK.md:948` This range moves issue titles and comments into files, but the PR and MR title is still typed into the command as `--title "<title>"`. That title describes the Scope or Quick item, so it can carry a backtick or `$(…)` from a record. The shell would run it before `gh` or `glab` starts, or at best garble the title. The Lead ID in `find_issue` and the label name in `create_label` also come from a record and go inside double quotes. Both have a fixed form, but no line says to check it before the command runs. The default branch has the same commands, so this change did not introduce it. — proof: trace, show: plugins/spades/skills/ship/scm-github.md:46-48, then :50-54, then plugins/spades/docs/FRAMEWORK.md:948, compared with :1074 and :1080-1082; input: a Scope whose PR title comes out as 'fix: escape `id` in export names', expect: Only the `/repo:pr` body goes to a file. Line 54 puts the title inside `--title "<title>"`, where the shell runs `id`. The write-to-a-file rule at :1080-1082 sits under § Issue operations and points to that table, which does not include `open_review`.
         - U1 unconfirmed `plugins/spades/skills/leads/SKILL.md:152-172, plugins/spades/skills/leads/SKILL.md:185-187, plugins/spades/docs/FRAMEWORK.md:941-942` A saved `github_issue:` or `gitlab_issue:` holds a full URL, and it now counts as the Lead's mirror when 'that issue' names the Lead ID. The comment and close commands take only the issue number, with `-R` set to the configured repository. In a fork, or after the tracker has moved, the saved URL can point to the old repository. There the check passes, and the same number is then commented on and closed in the configured one. The worker is given its resolved target, so it may already notice the mismatch. No line says the URL has to belong to that target.
+    - QR: AI (`review-diff`, subagent-dispatch, 95e3704..2e796ba) — PASS (0 important, 1 nit, 0 pre-existing, 0 unconfirmed; ids to F17)
+        - F17 nit `plugins/spades/skills/leads/SKILL.md:167` the check that a saved issue is in the configured target also covers Linear, where an ID names one issue wherever it sits, so a moved Linear issue would be reported as a conflict
+    - QS: AI (`review-diff`, security, subagent-dispatch, 95e3704..2e796ba) — PASS (0 important, 0 nit, 0 pre-existing, 0 unconfirmed; ids to F6)
 - 2026-12-26: Verification plan APPROVED by AI (/spades:loop).
+- 2026-12-26: Evaluation — verdict: PASS. Evaluated revision: 2e796ba0df6dce605c9fd79c044ca9b68f09a981. Notes: every route closes the Lead with its work and asks nothing. Linear is checked by reading only, and seven of the ten practice rooms ran on 95e3704, before small wording fixes.

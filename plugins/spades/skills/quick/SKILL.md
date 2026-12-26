@@ -191,9 +191,9 @@ finalise."* ("MR" on GitLab).
 **`scm: local-git`** — push the branch when a remote is configured
 (`local_git.remote:`, default `origin`; a rejected push stops here, per
 `docs/FRAMEWORK.md § SCM Drivers → Pushing`), then write the marker at
-`status: shipped` with `- YYYY-MM-DD: Shipped (local-git). Branch:
-<name>. Commit: <sha>.` as its last audit line, `<sha>` being the item's
-commit. Follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work
+`status: shipped`, `updated: <today>`, with `- YYYY-MM-DD: Shipped
+(local-git). Branch: <name>. Commit: <sha>.` as its last audit line, `<sha>`
+being the item's commit. Follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work
 ships`, commit the marker and any Lead it closed through `/repo:branch` with
 `chore(spades): ship <Q-id>` (§ Carry-Forward → Phase handoffs), and print
 `✓ <Q-id> shipped. Commit: <sha>.` with its Lead lines. Single-phase; the

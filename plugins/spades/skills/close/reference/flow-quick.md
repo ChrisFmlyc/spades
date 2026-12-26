@@ -92,9 +92,9 @@ trace. Continue to Q5.
 **After Q3.** Land the edit through the shared bookkeeping machinery:
 
 1. **B2** with the description *"ship <Q-id>"* and the preferred name
-   `chore/ship-<q-slug>`, where `<q-slug>` is the marker's slug without
-   the `Q-` prefix, truncated to fit the branch-name limit. Apply the
-   Q3 edit to the marker in the returned worktree; it already carries
+   `chore/ship-<q-slug>`, where `<q-slug>` is the marker's ID without
+   the `Q-` prefix and the suffix, truncated to fit the branch-name limit.
+   Apply the Q3 edit to the marker in the returned worktree; it already carries
    `status: shipping` and `pr_url` from the Quick PR. If a replacement
    PR landed the work without the marker, bring the source marker and the
    promotion of the item's Lead into the worktree first, then apply the edit.
