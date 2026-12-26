@@ -39,6 +39,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - The loop prints its audit lines once Close has committed the records, and
   `Loop — FINISHED.` is printed only. Its line for a private learning says
   `private` and leaves the file's name out.
+- Quick hands work to Scope with one fixed line that gives its reason, and
+  Scope also knows the hand-off when that reason comes in other words.
 - `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` holds the
   rule and replaces *Retaining work*. Linear mirroring in Close is step B6 and
   the removal is B7.

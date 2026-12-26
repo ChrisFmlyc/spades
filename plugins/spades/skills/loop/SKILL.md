@@ -195,9 +195,10 @@ indistinguishable and a human can take over at any boundary:
 | Any other `shipped` Plan — complete per Stage 14 | 15 — Next Plan, or FINISHED |
 
 The loop adds audit lines only for facts SPADES does not otherwise
-record. It records each one in that Plan's `## Audit Trail`: in the delivery
-worktree, or in the bookkeeping worktree once Close has carried that Plan's
-records there. Once Close has committed them at Stage 11 it prints the line
+record. It records each one in that Plan's `## Audit Trail`, in the worktree
+that holds the Plan's current record (`docs/FRAMEWORK.md § Scope Worktrees →
+Entering or resuming work`): the bookkeeping one once Close has carried that
+Plan's records there. Once Close has committed them at Stage 11 it prints the line
 instead, because a line written later reaches no PR and leaves the worktree
 with an unsaved change. A printed approval holds for this run, and a run
 resumed in a new session asks for it again.

@@ -44,17 +44,17 @@ gate.
     new scaffolding is not.
 
 Recheck the gate as the fix develops. When any criterion fails, stop
-with the work uncommitted and invoke `/spades:scope`, passing the
-request and a line that gives the reason, worded to follow "because".
-The reason is what the change does and the criterion it fails, such as
-"it changes session handling, which is security-sensitive code"; when
-Step 3's diff review sends the item here, it is what that review left
-open.
+with the work uncommitted and invoke `/spades:scope`. Its argument is
+the request, then this line, with the words before the colon as they
+are here, because `/spades:scope` knows the hand-off by them:
 
 > Fast-track gate failed: <reason>
 
-`/spades:scope` opens its reply to the human with that reason, as its
-§ Hand-off from `/spades:quick` sets out.
+The reason is what the change does and the criterion it fails, worded to
+follow "because", such as "it changes session handling, which is
+security-sensitive code"; when Step 3's diff review sends the item here,
+it is what that review left open. `/spades:scope` opens its reply to the
+human with it, as its § Hand-off from `/spades:quick` sets out.
 
 Record in the Scope's context:
 

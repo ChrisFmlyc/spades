@@ -64,13 +64,15 @@ so the already-presented page shows the terminal status.
 - **Ambiguous phrase** — offer the best one to three candidates.
 - A Quick item skips Step 2: its action is unambiguous.
 - **A close-out with steps left** — the target reads `shipped` or `done` in
-  the latest copy of its record, on the default branch or in a bookkeeping
-  worktree; its Scope or Quick marker there has `bookkeeping_branches:`; and a
-  branch that record names still exists locally, taking names as step 2 of
+  the latest copy of its record, on the freshly fetched default branch or in a
+  bookkeeping worktree; its Scope or Quick marker there has
+  `bookkeeping_branches:`; and a branch that record names still exists
+  locally, taking names as step 2 of
   `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.
-  Skip Steps 1 to 4, run **B1**, and continue that flow at its first step
-  still to do. While the bookkeeping worktree holds the records uncommitted,
-  that is the flow's edit step: resume the worktree with `/repo:newbranch
+  Skip Steps 1 to 4, run **B1**, and continue the flow that made the close-out
+  (a Plan pass when its commit closes a Plan) at its first step still to do.
+  While the bookkeeping worktree holds the records uncommitted, that is the
+  flow's edit step: resume the worktree with `/repo:newbranch
   --resume <branch>`, where the edits this flow makes to the records count as
   this run's own, and ask each question of that step whose answer the records
   do not hold. `find_review` on the bookkeeping branch gives its PR,

@@ -1954,11 +1954,13 @@ files may be behind. When the fetch fails, remove nothing and say so.
      file it was written for is missing from that worktree or was last changed
      before the draft (`[ <draft> -nt <file> ]`). A record that the default
      branch has and the worktree lacks counts as saved, because an earlier
-     close can have cleared it there. Any other file in `.spades/.tmp/`, such
-     as a review's diff or an approval's `-checks.md`, is scratch.
+     close can have cleared it there. Every other file in `.spades/.tmp/` is
+     scratch and goes with the worktree: a review's diff, an approval's
+     `-checks.md`, and a draft older than its file.
    - **any other ignored file**, such as a `.env.local`, that the main checkout
      lacks or holds with different content, unless an install, a build, a test
-     run or a SPADES page render writes it again.
+     run or a SPADES page render writes it again. Git lists an ignored folder
+     as one line, so look inside any that such a tool does not write whole.
 4. **Load `/repo:sync` once.** Invoke `/repo:sync --remove <branch>
    [<branch> …]` from the main checkout with every branch that is left; with
    none left, make no call. Check that the text it loaded describes
@@ -1980,9 +1982,10 @@ files may be behind. When the fetch fails, remove nothing and say so.
    - Clear SPADES's own leftovers. `git status --porcelain
      --untracked-files=all` lists what is uncommitted, and a listed file is a
      leftover when it is one of these:
-     - a record that the default branch has, whose `git hash-object` equals
-       the hash for it in the latest carry-over line from this branch, on its
-       Scope or Quick marker (§ Carry-Forward → The carry-over line)
+     - a record or learning that the default branch has, whose
+       `git hash-object` equals the hash for it in the latest carry-over line
+       from this branch, on its Scope or Quick marker (§ Carry-Forward → The
+       carry-over line)
      - the `.html` page beside such a record
      - an untracked scratch file under `.spades/.tmp/` (step 3)
 
