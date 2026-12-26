@@ -1,7 +1,7 @@
 ---
 name: loop
 description: Drives one existing Scope from Plan to closed-out — plan, approve, deliver, evaluate, ship, bot review, squash-merge, deploy, close — answering for the human at every step the AI can answer. On GitHub or GitLab it commits and pushes the Scope's branch, then opens and squash-merges its pull or merge request and the bookkeeping one into the default branch without a separate confirmation. Runs only on direct user invocation or delegation from a user-created goal or driver.
-version: 1.20.1
+version: 1.21.0
 ---
 
 # /spades:loop
@@ -20,8 +20,8 @@ Trail before running.
 
 Invoking this skill authorises the full pipeline on one Scope:
 branch, commit, push, open PRs, resolve bot review threads,
-squash-merge, and answer the child skills'
-questions on the human's behalf. The authorisation covers the resolved
+squash-merge, remove the worktrees once the work has shipped, and answer
+the child skills' questions on the human's behalf. The authorisation covers the resolved
 Scope's own Plans, branches, and PRs, within § Pauses and § Boundaries.
 
 Start only when the user invokes `/spades:loop` (optionally with a Scope
@@ -162,9 +162,10 @@ Every failure is an abort with a pointer.
    established delivery through `/repo:newbranch --resume <branch>`.
    Announce the Scope, current context, intended delivery branch, Plan count
    and resumed stage. List the irreversible actions this invocation
-   authorises: pushing the Scope branch to the configured remote, and
+   authorises: pushing the Scope branch to the configured remote,
    opening and squash-merging its PR (an MR on GitLab) and the bookkeeping
-   PR into the default branch. A squash-merge is undone only by a new
+   PR into the default branch, and removing the Scope's local worktrees and
+   branches once it has shipped. A squash-merge is undone only by a new
    revert commit.
 
 ## Loop state — derived, not stored
@@ -194,7 +195,13 @@ indistinguishable and a human can take over at any boundary:
 | Any other `shipped` Plan — complete per Stage 14 | 15 — Next Plan, or FINISHED |
 
 The loop adds audit lines only for facts SPADES does not otherwise
-record, appended to the Plan's `## Audit Trail`:
+record. It records each one in that Plan's `## Audit Trail`, in the worktree
+that holds the Plan's current record (`docs/FRAMEWORK.md § Scope Worktrees →
+Entering or resuming work`): the bookkeeping one once Close has carried that
+Plan's records there. Once Close has committed them at Stage 11 it prints the line
+instead, because a line written later reaches no PR and leaves the worktree
+with an unsaved change. A printed approval holds for this run, and a run
+resumed in a new session asks for it again.
 
 ```markdown
 - YYYY-MM-DD: Loop — evaluate sign-off: AI (all <n> rows AI-verified).
@@ -210,10 +217,9 @@ record, appended to the Plan's `## Audit Trail`:
 - YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
 - YYYY-MM-DD: Loop — ship PR squash-merged: <merge-sha>.
 - YYYY-MM-DD: Loop — deploy: success (<url>). | not configured.
-- YYYY-MM-DD: Loop — learning captured: <path>.
+- YYYY-MM-DD: Loop — learning captured: <path | private>.
 - YYYY-MM-DD: Loop — learning declined: <one line on why>.
 - YYYY-MM-DD: Loop — paused at stage <k>: <reason>.
-- YYYY-MM-DD: Loop — FINISHED.
 ```
 
 ---
@@ -354,16 +360,17 @@ Re-read every Plan under the Scope.
 
 **Read [`reference/finish-checks.md`](reference/finish-checks.md)
 § FINISHED and follow it.** It holds the four assertions, the probe for
-each, and the FINISHED block to print when all four hold.
+each, and what follows when all four hold: the one call that removes the
+Scope's worktrees, then the FINISHED block.
 
 ## Pauses
 
-A pause is the loop's normal ending. Every pause appends `Loop — paused at
-stage <k>: <reason>.`, prints a `⏸` block with what happened and what is
-needed, shows what takes longer to explain in the CLI review pane in CLI
-mode, starts the intake of any request held under § Requests during the
-run, and ends the turn. Nothing rolls back; resuming re-enters at the
-derived stage.
+A pause is the loop's normal ending and removes no worktree. Every pause
+adds `Loop — paused at stage <k>: <reason>.` as § Loop state sets out, prints
+a `⏸` block with what happened and what is needed, shows what takes longer to
+explain in the CLI review pane in CLI mode, starts the intake of any request
+held under § Requests during the run, and ends the turn. Nothing rolls back;
+resuming re-enters at the derived stage.
 
 | # | Condition | Stage |
 |---|---|---|
@@ -394,7 +401,7 @@ derived stage.
 | 25 | Ship PR closed without merging; the pause points to `/spades:close P-<id> --reject "reason"`, because the loop never rejects a Plan itself | 7, 8 |
 | 26 | Bookkeeping branch already exists; the pause surfaces close's message | 11 |
 | 27 | A FINISHED assertion is unmet; the pause names it and its evidence | 15 |
-| 28 | On GitLab, a listed review bot's failed status that the human has not approved merging over: one that failed the MR's pipeline while every CI job passed, or the bot's newest of its name on any pipeline of the head; the human chooses a fix, a false-positive mark, or merging over it (`reference/finish-checks.md § Failed pipeline`) | 8, 13 |
+| 28 | On GitLab, a listed review bot's failed status that the human has not approved merging over: one that failed the MR's pipeline while every CI job passed, or the bot's newest of its name on any pipeline of the head; the human chooses a fix, a false-positive mark, or merging over it (`reference/finish-checks.md § Failed pipeline`) | 8, 13, 15 |
 
 A child skill's refusal is surfaced verbatim. For a refused command, the
 pause block names the command and the two ways forward: the human allows
@@ -464,7 +471,10 @@ The authorisation in § Who may invoke this is bounded by these:
 
 ## Edge cases
 
-- **Scope already `done`** → report and exit.
+- **Scope already `done`** → Stage 15 when it has `bookkeeping_branches:` and
+  a branch it names still exists locally, taking names as step 2 of
+  `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.
+  Otherwise report and exit.
 - **A Plan is `rejected`** → terminal; move to the next unblocked
   sibling. Stage 11 handles the rollup.
 - **Ship PR merged outside the loop** → Stage 7/8 sees `MERGED`;

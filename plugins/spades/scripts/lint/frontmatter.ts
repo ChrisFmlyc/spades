@@ -217,8 +217,13 @@ const SCOPE_KNOWN_FIELDS = new Set<string>([
   ...SCOPE_CORE_REQUIRED,
   ...Object.keys(SCOPE_ENUMS),
   "linear_issue_id", "strategy_link", "branch", "base_commit",
+  "documentation_branch", "bookkeeping_branches",
 ]);
 const SCOPE_ID_RE = /^S-[a-z0-9](?:[a-z0-9-]{0,63})$/;
+// `/repo:branch`'s naming rule. Close and the loop use these names in git
+// commands, so a record holds no name that a shell could read as code.
+const BRANCH_RE = /^(?:feat|fix|chore|docs|refactor|rnd|hotfix)\/[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/;
+const SCOPE_BRANCH_FIELDS = ["branch", "documentation_branch", "bookkeeping_branches"] as const;
 
 // --- Plan schema ------------------------------------------------------------
 const PLAN_CORE_REQUIRED = [
@@ -353,6 +358,18 @@ function validateScope(fields: Fields, rel: string): Verdict {
     fails.push(
       `${rel}: invalid scope id ${repr(sid)} — must match S-[a-z0-9][a-z0-9-]{0,63}`,
     );
+  }
+  for (const key of SCOPE_BRANCH_FIELDS) {
+    const value = fields.get(key);
+    if (!value) continue;
+    const names = key === "bookkeeping_branches"
+      ? value.replace(/^\[|\]$/g, "").split(/,|\n/).map((n) => n.replace(/^\s*-\s+/, "").trim()).filter(Boolean)
+      : [value.trim()];
+    for (const name of names) {
+      if (!BRANCH_RE.test(name)) {
+        fails.push(`${rel}: invalid branch name in Scope '${key}': ${repr(name)} — must be a name /repo:branch allows`);
+      }
+    }
   }
   return { fails, warns };
 }

@@ -1,7 +1,7 @@
 ---
 name: scope
 description: Creates or edits a SPADES Scope in the current documentation session and records its intended delivery branch for later execution. Use when a human asks for a change too large for /spades:quick ("add X", "we need a Y"), when starting new work, when someone says "scope X", "create a scope", "edit a scope", or when work needs a written outcome and acceptance criteria. Fuzzy-matches existing scopes by slug or title to avoid duplicates; argument is the scope description.
-version: 4.4.0
+version: 4.5.0
 ---
 
 # /spades:scope
@@ -33,11 +33,12 @@ Format`:
 ## Hand-off from `/spades:quick`
 
 An argument that carries a line reading `Fast-track gate failed:
-<reason>` is a hand-off from `/spades:quick`. The rest of the argument
-is the description, and the work takes the full loop for that reason,
-so Step 1 continues with this skill. Open the first reply to the human
-with the sentence below, whether that reply is a Pre-Flight stop, a
-question or the draft:
+<reason>`, or says in other words that `/spades:quick` handed the work
+over and why, is a hand-off from `/spades:quick`. The rest of the
+argument is the description, and the work takes the full loop for that
+reason, so Step 1 continues with this skill. Open the first reply to the
+human with the sentence below, whether that reply is a Pre-Flight stop,
+a question or the draft:
 
 > This doesn't fit the fast-track gate because <reason>, so it takes
 > the full loop through `/spades:scope`.
@@ -102,7 +103,9 @@ with this skill when any criterion fails or the human asked for a Scope.
 Use `docs/FRAMEWORK.md § Scope Worktrees → Documentation before delivery`.
 Reuse the current non-default working branch for this session's Scopes,
 Plans and approvals. From main/master, invoke `/repo:newbranch` once for a
-documentation session and continue all writes in its returned worktree.
+documentation session and continue all writes in its returned worktree. That
+section also says when a new Scope records the branch as its
+`documentation_branch:`.
 
 In Edit mode, resolve the authoritative copy per § Entering or resuming
 work and re-read it there. Preserve existing edits and inclusion decisions.
@@ -252,9 +255,10 @@ Derive and validate the intended delivery `branch:` per
 the title and type are settled. Record the name without creating it;
 `/spades:deliver` establishes that separate worktree later.
 
-Preserve `branch:` and any established `base_commit:` on every Edit and
-render round-trip. Include them in file-worker payloads; omit `base_commit:`
-until delivery establishes it. HTML is a view of the same record.
+Preserve `branch:`, `documentation_branch:`, `bookkeeping_branches:` and
+`base_commit:` on every Edit and render round-trip, and include the ones the
+Scope has in file-worker payloads. Delivery adds `base_commit:` and
+`/spades:close` adds `bookkeeping_branches:`. HTML is a view of the same record.
 
 Path: `.spades/scopes/S-<description-slug>.md` in the documentation worktree
 (or the established delivery worktree when editing there).
@@ -266,6 +270,7 @@ title: "<title>"
 project: <active-project-slug>
 status: scoped
 branch: <intended delivery branch; created by /spades:deliver>
+documentation_branch: <the documentation branch this is written on>   # per Step 2.5
 type: feature | bug | chore | docs | refactor | investigation
 priority: urgent | high | this-cycle | medium | low | backlog | exploratory
 origin: okr | reactive | ad-hoc

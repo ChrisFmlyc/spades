@@ -219,6 +219,7 @@ checked against the others in the same PR (the repo-root `AGENTS.md`,
 | Ship | `skills/ship/SKILL.md` Step 3 A | `scm-local-git.md`, `scm-github.md`, `scm-gitlab.md` |
 | Quick | `skills/quick/SKILL.md` | a publish paragraph per driver |
 | Close | `skills/close/SKILL.md`, `skills/close/reference/flow-*.md` | the `Shipped` line and the PR/MR URL check |
+| Removing shipped worktrees | `docs/FRAMEWORK.md § Scope Worktrees`, called by Close B7 and Loop Stage 15 | none; `/repo:sync --remove` checks the merge on either review host, and local-git has no bookkeeping PR to follow |
 | Evaluate | `skills/evaluate/SKILL.md` | the shipped-state check |
 | Loop | `skills/loop/SKILL.md`, `skills/loop/reference/*.md` | a section per review host; local-git doesn't run the loop |
 | Leads | `skills/leads/SKILL.md` | an issue mirror per host with issues |

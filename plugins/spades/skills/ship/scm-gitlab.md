@@ -86,8 +86,9 @@ return to `/spades:ship`, which exits:
 Once the MR is squash-merged:
   /spades:close P-<plan-id>  — verifies the merge, records the
                                Shipped marker on main via a
-                               bookkeeping MR, mirrors to Linear
-  Worktrees remain available. New work starts via /repo:newbranch.
+                               bookkeeping MR, mirrors to Linear,
+                               then removes the shipped worktrees
+  New work starts via /repo:newbranch.
 ```
 
 ## Edge cases

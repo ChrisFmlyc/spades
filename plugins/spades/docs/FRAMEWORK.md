@@ -500,6 +500,8 @@ status: scoped | planning | delivering | evaluating | shipping | done | abandone
 type: feature | bug | chore | docs | refactor | investigation
 branch: <prefix>/<slug>             # intended delivery branch; created by Deliver
 base_commit: <sha>                  # added when delivery worktree is established
+documentation_branch: <prefix>/<slug> # optional; the documentation branch this Scope was written on
+bookkeeping_branches: [<prefix>/<slug>] # optional; added by /spades:close, one per bookkeeping PR that records shipped work
 created: 2026-05-29
 updated: 2026-05-29
 priority: urgent | high | this-cycle | medium | low | backlog | exploratory
@@ -610,7 +612,8 @@ Setup and Loop have separate invocation paths:
    ├─► /spades:ship ──────► skills/ship/scm-<github|gitlab>.md
    ├─► /codereview:loop ──► /codereview:fix
    ├─► /spades:close ─────► (bookkeeping PR)
-   └─► /repo:newbranch     (delegated by Deliver and Close; documentation entry from main)
+   ├─► /repo:newbranch     (delegated by Deliver and Close; documentation entry from main)
+   └─► /repo:sync --remove (once, after the finished gate)
 ```
 
 ### Invocation boundaries
@@ -1795,7 +1798,14 @@ Derive it from the Scope's type and title using `/repo:newbranch`'s naming
 conventions and validate it through `/repo:branch`. Choose a name distinct
 from the documentation branch and other Scopes' delivery branches. Recording
 a name creates no git branch. `base_commit:` is absent until the delivery
-worktree is established. Preserve both fields on subsequent edits and renders.
+worktree is established.
+
+A new Scope records `documentation_branch:` when the branch it is written on
+was made for documentation: `/repo:newbranch` prepared it for this session,
+or a Scope already there records it. A Scope written on a branch that holds
+other work leaves the field out, because that branch belongs to the other
+work. Preserve every branch field and `base_commit:` on later edits and
+renders.
 
 Canonical Markdown records are durable project state and travel through
 normal PRs. Documentation records can accumulate for one session PR; each
@@ -1809,7 +1819,7 @@ The first `/spades:deliver` for an approved Plan creates the parent Scope's
 separate delivery branch and worktree through `/repo:newbranch`, supplying
 the recorded `branch:`, Scope description and configured remote. That skill
 owns clean/current default-branch preparation and the verified base revision.
-The documentation branch stays available with its other Scopes and edits.
+The documentation branch keeps its other Scopes and edits.
 Delivery, Evaluate and Ship use the returned worktree; all Plans in that
 Scope share it, including artefact/action records.
 
@@ -1821,7 +1831,8 @@ the selected changes to the fresh records, resolving any divergence, rather
 than copying the whole documentation tree or inheriting its commits. Preserve
 the source files and index. Verify the transferred records and approval
 against the source before executing the Plan; changed delivery inputs go
-back through Plan/Approve as appropriate. Re-render HTML from those records.
+back through Plan/Approve as appropriate. Write the carry-over line
+(§ Carry-Forward → The carry-over line) and re-render HTML from those records.
 
 Record the returned `branch:` and `base_commit:` on the Scope in the delivery
 worktree and append `Scope worktree established. Branch: <branch>. Base:
@@ -1843,6 +1854,12 @@ Resolve the Scope (or a Plan's parent) before choosing the working context:
   --resume <branch>` and re-read records there. Reuse the current run's
   validated context. Missing or merged delivery branches are surfaced for
   resolution; further delivery after merge starts a new Scope.
+- **Finished:** the default branch, as last fetched, shows the Scope `done`
+  or `abandoned`, or shipped by step 1 of § Removing shipped worktrees. Its
+  records there are the authority, and a worktree's copy of one is a snapshot.
+  Read them with `git show <remote>/<default-branch>:./<path>`; the Scope's
+  worktrees may be gone. A Quick item is finished when its marker there reads
+  `shipped`.
 
 Use the establishment audit entry, delivery records and registered worktrees
 to distinguish an intended name from existing delivery. `base_commit:` alone
@@ -1884,12 +1901,110 @@ After merge, close verifies that PR once and records all its participating
 Plans as shipped in one bookkeeping PR. Artefact/action Plans retain their
 own evidence gates; they do not become shipped merely because code merged.
 
-### Retaining work
+### Removing shipped worktrees
 
-Merge verification does not switch another worktree's branch or delete
-branches/worktrees. Loop and Close leave their worktrees available. Further
-new work calls `/repo:newbranch`, which prepares the default branch then.
-An explicit cleanup request belongs to `/repo:sync` or the user's tools.
+When work has shipped and the bookkeeping PR that records it is merged, its
+branches and worktrees go. SPADES decides what has shipped and which branches
+belong to it. `/repo:sync --remove` checks that each one is safe to delete and
+is the only thing that deletes a branch or a worktree.
+
+`/spades:close` does this as its last step. In a `/spades:loop` run the loop
+does it instead, once, after the finished gate. Work that was rejected,
+abandoned, archived, dropped or is unfinished keeps its worktrees, and so does
+every repository with `scm: local-git`, which has no bookkeeping PR.
+
+Work in the main checkout, the first entry of `git worktree list`. Read every
+record from the default branch, freshly fetched (`git fetch <remote>
+<default-branch>`, then `git show <remote>/<default-branch>:./.spades/<path>`
+from the SPADES root): a worktree's copy is older, and the main checkout's own
+files may be behind. When the fetch fails, remove nothing and say so.
+
+1. **Has it shipped?** A Quick item has when its marker reads `status:
+   shipped`. A Scope has when it is not `abandoned`, at least one of its Plans
+   is `shipped`, and every other one is `shipped` or `rejected`. Look for its
+   Plans in every registered worktree too: one that only a worktree holds
+   counts as not shipped. When the work has not shipped, end here and name
+   what it waits for: the unfinished Plan and its status, or, when only a
+   worktree holds the finished records, those records reaching the default
+   branch.
+2. **Which branches?** The names the Scope or marker records: `branch:`, every
+   entry of `bookkeeping_branches:`, and, for a Scope, `documentation_branch:`.
+   - Any merged PR can write a record, so take a name only when `/repo:branch`
+     allows it, and leave and report any other. In every command, put a name
+     or path that came from a record in single quotes, with each `'` in it
+     written as `'\''`.
+   - Scopes share a documentation branch. Take it only when every Scope that
+     records it, on the default branch or in any worktree, has shipped by
+     step 1. Otherwise leave it and name the Scope it still holds.
+   - A name comes from the record alone. When a field is missing, tell the
+     person which one, and that a branch of that kind may remain.
+3. **Which would lose a file that is nowhere else?** `/repo:sync` deletes
+   ignored files with the worktree. In each branch's worktree, look at what git
+   ignores (`git status --porcelain --ignored --untracked-files=normal`) and at
+   everything in `.spades/.tmp/`. Compare two files with `cmp -s`, which shows
+   nothing of what they hold. Leave the branch out, naming the file by its path
+   and giving the reason, when there is:
+   - **a private file that cannot be saved** — one under
+     `.spades/learnings/private/` or `.spades/reviews/`, when git does not
+     ignore the same path in the main checkout, or a different file has that
+     path there or in another of these worktrees. When the default branch
+     already ignores the path, updating the main checkout is what clears this.
+   - **an unsaved draft** — a file in `.spades/.tmp/` with the name of a
+     record, a learning or a project document (§ CLI review pane), when the
+     file it was written for is missing from that worktree or was last changed
+     before the draft (`[ <draft> -nt <file> ]`). A record that the default
+     branch has and the worktree lacks counts as saved, because an earlier
+     close can have cleared it there. Every other file in `.spades/.tmp/` is
+     scratch and goes with the worktree: a review's diff, an approval's
+     `-checks.md`, and a draft older than its file.
+   - **any other ignored file**, such as a `.env.local`, that the main checkout
+     lacks or holds with different content, unless an install, a build, a test
+     run or a SPADES page render writes it again. Git lists an ignored folder
+     as one line, so look inside any that such a tool does not write whole.
+4. **Load `/repo:sync` once.** Invoke `/repo:sync --remove <branch>
+   [<branch> …]` from the main checkout with every branch that is left; with
+   none left, make no call. Check that the text it loaded describes
+   `--remove`. Releases of the `repo` plugin before 0.13.0 have no such mode
+   and would reset the current branch instead: follow none of that text. Then,
+   or when `/repo:sync` is not installed, go to step 6 with every file as it
+   was and every branch kept. The reason is that `repo` 0.13.0 or later is
+   needed; give the harness's commands for it, in Claude Code `/plugin
+   marketplace update ai-skills`, `/plugin update repo@ai-skills` (`/plugin
+   install` when missing) and `/reload-plugins`.
+5. **Save, clear, then follow the skill.** Before its script runs, go through
+   the worktrees of those branches. `/repo:sync` keeps the main checkout, a
+   locked worktree and the one this session was started in, so leave the files
+   there as they are. In each of the others:
+   - Copy the ignored files under `.spades/learnings/private/` and
+     `.spades/reviews/` to the same path in the main checkout, never over a
+     file that is there, then compare. Leave a branch out of the script's
+     arguments when one of its files is not there with the same content.
+   - Clear SPADES's own leftovers. `git status --porcelain
+     --untracked-files=all` lists what is uncommitted, and a listed file is a
+     leftover when it is one of these:
+     - a file that the default branch has, whose `git hash-object` equals the
+       hash for it in the latest carry-over line from this branch, on the
+       Scope or Quick marker (§ Carry-Forward → The carry-over line)
+     - the `.html` page beside such a file
+     - an untracked scratch file under `.spades/.tmp/` (step 3)
+
+     When every listed file is a leftover, delete the untracked ones and
+     return the others to their committed version. When one is not, or you
+     cannot tell, change none of them: `/repo:sync` keeps the worktree and
+     gives the reason.
+6. **Pass on the answer** in the caller's own lines, which stand in for
+   `/repo:sync`'s closing list: each branch removed with the commit it was at,
+   the files saved to the main checkout, and each branch kept with its reason
+   word for word. A branch that was already gone needs no line. For a worktree
+   kept over uncommitted files, say which of them is not a leftover. The work
+   stays closed whatever the answer. A kept branch is the person's to deal
+   with, so make no second call and change nothing to get past the reason.
+
+   End with what clears each reason, and with `/spades:close <id>` as the
+   command that tries again after that, where `<id>` is a Plan of the Scope
+   that shipped, or the Quick item. A file is cleared by copying what the
+   person wants to keep to a place outside the worktree, then undoing the edit
+   or deleting the file there. Committing it would keep the branch as well.
 
 ---
 
@@ -1968,6 +2083,24 @@ is verified. It applies those changes to the fresh records rather than
 replacing files that may have advanced on main. Every phase leaves excluded
 work in its original worktree. Carry-forward never means switching a dirty
 checkout onto another branch or sweeping an entire directory blindly.
+
+### The carry-over line
+
+Deliver and Close copy uncommitted records from one worktree into the next and
+leave the originals in place. Once the copies are verified, append one line to
+the audit trail of the Scope, or of the Quick marker, in the new worktree:
+
+```markdown
+- YYYY-MM-DD: Records carried over from <branch>: <path> <hash>[, <path> <hash>…].
+```
+
+`<path>` starts at the SPADES root, and `<hash>` is what `git hash-object`
+prints for the original at that moment. List a file only when everything
+uncommitted in it was carried over, and leave out every file under
+`.spades/learnings/private/` and `.spades/reviews/`, because the line is
+published with the record. The line is a lookup: it shows that a file
+still in the old worktree is the one that was carried (§ Scope Worktrees →
+Removing shipped worktrees).
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: close
-description: Closes a SPADES Plan, Scope, Project, Objective or Quick item. Finalises it as shipped, done, archived or complete, rejects a Plan, or abandons a Scope, Project or Objective. Records the result on the default branch through a bookkeeping pull request (a merge request on GitLab) that it commits, pushes and opens. Use when someone says "close this Plan", "close S-…", "complete this objective", "abandon this scope", "reject this plan", or that a Quick item's PR or MR closed without merging.
-version: 4.18.0
+description: Closes a SPADES Plan, Scope, Project, Objective or Quick item. Finalises it as shipped, done, archived or complete, rejects a Plan, or abandons the rest, and records that on the default branch through a pull or merge request it commits, pushes and opens. Removes shipped work's local worktrees and branches through /repo:sync. Use when someone says "close this Plan", "close S-…", "complete this objective", "abandon this scope", "reject this plan", or that a Quick item's PR or MR closed unmerged.
+version: 4.19.0
 ---
 
 # /spades:close
@@ -25,8 +25,8 @@ Four close actions:
    marker. Git history keeps the trace.
 
 Read `docs/FRAMEWORK.md` § Target Resolution, § Terminal States,
-§ Carry-Forward of SPADES-Owned Artefacts, and § Output Format
-before running.
+§ Scope Worktrees, § Carry-Forward of SPADES-Owned Artefacts, and
+§ Output Format before running.
 
 **Flow bodies live in `reference/`.** This file owns the entry
 menus, the routing, and the bookkeeping-PR machinery every flow
@@ -63,6 +63,21 @@ so the already-presented page shows the terminal status.
   *Project* (`active`).
 - **Ambiguous phrase** — offer the best one to three candidates.
 - A Quick item skips Step 2: its action is unambiguous.
+- **A close-out with steps left** — the target reads `shipped` or `done` in
+  the latest copy of its record, on the freshly fetched default branch or in a
+  bookkeeping worktree; its Scope or Quick marker there has
+  `bookkeeping_branches:`; and a branch that record names still exists
+  locally, taking names as step 2 of
+  `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.
+  Skip Steps 1 to 4, run **B1**, and continue the flow that the bookkeeping
+  branch's name shows (`chore/close-…` a Plan pass, `chore/rollup-…` a Scope
+  roll-up, `chore/ship-…` a Quick item) at its first step still to do. While
+  the bookkeeping worktree holds the records uncommitted, that is the flow's
+  edit step: resume the worktree with `/repo:newbranch --resume <branch>`,
+  where the edits this flow makes to the records count as this run's own, and
+  ask each question of that step whose answer the records do not hold.
+  `find_review` on the bookkeeping branch gives its PR, and the records there
+  hold what the confirmation prints.
 
 **Step 1 — Show the target.** Read `review_format:` from `.spades/config`.
 With `cli`, the default, call the `show` tool of the CLI review pane
@@ -71,7 +86,8 @@ opens Step 2: `Shown`, and the human reads the target beside the question;
 `Not shown`, and the target's text goes in the message above the question.
 
 **Step 2 — Ask what kind of close**, once Step 1's answer is in. Options
-depend on the target's `status:`.
+depend on the target's `status:`. The rows that abort are for a target whose
+close-out has no steps left.
 
 | Plan status | Menu |
 |---|---|
@@ -142,8 +158,8 @@ Scope resolution; `flow-quick.md` selects which of B2–B7 apply.
    pending records per § Scope Worktrees and § Carry-Forward. Keep the
    source unchanged while preparing the bookkeeping handoff.
 5. **Verify ancestors active** per `docs/FRAMEWORK.md § Target
-   Resolution → Parent-status precondition`, on the Plan and Scope
-   Pass routes.
+   Resolution → Parent-status precondition`, when a Plan or Scope Pass
+   starts. A close-out that Step 0 continues has passed this already.
 6. **HTML mode: open the target's page** per § Output format.
 
 ### B2 — Bookkeeping worktree
@@ -155,6 +171,12 @@ steps operate in the returned absolute directory. Re-read the records
 there before applying edits. Transfer only approved pending source changes,
 merging them with the fresh records and verifying the result. Preserve the
 source worktree's files and index.
+
+When the flow finalises shipped work (a Plan pass, a Scope roll-up or a
+shipped Quick item), two of its edits go on the Scope or the Quick marker: this
+branch added to `bookkeeping_branches:`, and the carry-over line
+(`docs/FRAMEWORK.md § Carry-Forward → The carry-over line`) for the files just
+transferred. B7 reads both.
 
 On resume, locate the existing bookkeeping PR/branch for the same target
 and call `/repo:newbranch --resume <branch>` to use the recorded worktree.
@@ -199,21 +221,35 @@ merge SHA as `docs/FRAMEWORK.md § SCM Drivers` normalises them.
 - **`MERGED`** → capture the SHA; continue to B6.
 - **`OPEN`** → a driver that opened this PR and can merge it merges it
   here. Otherwise say so and exit cleanly; once the human merges it,
-  re-run `/spades:close` in the bookkeeping worktree to verify the merge
-  and finish any Linear mirror.
+  re-run `/spades:close <id>`, which verifies the merge and finishes B6
+  and B7.
 - **`CLOSED` unmerged** → surface it and stop; the edits are
   unlanded until the PR is re-opened or re-created.
 - **Probe failure** (as § SCM Drivers defines it) → ask the human
   whether the PR merged.
 
-### B6 — Retain the worktree
-
-Retain the bookkeeping branch and worktree per `docs/FRAMEWORK.md
-§ Scope Worktrees → Retaining work`. Report the merge reference and any
-uncommitted residue.
-
-### B7 — Linear mirror (`backend: linear`)
+### B6 — Linear mirror (`backend: linear`)
 
 Runs after the bookkeeping commit is on `main`, so Linear never
 leads the audit trail. Each flow states its own transition and
 comment. With `backend: local` the file on `main` is the record.
+
+### B7 — Remove the shipped worktrees
+
+The last step of a Plan pass, a Scope roll-up and a shipped Quick item.
+Follow `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees`
+for that Scope or Quick item, and put the result in the confirmation:
+
+```
+✓ Worktrees removed:     <branch> (was <short-sha>), <branch> (was <short-sha>)
+✓ Files saved:           <path>, <path> → the main checkout
+○ Worktree kept:         <branch> — <reason>      # one line per branch left or kept
+○ Branch not recorded:   no `<field>:` on <id>, so its worktree may remain
+○ Branch name not used:  '<name>' in `<field>:` of <id>, which /repo:branch does not allow
+○ To remove it:          <what clears the reason>, then /spades:close <id>   # one line per reason
+```
+
+Print the lines that apply. While the work has not shipped, the one line is
+`○ Worktrees kept: <scope-id> waits for <what step 1 there names>`. In a
+`/spades:loop` run the loop does this step at its Stage 15, so Close skips the
+step and its lines. Every other route ends at B6 and keeps its worktrees.

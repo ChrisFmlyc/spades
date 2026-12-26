@@ -280,7 +280,7 @@ For the first two, hand the status and the human's choice to
 `/codereview:fix` as one finding, push its commit, and return to
 Stage 7; a false positive is its `.wiz` entry to write
 ([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). For the third,
-append the approval:
+record the approval as `SKILL.md § Loop state` sets out:
 
 ```markdown
 - YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
@@ -431,8 +431,12 @@ with the deliverable types it shipped — `n/a (artefact)`,
 only that no PR or MR is left open, and reads `n/a` the same way when
 no Plan in the Scope opened one.
 
-An unmet assertion is Pause 27. All four
-hold → append `Loop — FINISHED.` and print:
+An unmet assertion is Pause 27. On GitLab, a failed bot status that the
+human has yet to approve (§ Failed pipeline) is Pause 28 instead: the MR is
+merged, so it asks only whether the human accepts that status on the merge
+commit, and the answer counts as the approval. When all four hold, follow
+`docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` for the
+Scope, which makes the run's one `/repo:sync --remove` call, then print:
 
 ```
 ════════════════════════════════════════════════════════
@@ -444,17 +448,21 @@ hold → append `Loop — FINISHED.` and print:
   Deploy        success <url>   |  not configured
   Close PR      #<m> merged        <short-sha>
   Scope         done — <n> plan(s) shipped
-  Working tree  retained at <worktree-path>
+  Worktrees     removed <branch> (was <short-sha>)
+                kept <branch> — <reason>
+                to remove it: <what clears the reason>, then /spades:close <id>
 
   Nothing outstanding. This Scope is closed.
 ════════════════════════════════════════════════════════
 ```
 
-On GitLab the block reads `Ship MR` and `Close MR` with `!<iid>`
-references, and `GitLab` in place of `GitHub`. Where assertion 2
-counted approved bot statuses as green, the `GitLab` line ends `checks
-green except <status> by <bot>; … (failed bot status you approved
-merging over)`.
+The `Worktrees` lines cover each branch removed and each one left or kept, as
+that section's last step sets out. For a Scope that its step 1 does not count
+as shipped, the one line is `kept — waits for <what step 1 names>`. On GitLab the block reads `Ship MR` and
+`Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`.
+Where assertion 2 counted approved bot statuses as green, the `GitLab` line
+ends `checks green except <status> by <bot>; … (failed bot status you
+approved merging over)`.
 
 ### 1. Ship PR squash-merged
 
@@ -492,9 +500,9 @@ gh api --hostname <gh-host> "repos/<owner>/<repo>/commits/<merge-sha>/check-runs
 GitLab — the merge commit's pipelines, plus the statuses external
 services set on it. `<bot-ids>` is the bot-ID array from § Thread
 sweep, and `<approved-statuses>` is a JSON array holding
-`[<bot-id>, "<status>"]` for each pair in every approval line in the
-Scope's Plans that covers this merge commit (§ Failed pipeline), with
-`<bot-id>` as the ID § Thread sweep looked up for the pair's `<bot>`;
+`[<bot-id>, "<status>"]` for each pair in every approval line, in the
+Scope's Plans or printed in this run, that covers this merge commit
+(§ Failed pipeline), with `<bot-id>` as the ID § Thread sweep looked up for the pair's `<bot>`;
 `[]` when no line covers it:
 
 <!-- scm-test: gitlab-finished-checks -->
