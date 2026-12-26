@@ -30,7 +30,7 @@ characters, and validate per B2. Every route sets `updated:` to
 today. Files edited: `.spades/plans/<id>.md`,
 `.spades/scopes/<id>.md`, `.spades/projects/<slug>.md`,
 `.spades/objectives/<id>.md`, and for a Scope roll-up each
-`.spades/leads/<id>.md` that step 5 of the sequence closes.
+`.spades/leads/<id>.md` that step 5 of the sequence changes.
 
 ## Route-specific pre-checks (after B1, before B2)
 

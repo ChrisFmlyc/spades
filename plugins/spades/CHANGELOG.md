@@ -22,10 +22,13 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   and prints the `/spades:leads --sync` command.
 - Quick with local-git, and Ship when it finishes a Scope, commit the finished
   record on the work's own branch.
+- `/spades:quick` records a Lead's promotion in the item's own commit, so the
+  Lead is there to close when the item ships.
 - Rolling a Scope up counts every Plan on the default branch and in each
   worktree, so a Plan that Close has already finished is never read as unfinished.
 - Ship settles the rollup question before it marks the Plan `shipped`, so a run
-  that stops at the question can be resumed.
+  that stops at the question can be resumed. It takes an artefact's reference
+  from the request and asks only when the request has none.
 - PR, MR and issue titles and comments reach `gh` and `glab` from a file, so
   backticks in them are posted as written. Closing a Lead's GitHub issue posts a
   comment with the reason, as on GitLab.
