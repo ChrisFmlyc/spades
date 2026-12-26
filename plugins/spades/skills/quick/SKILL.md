@@ -108,7 +108,9 @@ On resume, use the marker's recorded branch through `--resume` and resolve
 pre-existing uncommitted work before inclusion.
 
 Make the approved fix and marker in a single commit, following
-`docs/FRAMEWORK.md § Carry-Forward → Commit contents`.
+`docs/FRAMEWORK.md § Carry-Forward → Commit contents`. When the item comes
+from a Lead, run `/spades:leads --promote L-<id> <Q-id>` in this worktree
+first, so that commit carries the promotion.
 
 Nearby code stays as it is; tidying "while you're there" is a
 second concern. A defect you notice there goes to `/spades:leads`.

@@ -209,7 +209,7 @@ views; they report reconciliation needs for a later management operation.
 | Operation | Result |
 |---|---|
 | `--show L-<id>` | Show the record: its `.md` in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) in CLI mode, or in the chat in HTML mode and when it is not shown. The chat gets its source worktree and current publication/mirror evidence. |
-| `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 6 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
+| `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 6 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID of the record that skill writes. |
 | `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. On each mirror, comment with the reason and a public-safe summary of that evidence, then close it: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue as closed, the Linear issue in the team's appropriate terminal state. |
 | `--sync L-<id>` | Read the local record and each configured mirror, then complete pending mirror operations, creating a missing mirror, for the recorded decision. Verify the result and append reconciliation evidence. |
 
@@ -265,12 +265,14 @@ the result.
    `/spades:scope` ends at the Scope's confirmation, which offers
    `/spades:loop` when the promotion came through `/spades:loop`, and
    returns the Scope ID and the human's loop choice to this step.
+   `/spades:quick` runs step 6 itself before the item's commit, then
+   carries on to publish.
 6. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
    confirmed, run `--promote L-<id> <work-id>`, split by route:
    - **Quick target:** finish the local promotion at once in the Quick
      worktree — set `status: promoted` and `promoted_to:`, append the
      `## History` line naming the target and the invoking skill — so it
-     ships in that item's PR; update the mirrors at once.
+     ships in that item's commit; update the mirrors at once.
    - **Scope target:** update the mirrors at once (the promotion comment
      naming the Scope, `spades:lead` removed) and record the local write
      as pending: note it in the receipt and append an audit line on the
