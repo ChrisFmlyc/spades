@@ -599,4 +599,5 @@ configured` both pass.
 
 The assertion-1 probe against the bookkeeping PR. A run that did not open it
 finds it with `find_review` on the last entry of the Scope's
-`bookkeeping_branches:`.
+`bookkeeping_branches:`, taking the name as step 2 of
+`docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.

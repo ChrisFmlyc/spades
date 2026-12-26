@@ -2012,8 +2012,9 @@ files may be behind. When the fetch fails, remove nothing and say so.
    person wants to keep to a place outside the worktree, then undoing the edit
    or deleting the file there. A staged change is cleared with `git -C
    '<worktree>' restore --staged -- '<path>'`, after `git -C '<worktree>' show
-   ':./<path>'` has printed any staged version to keep. Committing either would
-   keep the branch as well.
+   ':./<path>'` has printed any staged version to keep, with `<path>` as `git
+   status --porcelain` prints it. Committing either would keep the branch as
+   well.
 
 ---
 
