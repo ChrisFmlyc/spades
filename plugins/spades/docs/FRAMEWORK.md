@@ -1973,10 +1973,11 @@ files may be behind. When the fetch fails, remove nothing and say so.
    `/repo:sync`'s closing list: each branch removed with the commit it was at,
    the files saved to the main checkout, and each branch kept with its reason
    word for word. A branch that was already gone needs no line. For a worktree
-   kept over uncommitted files, say which of them is not a leftover. The work stays closed whatever the answer. A kept branch
-   is the person's to deal with, so make no second call and change nothing to
-   get past the reason. End with what would clear it, and with
-   `/spades:close <id>` as the command that tries again after that.
+   kept over uncommitted files, say which of them is not a leftover. The work
+   stays closed whatever the answer. A kept branch is the person's to deal
+   with, so make no second call and change nothing to get past the reason. End
+   with what would clear it, and with `/spades:close <id>` as the command that
+   tries again after that.
 
 ---
 

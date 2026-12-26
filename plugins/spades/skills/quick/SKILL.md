@@ -294,7 +294,9 @@ updated: YYYY-MM-DD
 `status: shipped` always means the change is on `main` (github,
 gitlab) or recorded as the shipment commit (local-git). A quick item
 that is started and dropped has its marker deleted; git history keeps
-the trace, and there is no terminal status to set.
+the trace, and there is no terminal status to set. `/spades:close` removes a
+shipped item's worktrees per `docs/FRAMEWORK.md § Scope Worktrees → Removing
+shipped worktrees`.
 
 ### `backend: linear`
 
