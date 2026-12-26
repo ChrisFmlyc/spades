@@ -125,6 +125,8 @@ self_test project bad-project-linear-lead-id.md fail
 self_test project bad-project-linear-lead-without-lead.md fail
 
 self_test scope bad-scope.md  fail
+self_test scope bad-scope-branch.md fail
+self_test scope bad-scope-bookkeeping-branch.md fail
 self_test scope good-scope.md pass
 self_test plan  bad-plan.md   fail
 self_test plan  good-plan.md  pass

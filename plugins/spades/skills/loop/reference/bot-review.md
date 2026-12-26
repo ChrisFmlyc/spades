@@ -45,7 +45,7 @@ answered and closed. Resume this flow when `/codereview:loop` returns.
 Its report also lists each false positive that `/codereview:fix`
 marked in the repository's `.wiz`, Wiz's exceptions file, with the
 rule, the file the finding is in and the commit. For each one, print
-a status line and append an audit line to the Plan:
+a status line and record the audit line as `SKILL.md § Loop state` sets out:
 
 ```
 ○ Bot false positive marked in .wiz — <rule> on <path> (<short-sha>)
@@ -77,5 +77,6 @@ classifies each unresolved thread as a bot's or a human's:
   finished or stopped and told you why.
 - **A human's** → § 2; pause.
 
-Zero unresolved threads from any author → append the `Loop — bot
-review clean` marker and return to the calling stage.
+Zero unresolved threads from any author → record the `Loop — bot
+review clean` marker (`SKILL.md § Loop state`) and return to the calling
+stage.

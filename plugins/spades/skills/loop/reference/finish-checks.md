@@ -280,7 +280,7 @@ For the first two, hand the status and the human's choice to
 `/codereview:fix` as one finding, push its commit, and return to
 Stage 7; a false positive is its `.wiz` entry to write
 ([`../SKILL.md § Boundaries`](../SKILL.md#boundaries)). For the third,
-append the approval:
+record the approval as `SKILL.md § Loop state` sets out:
 
 ```markdown
 - YYYY-MM-DD: Loop — merge over failed bot status approved by human: <status> by <bot>; … (<short-head>).
@@ -454,7 +454,8 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
 ```
 
 The `Worktrees` lines cover each branch removed and each one left or kept, as
-that section's last step sets out. On GitLab the block reads `Ship MR` and
+that section's last step sets out. For a Scope that its step 1 does not count
+as shipped, the one line is `kept — waits for <what step 1 names>`. On GitLab the block reads `Ship MR` and
 `Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`.
 Where assertion 2 counted approved bot statuses as green, the `GitLab` line
 ends `checks green except <status> by <bot>; … (failed bot status you

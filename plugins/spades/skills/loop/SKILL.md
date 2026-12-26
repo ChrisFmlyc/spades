@@ -195,9 +195,10 @@ indistinguishable and a human can take over at any boundary:
 | Any other `shipped` Plan — complete per Stage 14 | 15 — Next Plan, or FINISHED |
 
 The loop adds audit lines only for facts SPADES does not otherwise
-record. It appends them to the Plan's `## Audit Trail` until Close commits
-the records at Stage 11, and prints them from then on: a line written after
-that commit reaches no PR and leaves the worktree with an unsaved change. A
+record. It records each one in the Plan's `## Audit Trail`, in Close's
+bookkeeping worktree once that exists, until Close commits the records at
+Stage 11, and prints them from then on: a line written after that commit
+reaches no PR and leaves the worktree with an unsaved change. A
 printed approval holds for this run, and a run resumed in a new session asks
 for it again.
 
@@ -399,7 +400,7 @@ resuming re-enters at the derived stage.
 | 25 | Ship PR closed without merging; the pause points to `/spades:close P-<id> --reject "reason"`, because the loop never rejects a Plan itself | 7, 8 |
 | 26 | Bookkeeping branch already exists; the pause surfaces close's message | 11 |
 | 27 | A FINISHED assertion is unmet; the pause names it and its evidence | 15 |
-| 28 | On GitLab, a listed review bot's failed status that the human has not approved merging over: one that failed the MR's pipeline while every CI job passed, or the bot's newest of its name on any pipeline of the head; the human chooses a fix, a false-positive mark, or merging over it (`reference/finish-checks.md § Failed pipeline`) | 8, 13 |
+| 28 | On GitLab, a listed review bot's failed status that the human has not approved merging over: one that failed the MR's pipeline while every CI job passed, or the bot's newest of its name on any pipeline of the head; the human chooses a fix, a false-positive mark, or merging over it (`reference/finish-checks.md § Failed pipeline`) | 8, 13, 15 |
 
 A child skill's refusal is surfaced verbatim. For a refused command, the
 pause block names the command and the two ways forward: the human allows
@@ -470,7 +471,9 @@ The authorisation in § Who may invoke this is bounded by these:
 ## Edge cases
 
 - **Scope already `done`** → Stage 15 when it has `bookkeeping_branches:` and
-  a branch it names still exists locally. Otherwise report and exit.
+  a branch it names still exists locally, taking names as step 2 of
+  `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.
+  Otherwise report and exit.
 - **A Plan is `rejected`** → terminal; move to the next unblocked
   sibling. Stage 11 handles the rollup.
 - **Ship PR merged outside the loop** → Stage 7/8 sees `MERGED`;

@@ -27,9 +27,15 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - Deliver and Close write a carry-over line with the git hash of each record
   they copy to the next worktree. A leftover copy is cleared only when it
   still has that hash; a worktree with any other change is left as it is.
-  Private learnings and review reports are first copied to the main checkout.
-- Running `/spades:close` again continues a close-out whose PR was still
-  open, where it used to stop with "already shipped".
+  Private learnings and review reports are first copied to the main checkout,
+  never over a file that is there. A worktree that holds an unsaved draft, or
+  another ignored file that exists nowhere else such as a `.env.local`, is
+  kept and the file is named.
+- Running `/spades:close` again continues a close-out that has steps left,
+  such as an open PR or a branch it kept, where it used to stop with "already
+  shipped".
+- Branch names in a Scope must be ones `/repo:branch` allows; the frontmatter
+  lint checks them.
 - The loop prints its audit lines once Close has committed the records, and
   `Loop — FINISHED.` is printed only.
 - `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` holds the

@@ -1924,24 +1924,38 @@ files may be behind. When the fetch fails, remove nothing and say so.
    is `shipped`, and every other one is `shipped` or `rejected`. Look for its
    Plans in every registered worktree too: one that only a worktree holds
    counts as not shipped. When the work has not shipped, end here and name
-   what it waits for.
+   what it waits for: the unfinished Plan and its status, or, when only a
+   worktree holds the finished records, those records reaching the default
+   branch.
 2. **Which branches?** The names the Scope or marker records: `branch:`, every
-   entry of `bookkeeping_branches:`, and `documentation_branch:`.
+   entry of `bookkeeping_branches:`, and, for a Scope, `documentation_branch:`.
+   - Any merged PR can write a record, so take a name only when `/repo:branch`
+     allows it, and leave and report any other. In every command, put a name
+     or path that came from a record in single quotes.
    - Scopes share a documentation branch. Take it only when every Scope that
      records it, on the default branch or in any worktree, has shipped by
      step 1. Otherwise leave it and name the Scope it still holds.
    - A name comes from the record alone. When a field is missing, tell the
      person which one, and that a branch of that kind may remain.
-3. **Which hold unsaved work that git ignores?** `/repo:sync` deletes ignored
-   files with the worktree. Look at the ignored files in each branch's
-   worktree, and leave the branch out, naming the file and the reason, when:
-   - a file under `.spades/learnings/private/` or `.spades/reviews/` cannot go
-     to the same path in the main checkout, because git does not ignore that
-     path there or a different file has it. When the default branch already
-     ignores the path, updating the main checkout is what clears this.
-   - `.spades/.tmp/` holds the draft of a record (`<id>.md`, or a learning's
-     dated name) that the default branch lacks. Anything else there, such as a
-     review's diff or an approval's `-checks.md`, is scratch.
+3. **Which would lose a file that is nowhere else?** `/repo:sync` deletes
+   ignored files with the worktree. In each branch's worktree, look at what git
+   ignores (`git status --porcelain --ignored`) and at everything in
+   `.spades/.tmp/`. Leave the branch out, naming the file by its path and
+   giving the reason, when there is:
+   - **a private file that cannot be saved** — one under
+     `.spades/learnings/private/` or `.spades/reviews/`, when git does not
+     ignore the same path in the main checkout, or a different file has that
+     path there or in another of these worktrees. When the default branch
+     already ignores the path, updating the main checkout is what clears this.
+   - **an unsaved draft** — a file in `.spades/.tmp/` with the name of a
+     record, a learning or a project document (§ CLI review pane), when its
+     text is not in the file it was written for in that worktree. Compare
+     without the frontmatter and the audit trail, which later steps change.
+     Any other file there, such as a review's diff or an approval's
+     `-checks.md`, is scratch.
+   - **any other ignored file**, such as a `.env.local`, that the main checkout
+     lacks or holds with different content, unless an install, a build, a test
+     run or a SPADES page render writes it again.
 4. **Load `/repo:sync` once.** Invoke `/repo:sync --remove <branch>
    [<branch> …]` from the main checkout with every branch that is left; with
    none left, make no call. Check that the text it loaded describes
@@ -1949,13 +1963,17 @@ files may be behind. When the fetch fails, remove nothing and say so.
    and would reset the current branch instead: follow none of that text. Then,
    or when `/repo:sync` is not installed, go to step 6 with every file as it
    was and every branch kept. The reason is that `repo` 0.13.0 or later is
-   needed; give the harness's command for it, in Claude Code `/plugin update
-   repo@ai-skills` (`/plugin install` when missing) and `/reload-plugins`.
-5. **Save, clear, then follow the skill.** Before its script runs, in each of
-   those branches' worktrees:
+   needed; give the harness's commands for it, in Claude Code `/plugin
+   marketplace update ai-skills`, `/plugin update repo@ai-skills` (`/plugin
+   install` when missing) and `/reload-plugins`.
+5. **Save, clear, then follow the skill.** Before its script runs, go through
+   the worktrees of those branches. `/repo:sync` keeps the main checkout, a
+   locked worktree and the one this session was started in, so leave the files
+   there as they are. In each of the others:
    - Copy the ignored files under `.spades/learnings/private/` and
-     `.spades/reviews/` to the same path in the main checkout and compare the
-     copies. A branch whose copy fails is left out of the script's arguments.
+     `.spades/reviews/` to the same path in the main checkout, never over a
+     file that is there, then compare. Leave a branch out of the script's
+     arguments when one of its files is not there with the same content.
    - Clear SPADES's own leftovers. `git status --porcelain
      --untracked-files=all` lists what is uncommitted, and a listed file is a
      leftover when it is one of these:
@@ -1963,7 +1981,7 @@ files may be behind. When the fetch fails, remove nothing and say so.
        the hash for it in the latest carry-over line from this branch, on its
        Scope or Quick marker (§ Carry-Forward → The carry-over line)
      - the `.html` page beside such a record
-     - an untracked file under `.spades/.tmp/`
+     - an untracked scratch file under `.spades/.tmp/` (step 3)
 
      When every listed file is a leftover, delete the untracked ones and
      return the others to their committed version. When one is not, or you
@@ -2069,7 +2087,9 @@ the audit trail of the Scope, or of the Quick marker, in the new worktree:
 
 `<path>` starts at the SPADES root, and `<hash>` is what `git hash-object`
 prints for the original at that moment. List a file only when everything
-uncommitted in it was carried over. The line is a lookup: it shows that a file
+uncommitted in it was carried over, and leave out every file under
+`.spades/learnings/private/` and `.spades/reviews/`, because the line is
+published with the record. The line is a lookup: it shows that a file
 still in the old worktree is the one that was carried (§ Scope Worktrees →
 Removing shipped worktrees).
 

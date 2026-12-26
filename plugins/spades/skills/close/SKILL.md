@@ -66,11 +66,14 @@ so the already-presented page shows the terminal status.
 - **A close-out with steps left** — the target reads `shipped` or `done` in
   the latest copy of its record, on the default branch or in a bookkeeping
   worktree; its Scope or Quick marker there has `bookkeeping_branches:`; and a
-  branch that record names still exists locally. Skip Steps 1 to 4 and
-  continue that flow at the first of B3 to B7 still to do, through
-  `/repo:newbranch --resume <branch>` for B3 and B4. `find_review` on the
-  bookkeeping branch gives its PR, and the records there hold what the
-  confirmation prints.
+  branch that record names still exists locally, taking names as step 2 of
+  `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` does.
+  Skip Steps 1 to 4, run **B1**, and continue that flow at its first step
+  still to do. While the bookkeeping worktree holds the records uncommitted,
+  that is the flow's edit step: resume the worktree with `/repo:newbranch
+  --resume <branch>`, and ask each question of that step whose answer the
+  records do not hold. `find_review` on the bookkeeping branch gives its PR,
+  and the records there hold what the confirmation prints.
 
 **Step 1 — Show the target.** Read `review_format:` from `.spades/config`.
 With `cli`, the default, call the `show` tool of the CLI review pane
@@ -238,7 +241,7 @@ for that Scope or Quick item, and put the result in the confirmation:
 ✓ Files saved:           <path>, <path> → the main checkout
 ○ Worktree kept:         <branch> — <reason>      # one line per branch left or kept
 ○ Worktree kept:         no `<field>:` recorded on <id>, so one may remain
-○ To remove it:          <what clears the reason>, then /spades:close <id>
+○ To remove it:          <what clears the reason>, then /spades:close <id>   # one line per reason
 ```
 
 Print the lines that apply. While the work has not shipped, the one line is

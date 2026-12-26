@@ -145,17 +145,17 @@ operations and review-bot triage:
 
 | When you need to… | Use |
 |---|---|
-| Initialise a new git repo | `/repo:init` |
+| Initialise a git repo | `/repo:init` |
 | Start new work on a branch and worktree | `/repo:newbranch` |
 | Clean up after a merge | `/repo:sync` |
 | Refuse to commit on `main` / `master` | `/repo:branch` |
-| Drive a PR to zero review-bot findings | `/codereview:loop` |
+| Clear a PR's review-bot findings | `/codereview:loop` |
 | Fix one or more review findings | `/codereview:fix` |
 
 - Scope, Plan and Approve share one documentation worktree. The first
   `/spades:deliver` creates the Scope's delivery branch and worktree,
-  which its Plans share; its code Plans share one delivery PR. Once
-  shipped, Close removes them
+  shared by its Plans; its code Plans share one delivery PR. Once
+  the close PR merges, Close removes them
   (`docs/FRAMEWORK.md § Scope Worktrees`, § Freshness).
 - Pre-existing uncommitted changes, including staged changes and
   deletions, require the human's inclusion decision before
