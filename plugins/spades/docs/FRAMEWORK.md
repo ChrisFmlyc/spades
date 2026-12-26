@@ -1991,7 +1991,7 @@ files may be behind. When the fetch fails, remove nothing and say so.
        has no other change staged: no deletion, and no version (`git rev-parse
        :./<path>`) whose hash is neither that one nor its committed version's
        (`git rev-parse HEAD:./<path>`)
-     - the `.html` page beside such a file, when it is SPADES's render of that
+     - the `.html` page of such a file, when it is SPADES's render of that
        file: everything in it, and in any version staged for it, comes from the
        file, from the page's template, or from what a render adds itself (the
        date, the plugin version, a Scope's list of Plans)
@@ -2013,13 +2013,11 @@ files may be behind. When the fetch fails, remove nothing and say so.
    command that tries again after that, where `<id>` is a Plan of the Scope
    that shipped, or the Quick item. A file is cleared by copying what the
    person wants to keep to a place outside the worktree, then undoing the edit
-   or deleting the file there. A staged change is cleared with `git -C
-   '<worktree>' restore --staged -- '<path>'`, after `git -C '<worktree>' show
-   ':./<path>'` has printed any staged version to keep, with `<path>` as `git
-   -C '<worktree>' -c core.quotePath=false diff --cached --name-only
-   --no-renames` lists it. A staged rename is two of those paths: unstage both,
-   and print the new one, which has the staged version. Committing the edit or
-   the staged change would keep the branch as well.
+   or deleting the file there. A staged change is cleared by saving any staged
+   version to keep (`git show`), then unstaging it (`git restore --staged`), a
+   rename under both of its names. Give these as commands that run as printed
+   from the main checkout, with the worktree and each path filled in and quoted.
+   Committing the edit or the staged change would keep the branch as well.
 
 ---
 
