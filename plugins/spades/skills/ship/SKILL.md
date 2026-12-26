@@ -1,7 +1,7 @@
 ---
 name: ship
 description: Ships the deliverable produced by an approved Plan after evaluation. Branches on `deliverable_type:` — code gets a GitHub PR or GitLab MR + review + merge; artefact gets a recorded reference (URL, path, doc ID); action gets evidence of completion. Use after `/spades:evaluate` has issued a PASS, when someone says "ship this", "release this", "merge it", or when a Plan is in status `evaluating` with a PASS verdict or in status `shipping`.
-version: 3.9.1
+version: 3.10.0
 ---
 
 # /spades:ship
@@ -160,21 +160,36 @@ Continue to Step 4.
 ## Step 4 — Finalise (single-phase paths)
 
 Reached from the local-git driver, from Branches B and C, and from a
-Step 1 resume whose shipment is already recorded. Set the
-Plan to `status: shipped`, `updated: <today>`, then apply the Scope
-rollup per `docs/FRAMEWORK.md § Scope status rollup`:
+Step 1 resume whose shipment is already recorded. The Plan stays at
+`shipping` until the questions here are answered, so that a run which stops
+at one is picked up at this step.
 
-- **Every sibling `shipped`** → Scope `status: done`; append
-  `- YYYY-MM-DD: All plans shipped. Scope done.`
-- **All terminal, a mix of `shipped` and `rejected`, at least one
-  `shipped`** → ask the human to acknowledge it,
-  listing the rejected siblings. On acceptance the Scope is `done`
-  with `- YYYY-MM-DD: All plans terminal. Shipped: <n>. Rejected:
-  <m> (acknowledged: P-…). Scope done.`; on decline the Scope is
-  unchanged and the Plan's audit trail records
-  `- YYYY-MM-DD: Scope rollup deferred (mixed-terminal; human
-  declined).`
-- **A sibling still in flight** → no rollup.
+1. **Does the Scope roll up?** List its Plans, every `.spades/plans/P-*.md`
+   whose `scope:` is this Scope, count this one as `shipped`, and apply
+   `docs/FRAMEWORK.md § Scope status rollup`:
+   - **Every sibling `shipped`, acceptance criteria covered** → it does, with
+     the line `- YYYY-MM-DD: All plans shipped. Scope done.`
+   - **Every sibling `shipped`, criteria left uncovered** → ask: *Leave the
+     Scope open* *(Recommended)*, which appends `- YYYY-MM-DD: Rollup withheld
+     — <n>/<m> acceptance criteria uncovered: <list>.` to the Scope, or *Roll
+     up anyway*, which adds the uncovered criteria to the rollup line.
+   - **All terminal, a mix of `shipped` and `rejected`, at least one
+     `shipped`** → ask the human to acknowledge it, listing the rejected
+     siblings. On acceptance it does, with the line `- YYYY-MM-DD: All plans
+     terminal. Shipped: <n>. Rejected: <m> (acknowledged: P-…). Scope done.`;
+     on decline the Scope is unchanged and the Plan's audit trail records
+     `- YYYY-MM-DD: Scope rollup deferred (mixed-terminal; human
+     declined).`
+   - **A sibling still in flight** → no rollup.
+2. **Leads.** For a Scope that rolls up, follow `docs/FRAMEWORK.md § Leads
+   handoff → When a Lead's work ships`.
+3. **Write the status.** Set the Plan to `status: shipped`, `updated:
+   <today>`, and a Scope that rolls up to `status: done`, `updated: <today>`,
+   with its line from step 1.
+4. **Commit a finished Scope.** When the Scope is `done`, commit its records
+   and each Lead that changed on the Scope's branch, through `/repo:branch`
+   with `chore(spades): record <scope_id> as done`
+   (`docs/FRAMEWORK.md § Carry-Forward → Phase handoffs`).
 
 With `backend: linear`, move the sub-issue to Done, and the parent
 Issue to Done when the Scope rolls up to `done`.
@@ -188,6 +203,8 @@ Single-phase paths print:
 ✓ Plan shipped:   P-rag-pipeline-lookup-3HyD
 ✓ Scope:          S-add-ai-helper-bot (done — all plans shipped)
 ✓ Artefact:       https://docs.example.com/…  (or commit / evidence)
+<the Lead lines of Step 4>                 # when the Scope came from a Lead
+✓ Records:        <short-sha> on <branch>[, not pushed]   # when Step 4 committed them
 ✓ Status:         shipped
 
 Next:
