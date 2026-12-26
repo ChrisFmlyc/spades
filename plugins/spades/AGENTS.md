@@ -279,7 +279,7 @@ Scope records its intended delivery `branch:` without creating it. The first
 transfers the selected Scope's authorised records and adds `base_commit:`.
 Deliver, Evaluate and Ship use that worktree; subsequent Plans share it.
 Established delivery resumes via `/repo:newbranch --resume <branch>`.
-The documentation branch and its other Scopes remain available.
+The documentation branch keeps its other Scopes.
 
 One Scope's code Plans share one delivery PR. A dependency is ready when
 shipped, or after a confirmed PASS on the same branch; it becomes shipped
@@ -291,9 +291,11 @@ Read-only workers receive the intended Scope/PR worktree and revision,
 and verify that context. They do not switch or pull main. A moving remote
 base is handled deliberately on the PR branch, with affected checks rerun.
 
-Completion retains branches and worktrees. New work prepares its own base;
-cleanup is a separate explicit request. The full contracts live in
-`docs/FRAMEWORK.md § Scope Worktrees` and § Freshness.
+Once a Scope or Quick item has shipped and its bookkeeping PR is merged,
+`/spades:close`, or `/spades:loop` for its own run, removes that work's
+branches and worktrees through `/repo:sync --remove`. All other work keeps
+them. The full contracts live in `docs/FRAMEWORK.md § Scope Worktrees` and
+§ Freshness.
 
 ## Review-page ownership
 
@@ -350,11 +352,12 @@ logic inside a SPADES skill.
 |-------------------|-----|
 | Initialise a new git repo | `/repo:init` — `git init`, placeholder README, wires origin, pushes to main. |
 | Start new work on a branch and worktree | `/repo:newbranch` — owns naming, clean/current default-branch preparation and worktree creation. |
-| Explicitly request post-merge cleanup | `/repo:sync` — separate from starting or completing work. |
+| Clean up after a merge | `/repo:sync` — `--remove <branch>…` takes away named branches and their worktrees once it has checked each one; Close and the loop call it for shipped work. |
 | Refuse to commit on `main` / `master` | `/repo:branch` enforces this absolutely — no overrides. |
 
 Deliver, Quick, and Close call `/repo:newbranch` for new work; existing
-delivery phases resume its worktree. `/repo:branch` is the commit and
+delivery phases resume its worktree. Only `/repo:sync` deletes a branch or a
+worktree. `/repo:branch` is the commit and
 name guardrail, invoked by the repo workflow. The dependency is
 one-directional: SPADES → `repo`, never the reverse.
 

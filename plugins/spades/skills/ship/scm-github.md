@@ -77,8 +77,9 @@ to `/spades:ship`, which exits:
 Once the PR is squash-merged:
   /spades:close P-<plan-id>  — verifies the merge, records the
                                Shipped marker on main via a
-                               bookkeeping PR, mirrors to Linear
-  Worktrees remain available. New work starts via /repo:newbranch.
+                               bookkeeping PR, mirrors to Linear,
+                               then removes the shipped worktrees
+  New work starts via /repo:newbranch.
 ```
 
 ## Edge cases

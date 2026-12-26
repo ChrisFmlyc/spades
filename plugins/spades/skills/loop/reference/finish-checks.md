@@ -454,10 +454,10 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
 
 `kept` takes one line for each branch left or kept, and either line is left
 out when it has nothing to name. On GitLab the block reads `Ship MR` and
-`Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`. Where assertion 2
-counted approved bot statuses as green, the `GitLab` line ends `checks
-green except <status> by <bot>; … (failed bot status you approved
-merging over)`.
+`Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`.
+Where assertion 2 counted approved bot statuses as green, the `GitLab` line
+ends `checks green except <status> by <bot>; … (failed bot status you
+approved merging over)`.
 
 ### 1. Ship PR squash-merged
 

@@ -8,6 +8,37 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.20.0] — 2026-12-26
+
+- **Minor**: Branches and worktrees go once their work has shipped. When the
+  bookkeeping PR is merged, `/spades:close`, or `/spades:loop` after its
+  finished checks, makes one `/repo:sync --remove` call for the Scope's or
+  Quick item's own branches and shows what was removed and why anything was
+  kept. `/repo:sync` checks and deletes; SPADES only decides what has shipped.
+  This needs `repo` 0.13.0 or later. With an older or missing `repo`, SPADES
+  says so, leaves the worktrees and finishes the close.
+- A Scope has shipped when at least one of its Plans is `shipped` and every
+  other one is `shipped` or `rejected`, read from the freshly fetched default
+  branch. Rejected, abandoned, dropped and unfinished work keeps its
+  worktrees.
+- New optional fields `documentation_branch:` (Scope) and
+  `bookkeeping_branches:` (Scope and Quick marker) record the branches to
+  remove. One that is not recorded is left and named.
+- Deliver and Close write a carry-over line with the git hash of each record
+  they copy to the next worktree. A leftover copy is cleared only when it
+  still has that hash; a worktree with any other change is left as it is.
+  Private learnings and review reports are first copied to the main checkout.
+- Running `/spades:close` again continues a close-out whose PR was still
+  open, where it used to stop with "already shipped".
+- The loop prints its audit lines once Close has committed the records, and
+  `Loop — FINISHED.` is printed only.
+- `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees` holds the
+  rule and replaces *Retaining work*. Linear mirroring in Close is step B6 and
+  the removal is B7.
+- Skills bumped: close 4.19.0, deliver 4.6.0, list 3.7.1, loop 1.21.0, quick
+  2.10.0, scope 4.5.0, setup 4.21.1, ship 3.9.1, status 3.7.1.
+  `agents_version` 3.10.0.
+
 ## [6.19.1] — 2026-12-23
 
 - **Patch**: Record the verified shipment of

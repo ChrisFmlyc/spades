@@ -1917,7 +1917,7 @@ Work in the main checkout, the first entry of `git worktree list`. Read every
 record from the default branch, freshly fetched (`git fetch <remote>
 <default-branch>`, then `git show <remote>/<default-branch>:./.spades/<path>`
 from the SPADES root): a worktree's copy is older, and the main checkout's own
-files may be behind.
+files may be behind. When the fetch fails, remove nothing and say so.
 
 1. **Has it shipped?** A Quick item has when its marker reads `status:
    shipped`. A Scope has when it is not `abandoned`, at least one of its Plans
@@ -1939,26 +1939,27 @@ files may be behind.
      ignore that path, a different file is already there, or the copy fails.
    - Leave the branch out when `.spades/.tmp/` holds a draft of a record that
      the default branch lacks.
-4. **Clear SPADES's own leftovers.** `git status --porcelain
-   --untracked-files=all` lists what is uncommitted in the worktree. A listed
-   file is a leftover when it is one of these:
+4. **Load `/repo:sync` once.** Invoke `/repo:sync --remove <branch>
+   [<branch> …]` from the main checkout with every branch that is left; with
+   none left, make no call. Before following the skill, check that the text it
+   loaded describes `--remove`. Releases of the `repo` plugin before 0.13.0
+   have no such mode and would reset the current branch instead: follow none
+   of that text, say that `repo` needs updating, and name the branches left.
+   When `/repo:sync` is not installed, say that and name them. Either way the
+   removal ends here with every worktree unchanged.
+5. **Clear SPADES's own leftovers, then follow the skill.** In each of those
+   branches' worktrees, `git status --porcelain --untracked-files=all` lists
+   what is uncommitted. A listed file is a leftover when it is one of these:
    - a record that the default branch has, whose `git hash-object` equals the
-     hash in the latest carry-over line for that file from this branch
-     (§ Carry-Forward → The carry-over line)
+     hash for it in the latest carry-over line from this branch, on its Scope
+     or Quick marker (§ Carry-Forward → The carry-over line)
    - the `.html` page beside such a record
    - an untracked file under `.spades/.tmp/`
 
    When every listed file is a leftover, delete the untracked ones and return
    the others to their committed version. When one is not, or you cannot tell,
-   change nothing in that worktree and keep its branch in the call:
-   `/repo:sync` keeps the worktree and gives the reason.
-5. **Make one call.** Invoke `/repo:sync --remove <branch> [<branch> …]` from
-   the main checkout with every branch that is left; with none left, make no
-   call. Before following the skill, check that the text it loaded describes
-   `--remove`. Releases of the `repo` plugin before 0.13.0 have no such mode
-   and would reset the current branch instead: follow none of that text, say
-   that `repo` needs updating, and name the branches left. When `/repo:sync`
-   is not installed, say that and name them.
+   change nothing in that worktree: `/repo:sync` keeps it and gives the
+   reason.
 6. **Pass on the answer.** Show what became of each branch, with the reason
    for every one kept, word for word. The work stays closed whatever the
    answer. A kept branch is the person's to deal with: make no second call and
