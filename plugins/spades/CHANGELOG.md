@@ -35,7 +35,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - Running `/spades:close` again continues a close-out that has steps left,
   such as an open PR or a branch it kept, where it used to stop with "already
   shipped". `/spades:loop` tries the removal again for a `done` Scope given by
-  name.
+  name, and fetches the default branch before it works out where to resume.
 - Branch names in a Scope must be ones `/repo:branch` allows; the frontmatter
   lint checks them.
 - The loop prints its audit lines once Close has committed the records, and

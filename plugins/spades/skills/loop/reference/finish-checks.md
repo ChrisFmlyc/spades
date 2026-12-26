@@ -450,6 +450,7 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
   Scope         done — <n> plan(s) shipped
   Worktrees     removed <branch> (was <short-sha>)
                 kept <branch> — <reason>
+                not a leftover: <path> — <why>
                 to remove it: <what clears the reason>, then /spades:close <id>
 
   Nothing outstanding. This Scope is closed.

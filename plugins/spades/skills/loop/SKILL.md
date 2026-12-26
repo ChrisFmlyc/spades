@@ -143,22 +143,27 @@ Every failure is an abort with a pointer.
 5. The host's CLI installed and authenticated — `gh` for GitHub,
    `glab` for GitLab (`command -v`, then `probe_auth`). Every stage from
    7 onward depends on it.
-6. Resolve the target Scope per § Target Resolution. The candidates are
-   the Scopes of any non-terminal status, and a `done` one when the
-   argument names it or one of its Plans; § Edge cases says whether that
-   run goes on. A `P-…` argument resolves to its parent Scope and pins
-   that Plan. An `L-…` argument, with or without `--promote`, names a
-   Lead rather than a Scope. For a Lead, or zero Scope candidates, end
-   the run with "Write the Scope first", then start the intake in the
-   human's turn, noting that the human asked for the loop:
-   `/spades:leads --promote L-…` for a Lead, `/spades:scope
-   <description>` otherwise. The human chooses the route and confirms
-   the Scope there, and the Scope's confirmation offers a fresh
+6. Fetch the default branch, whose records show what has finished
+   (§ Scope Worktrees → Entering or resuming work), then resolve the target
+   Scope per § Target Resolution. The candidates are the Scopes of any
+   non-terminal status, and a `done` one when the argument names it or one
+   of its Plans; § Edge cases says whether that run goes on. A `P-…`
+   argument resolves to its parent Scope and pins that Plan. An `L-…`
+   argument, with or without `--promote`, names a Lead rather than a Scope.
+   For a Lead, or zero Scope candidates, end the run with "Write the Scope
+   first", then start the intake in the human's turn, noting that the
+   human asked for the loop: `/spades:leads --promote L-…` for a Lead,
+   `/spades:scope <description>` otherwise. The human chooses the route and
+   confirms the Scope there, and the Scope's confirmation offers a fresh
    `/spades:loop` run.
 7. Verify ancestors active per § Target Resolution →
-   Parent-status precondition, when the Scope is not yet `done`.
-8. Select the working context per § Scope Worktrees: stay in the
-   documentation context for Plan and Approve until delivery is
+   Parent-status precondition, unless the Scope is `done` and every Plan
+   under it is terminal.
+8. Select the working context per § Scope Worktrees. For a Scope that step
+   7 leaves out, that is the main checkout and the default branch's records:
+   announce the Scope and the one action this run takes, removing its local
+   worktrees and branches, then go to § Edge cases. For any other, stay in
+   the documentation context for Plan and Approve until delivery is
    established. Stage 3 delegates creation to `/spades:deliver`; retain
    its returned working directory for subsequent stages and workers. Resume
    established delivery through `/repo:newbranch --resume <branch>`.

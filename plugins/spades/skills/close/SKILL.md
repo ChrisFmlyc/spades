@@ -244,6 +244,7 @@ for that Scope or Quick item, and put the result in the confirmation:
 ✓ Worktrees removed:     <branch> (was <short-sha>), <branch> (was <short-sha>)
 ✓ Files saved:           <path>, <path> → the main checkout
 ○ Worktree kept:         <branch> — <reason>      # one line per branch left or kept
+○ Not a leftover:        <path> — <why>           # when uncommitted files kept it
 ○ Branch not recorded:   no `<field>:` on <id>, so its worktree may remain
 ○ Branch name not used:  '<name>' in `<field>:` of <id>, which /repo:branch does not allow
 ○ To remove it:          <what clears the reason>, then /spades:close <id>   # one line per reason

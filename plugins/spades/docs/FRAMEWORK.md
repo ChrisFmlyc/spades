@@ -1910,8 +1910,8 @@ is the only thing that deletes a branch or a worktree.
 
 `/spades:close` does this as its last step. In a `/spades:loop` run the loop
 does it instead, once, after the finished gate. Work that was rejected,
-abandoned, archived, dropped or is unfinished keeps its worktrees, and so does
-every repository with `scm: local-git`, which has no bookkeeping PR.
+abandoned, dropped or is unfinished keeps its worktrees, and so does every
+repository with `scm: local-git`, which has no bookkeeping PR.
 
 Work in the main checkout, the first entry of `git worktree list`. Read every
 record from the default branch, freshly fetched (`git fetch <remote>
@@ -1984,17 +1984,17 @@ files may be behind. When the fetch fails, remove nothing and say so.
      leftover when it is one of these:
      - a file that the default branch has, whose `git hash-object` equals the
        hash for it in the latest carry-over line from this branch, on the
-       Scope or Quick marker (§ Carry-Forward → The carry-over line), and whose
-       staged version, if it has one (`git rev-parse :./<path>`), has that same
-       hash or the hash of its committed version (`git rev-parse
-       HEAD:./<path>`)
+       Scope or Quick marker (§ Carry-Forward → The carry-over line), and which
+       has no other change staged: no deletion, and no version (`git rev-parse
+       :./<path>`) whose hash is neither that one nor its committed version's
+       (`git rev-parse HEAD:./<path>`)
      - the `.html` page beside such a file
      - an untracked scratch file under `.spades/.tmp/` (step 3)
 
-     When every listed file is a leftover, delete the untracked ones and
-     return the others to their committed version. When one is not, or you
-     cannot tell, change none of them: `/repo:sync` keeps the worktree and
-     gives the reason.
+     When every listed file is a leftover, return each one to its committed
+     version, on disk and in the index, and delete from both the ones that
+     have none. When one is not a leftover, or you cannot tell, change none of
+     them: `/repo:sync` keeps the worktree and gives the reason.
 6. **Pass on the answer** in the caller's own lines, which stand in for
    `/repo:sync`'s closing list: each branch removed with the commit it was at,
    the files saved to the main checkout, and each branch kept with its reason
@@ -2007,7 +2007,9 @@ files may be behind. When the fetch fails, remove nothing and say so.
    command that tries again after that, where `<id>` is a Plan of the Scope
    that shipped, or the Quick item. A file is cleared by copying what the
    person wants to keep to a place outside the worktree, then undoing the edit
-   or deleting the file there. Committing it would keep the branch as well.
+   or deleting the file there. A staged change is cleared with `git restore
+   --staged -- <path>`, once `git show :./<path>` has printed any version to
+   keep. Committing either would keep the branch as well.
 
 ---
 
