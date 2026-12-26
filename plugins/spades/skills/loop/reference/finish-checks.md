@@ -449,7 +449,9 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
   Close PR      #<m> merged        <short-sha>
   Scope         done — <n> plan(s) shipped
   Leads         closed <L-id>[ — left out: <part>]
-                issue still open: <url> — <reason>, then /spades:leads --sync <L-id>
+                issue still open: <url> — <reason>
+                to close it: <what clears the reason>, then
+                /spades:leads --sync <L-id> in an up-to-date <branch that holds its record>
   Worktrees     removed <branch> (was <short-sha>)
                 kept <branch> — <reason>
                 not a leftover: <path> — <why>

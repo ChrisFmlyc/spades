@@ -160,9 +160,11 @@ Continue to Step 4.
 ## Step 4 — Finalise (single-phase paths)
 
 Reached from the local-git driver, from Branches B and C, and from a
-Step 1 resume whose shipment is already recorded. Set the
-Plan to `status: shipped`, `updated: <today>`, then apply the Scope
-rollup per `docs/FRAMEWORK.md § Scope status rollup`:
+Step 1 resume whose shipment is already recorded. Settle the Scope
+rollup first, with this Plan counted as `shipped`, so a run that stops at
+its question resumes here. Then set the Plan to `status: shipped`,
+`updated: <today>`. The rollup, per `docs/FRAMEWORK.md § Scope status
+rollup`:
 
 - **Every sibling `shipped`** → Scope `status: done`; append
   `- YYYY-MM-DD: All plans shipped. Scope done.`

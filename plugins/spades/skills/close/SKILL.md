@@ -191,9 +191,9 @@ proposed commit. Commit through `/repo:branch` with the flow's
 ### B4 — Open the bookkeeping PR
 
 Pass the draft title/body through `/repo:pr` and write its result to a
-body file. Push to the configured remote (with `scm: gitlab`, after
-checking it against `gitlab.host` and `gitlab.project`), then open the
-PR with `open_review(<bookkeeping-branch>, <default-branch>, <title>,
+title file and a body file. Push to the configured remote (with
+`scm: gitlab`, after checking it against `gitlab.host` and
+`gitlab.project`), then open the PR with `open_review(<bookkeeping-branch>, <default-branch>, <title-file>,
 <body-file>)`:
 
 ```bash
@@ -230,11 +230,10 @@ merge SHA as `docs/FRAMEWORK.md § SCM Drivers` normalises them.
 
 ### B6 — Linear mirror (`backend: linear`)
 
-Runs after the bookkeeping commit is on `main`, so Linear never
-leads the audit trail. Each flow states its own transition and
-comment. A Lead's own issue closes earlier, with the Lead
-(`docs/FRAMEWORK.md § Leads handoff → When a Lead's work ships`). With
-`backend: local` the file on `main` is the record.
+Moves the closed record's own issue once the bookkeeping commit is on
+`main`; a Lead's issue closes with the Lead (`docs/FRAMEWORK.md § Leads
+handoff → When a Lead's work ships`). Each flow states its own transition
+and comment. With `backend: local` the file on `main` is the record.
 
 ### B7 — Remove the shipped worktrees
 

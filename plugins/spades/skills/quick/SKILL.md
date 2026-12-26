@@ -196,7 +196,8 @@ finalise."* ("MR" on GitLab).
 commit. Follow `docs/FRAMEWORK.md § Leads handoff → When a Lead's work
 ships`, commit the marker and any Lead it closed through `/repo:branch` with
 `chore(spades): ship <Q-id>` (§ Carry-Forward → Phase handoffs), and print
-its Lead lines. Single-phase; the item has no `/spades:close` run.
+`✓ <Q-id> shipped. Commit: <sha>.` with its Lead lines. Single-phase; the
+item has no `/spades:close` run.
 
 #### PR description (github, gitlab)
 

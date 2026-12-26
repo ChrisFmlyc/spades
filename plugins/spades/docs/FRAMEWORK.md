@@ -222,11 +222,11 @@ its own track. The Scope's audit trail records both transitions.
 
 **Rejected Plans do not block rollup, but require explicit
 acknowledgement.** The skill rolling the Scope up lists every
-`.spades/plans/P-*.md` whose `scope:` is the Scope, on the freshly fetched
-default branch and in each registered worktree. A Plan that is `shipped` or
-`rejected` on the default branch has that status; any other has the one in
-the checkout the skill works in, or else in the worktree that holds it. Each
-is then `shipped`, `rejected` or still in flight:
+`.spades/plans/P-*.md` whose `scope:` is the Scope, on the default branch
+(freshly fetched when there is a remote) and in each registered worktree. A
+Plan that is `shipped` or `rejected` on the default branch has that status;
+any other has the one in the checkout the skill works in, or else in the
+worktree that holds it. Each is then `shipped`, `rejected` or still in flight:
 
 - Every sibling `shipped` → roll up silently to `done`.
 - Mix of `shipped` and `rejected`, at least one `shipped` →
@@ -945,7 +945,7 @@ last segment of its URL.
 |---|---|---|
 | `probe_auth` | `gh auth status` | `glab auth status --hostname <gitlab.host>` |
 | `find_review(branch, base)` | `gh pr list -R <gh-repo> --head <branch> --base <base> --state all --limit 1000 --json number,url,state,isCrossRepository`, filtered as below | `glab api --paginate --hostname <host> "projects/<project>/merge_requests?source_branch=<branch>&target_branch=<base>&state=all"`, filtered as below |
-| `open_review(branch, base, title, body-file)` | `gh pr create -R <gh-repo> --head <branch> --base <base> --title "<title>" --body-file <body-file>` | `glab mr create -R <repo-url> --head <repo-url> --source-branch <branch> --target-branch <base> --title "<title>" --description-file <body-file> --squash-before-merge --yes` |
+| `open_review(branch, base, title-file, body-file)` | `gh pr create -R <gh-repo> --head <branch> --base <base> --title "$(cat <title-file>)" --body-file <body-file>` | `glab mr create -R <repo-url> --head <repo-url> --source-branch <branch> --target-branch <base> --title "$(cat <title-file>)" --description-file <body-file> --squash-before-merge --yes` |
 | `review_state(ref)` | `gh pr view <n> -R <gh-repo> --json state,mergeCommit,mergedAt,mergedBy,headRefOid` | `glab mr view <iid> -R <repo-url> --output json` |
 | `merge_review(ref)` | `gh pr merge <n> -R <gh-repo> --squash` | `glab mr merge <iid> -R <repo-url> --squash --auto-merge=false --sha <head-sha> --yes`; with a merge train, `--auto-merge` in place of `--auto-merge=false` |
 
@@ -989,7 +989,7 @@ create`); pass `--description "$(cat <body-file>)"` there instead.
 `--squash-before-merge` marks the MR for squashing, so a merge made in
 the GitLab UI squashes too. Without `glab`, a push can open the MR:
 `git push -u <remote> <branch> -o merge_request.create -o
-merge_request.target=<base> -o merge_request.title="<title>"`, and
+merge_request.target=<base> -o merge_request.title="$(cat <title-file>)"`, and
 GitLab prints the MR's link in its `remote:` lines.
 
 `review_state` reads the same fields on both hosts:
@@ -1077,9 +1077,9 @@ that `squash_commit_sha` is set, before recording a merge.
 | `close_issue(ref, reason)` | `comment_issue` with the reason, then `gh issue close <n> -R <gh-repo> --reason "completed"` (or `"not planned"`) | `comment_issue` with the reason, then `glab issue close <iid> -R <repo-url>` |
 | `create_label(name)` | `gh label create -R <gh-repo> "<name>"` | `glab label create -R <repo-url> --name "<name>"` |
 
-Titles, bodies and comments hold text from records, and the shell runs a
-backtick or `$(…)` typed into a command. Write the text to its file with the
-harness's file tool and pass the file as the table shows.
+Titles, bodies and comments, a PR's or MR's included, hold text from records,
+and the shell runs a backtick or `$(…)` typed into a command. Write the text
+to its file with the harness's file tool and pass the file as the tables show.
 
 GitLab issues carry no close reason, so the closing comment records it.
 GitLab creates a missing label when an issue uses it, and `create_label`
@@ -2735,7 +2735,8 @@ is dropped, rejected or abandoned.
 
 1. **Find the Leads**, under either `leads:` value: each record in
    `.spades/leads/` whose `promoted_to:` is the whole ID of the Quick item or
-   Scope and which reads `promoted`, or `closed` with a mirror still pending.
+   Scope and which reads `promoted`, or `closed` with a mirror operation its
+   `## History` leaves as `pending`.
    A Lead that the Scope's audit trail names in `Lead promotion pending:` and
    that still reads `open` counts too, once its promotion is finished as
    `/spades:leads` finishes one to a Scope. With no Lead, continue the calling
@@ -2755,8 +2756,9 @@ is dropped, rejected or abandoned.
 
    ```
    ✓ Lead closed:    L-<id> (done)[ — left out: <part>][ — issue <url> closed]
-   ○ Issue open:     <url> — <reason>. Then run /spades:leads --sync L-<id>
-                     in an up-to-date checkout of <branch>
+   ○ Issue open:     <url> — <reason>
+                     to close it: <what clears the reason>, then
+                     /spades:leads --sync L-<id> in an up-to-date <branch>
    ```
 
    `<branch>` is where the closed record lands: the default branch after

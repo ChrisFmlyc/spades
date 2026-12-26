@@ -114,7 +114,8 @@ Next:
 ```
 
 Next steps: Plan reject → `/spades:plan S-<scope>` and
-`/spades:list`; Scope or Project abandon → `/spades:list all` and
+`/spades:list`; Scope roll-up → `/spades:learn` and `/spades:status`;
+Scope or Project abandon → `/spades:list all` and
 `/spades:status`; Objective complete → `/spades:objective` and
 `/spades:status`.
 

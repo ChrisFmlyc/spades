@@ -24,8 +24,10 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   record on the work's own branch.
 - Rolling a Scope up counts every Plan on the default branch and in each
   worktree, so a Plan that Close has already finished is never read as unfinished.
-- Issue titles and comments reach `gh` and `glab` from a file, so backticks in a
-  Lead's text are posted as written. Closing a Lead's GitHub issue posts a
+- Ship settles the rollup question before it marks the Plan `shipped`, so a run
+  that stops at the question can be resumed.
+- PR, MR and issue titles and comments reach `gh` and `glab` from a file, so
+  backticks in them are posted as written. Closing a Lead's GitHub issue posts a
   comment with the reason, as on GitLab.
 - Skills bumped: close 4.20.0, leads 3.7.0, loop 1.22.0, quick 2.11.0,
   ship 3.10.0.

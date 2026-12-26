@@ -2,7 +2,7 @@
 id: S-ask-to-close-the-lead-when-its-work-ships
 title: "Close the Lead when its work ships"
 project: spades-framework
-status: delivering
+status: evaluating
 branch: feat/ask-to-close-the-lead-when-its-work-ships
 base_commit: 6332a41dcf45f2e0546886c74cac122f55ddc2b8
 documentation_branch: docs/close-promoted-lead-scope

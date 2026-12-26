@@ -4,7 +4,7 @@ id_suffix: vfwj
 scope: S-ask-to-close-the-lead-when-its-work-ships
 title: "Close a promoted Lead when its work ships"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -171,3 +171,34 @@ Shipped means the ship PR and the bookkeeping PR are merged and `main` is at 6.2
 - 2026-12-26: Evaluation — verdict: PARTIAL. Evaluated revision: 29603abd9d936795449a7a849af190907c67158a. Notes: both diff reviews confirmed Important findings, so the practice rows wait for the fixed text.
 - 2026-12-26: Loop — rework 1/2 after PARTIAL: the saved answer could be skipped or supplied by someone else, and a comment's text reached the shell.
 - 2026-12-26: Plan revised on the human's decision — nothing asks before a Lead closes. Stays approved.
+- 2026-12-26: Diff review findings answered — QR F1 fixed: 95e3704; QR F2 fixed: 95e3704; QR F3 fixed: 95e3704; QR F4 fixed: 95e3704; QR F5 fixed: 95e3704; QS F1 fixed: 95e3704; QS F2 fixed: 95e3704.
+- 2026-12-26: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 95e3704.
+- 2026-12-26: Plan ready for evaluation — routing: ai.
+- 2026-12-26: Evaluation started — routing: ai.
+- 2026-12-26: Verification plan agreed:
+    - C1: AI (practice rooms 04, 05, 06, 10, 16 and `check.py`; reading for dropped, rejected and abandoned work) — pending
+    - C2: AI (practice rooms 02, 04) — pending
+    - C3: AI (practice rooms 02, 09, 10; reading for Linear) — pending
+    - C4: AI (practice rooms 11, 13) — pending
+    - C5: AI (practice room 14) — pending
+    - C6: AI (text search for a second copy of the rule, a question about closing a Lead, and "marker only"; Skill scan of close, leads, loop, quick, ship) — pending
+    - Q1: AI (`PATTERNS.md § Verification`: Lint and pane tests) — pending
+    - Q2: AI (`PATTERNS.md § Verification`: Evals, `quick-declines-auth-change`) — pending
+    - QR: AI (`review-diff`, subagent-dispatch, 29603ab..95e3704) — PASS (0 important, 4 nit, 1 pre-existing, 1 unconfirmed; ids to F16)
+        - F1 fixed: 95e3704 — fix verified
+        - F2 fixed: 95e3704 — fix verified
+        - F3 fixed: 95e3704 — fix verified
+        - F4 fixed: 95e3704 — fix verified
+        - F5 fixed: 95e3704 — fix verified
+        - F12 nit `plugins/spades/skills/loop/reference/finish-checks.md:452` The FINISHED block no longer names a wrong branch for `--sync`, but it now names no checkout at all. The rule's own report line says to run it in an up-to-date checkout of the branch that holds the closed record. In a main checkout that is behind, or after Ship closed the Lead on the Scope's branch, the Lead does not read `closed`, so `--sync` has no closure to complete and the issue stays open.
+        - F13 nit `plugins/spades/skills/leads/SKILL.md:283` The Leads skill says 'The local Lead record changes only in the Quick worktree or the Scope's delivery worktree.' The new rule has Close finish a pending promotion in the bookkeeping worktree, and flow-quick brings a Quick item's promotion there too. The worker that runs the promotion loads the Leads skill, so it can refuse the write and leave the Lead `open`.
+        - F14 nit `plugins/spades/skills/close/SKILL.md:233` B6 says it runs after the bookkeeping commit is on `main`, 'so Linear never leads the audit trail'. Two sentences later it says a Lead's own issue closes earlier. With `backend: linear` that is a Linear issue closing before the record reaches `main`, so the 'never' is false. The repo-root AGENTS.md asks for a wrong rule to be rewritten, not followed by a sentence that excepts it.
+        - F15 nit `plugins/spades/docs/FRAMEWORK.md:225` The roll-up listing now reads Plans 'on the freshly fetched default branch'. Ship uses this section for `scm: local-git` too, where a repository without a remote is a supported setup. There is nothing to fetch there, and the text does not say what to read instead. The agent has to guess, or stops at the failed fetch with the Scope not rolled up and the Lead not closed.
+        - F16 pre-existing `plugins/spades/skills/ship/SKILL.md:163` Ship sets the Plan to `shipped` before it asks about a mix of shipped and rejected Plans. When the run ends at that question, as the loop's Pause 12 does, a new `/spades:ship` aborts on `shipped`, and the loop derives Stage 15 because every Plan is terminal. The Scope is then never set to `done`. Main has the same order. With this change it also means the Lead is not closed. On GitHub and GitLab `/spades:close S-<slug>` can still roll the Scope up, but nothing points there; with local-git Close refuses. — proof: trace, show: plugins/spades/skills/ship/SKILL.md:163-176, then plugins/spades/skills/ship/SKILL.md:47-50, then plugins/spades/skills/loop/SKILL.md:396 and :190, then plugins/spades/skills/close/SKILL.md:145-147; input: a Scope with one rejected Plan and an artefact Plan being shipped, with the session ending at the question, expect: The Plan already reads `shipped` when the question is asked. Pre-flight step 7 accepts only `evaluating` or `shipping`, and the loop's table sends an all-terminal Scope to Stage 15, so nothing asks again.
+        - U1 unconfirmed `plugins/spades/docs/FRAMEWORK.md:224-229, plugins/spades/docs/FRAMEWORK.md:1863-1866, plugins/spades/docs/FRAMEWORK.md:2104-2108` On GitHub or GitLab, when a Scope's code Plans have already merged and closed and an artefact or action Plan ships last, the new listing lets Ship roll the Scope up to `done`. Ship then commits that and the closed Lead on the Scope's branch, whose PR has already merged. No step carries the commit to the default branch, and `/spades:close S-<slug>` refuses a Scope that reads `done`. The Lead's issue would be closed while the default branch still shows the Lead `promoted`. I could not settle it, because FRAMEWORK.md:1865-1866 says a merged delivery branch is surfaced for resolution, and the Plan names the delivery worktree as the place for this route. On main such a Scope does not reach `done` on the default branch either.
+    - QS: AI (`review-diff`, security, subagent-dispatch, 29603ab..95e3704) — PASS (0 important, 0 nit, 1 pre-existing, 1 unconfirmed; ids to F6)
+        - F1 fixed: 95e3704 — fix verified
+        - F2 fixed: 95e3704 — fix verified
+        - F6 pre-existing `plugins/spades/docs/FRAMEWORK.md:948` This range moves issue titles and comments into files, but the PR and MR title is still typed into the command as `--title "<title>"`. That title describes the Scope or Quick item, so it can carry a backtick or `$(…)` from a record. The shell would run it before `gh` or `glab` starts, or at best garble the title. The Lead ID in `find_issue` and the label name in `create_label` also come from a record and go inside double quotes. Both have a fixed form, but no line says to check it before the command runs. The default branch has the same commands, so this change did not introduce it. — proof: trace, show: plugins/spades/skills/ship/scm-github.md:46-48, then :50-54, then plugins/spades/docs/FRAMEWORK.md:948, compared with :1074 and :1080-1082; input: a Scope whose PR title comes out as 'fix: escape `id` in export names', expect: Only the `/repo:pr` body goes to a file. Line 54 puts the title inside `--title "<title>"`, where the shell runs `id`. The write-to-a-file rule at :1080-1082 sits under § Issue operations and points to that table, which does not include `open_review`.
+        - U1 unconfirmed `plugins/spades/skills/leads/SKILL.md:152-172, plugins/spades/skills/leads/SKILL.md:185-187, plugins/spades/docs/FRAMEWORK.md:941-942` A saved `github_issue:` or `gitlab_issue:` holds a full URL, and it now counts as the Lead's mirror when 'that issue' names the Lead ID. The comment and close commands take only the issue number, with `-R` set to the configured repository. In a fork, or after the tracker has moved, the saved URL can point to the old repository. There the check passes, and the same number is then commented on and closed in the configured one. The worker is given its resolved target, so it may already notice the mismatch. No line says the URL has to belong to that target.
+- 2026-12-26: Verification plan APPROVED by AI (/spades:loop).

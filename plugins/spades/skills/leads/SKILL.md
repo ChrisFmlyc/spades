@@ -164,8 +164,8 @@ record, its resolved target, the context key and external-write
 authorization. Group a Lead's pending changes into one operation per mirror
 and inspect the current issue before writing. A saved `github_issue:`,
 `gitlab_issue:` or `linear_issue_id:` identifies the mirror when that issue
-names the full Lead ID, and is a reconciliation conflict when it does not;
-otherwise search the target for the full Lead ID (on GitHub and GitLab, issue
+is in the resolved target and names the full Lead ID, and is a
+reconciliation conflict when it does not; otherwise search the target for the full Lead ID (on GitHub and GitLab, issue
 titles in every state, through `find_issue`) and inspect
 plausible legacy title/body matches before creating an issue. Reuse a
 single verified identity match, including after a lost create response;
@@ -280,8 +280,8 @@ the result.
      chose the loop at the Scope's confirmation, start
      `/spades:loop S-<slug>` once the audit line is on the Scope.
 
-   The local Lead record changes only in the Quick worktree or the Scope's
-   delivery worktree.
+   The local Lead record changes only in the Quick worktree, the Scope's
+   delivery worktree, or the checkout that records the work as finished.
 
 A document target is a repository-relative file path or a stable document
 URL, stored as the `promoted_to:` value. Record its owning `S-…` or `Q-…`,
