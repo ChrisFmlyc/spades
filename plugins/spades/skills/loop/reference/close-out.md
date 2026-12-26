@@ -38,14 +38,16 @@ delivery is not a learning.
 - **Something to carry** → invoke **`/spades:learn`**, answering per
   [`../SKILL.md § What you answer`](../SKILL.md#what-you-answer); wait
   for Learn's mandatory leads subagent handoff, then append `Loop —
-  learning captured: <path>.`
+  learning captured: <path>.` For a private learning write `private` in place
+  of the path, because the line is published with the Plan.
 - **Nothing to carry** → append `Loop — learning declined: <one
   line>.`
 
 ## Stage 11 — Close
 
 Invoke **`/spades:close P-<plan-id>`**, pick *Pass*, and pass it the
-authorised pending learning and audit changes. It confirms the Scope PR
+authorised pending learning and audit changes. Tell it that this loop makes
+the worktree removal call, so Close skips **B7** and its lines. It confirms the Scope PR
 merged, creates its bookkeeping worktree through `/repo:newbranch`,
 applies those changes to its fresh records, writes `shipped` and the
 `Shipped` marker for all participating code Plans, rolls up terminal
@@ -63,7 +65,7 @@ The bookkeeping PR is a real PR and the bots review it like any other:
 - **13** — Stage 8's steps 1, 3 and 4 against the bookkeeping PR.
 
 At B5's `OPEN` branch, run Stages 12–13 inside close, then let B5 probe
-again. A verified `MERGED` result advances through B6–B7, placing the Linear
+again. A verified `MERGED` result advances to B6, placing the Linear
 mirror after the audit trail lands on `main`. If close has already exited,
 re-invoke `/spades:close P-<plan-id>` to resume at B5.
 
@@ -85,7 +87,5 @@ that record each time it derives the stage:
   `Shipped (action)` line.
 
 Verify every Plan that Ship or Close has just finished, including each
-participating Plan of a shared ship PR, then continue to Stage 15.
-
-Leave every delivery and bookkeeping branch and worktree in place.
-Future new work enters through `/repo:newbranch`.
+participating Plan of a shared ship PR, then continue to Stage 15, where
+the finished gate still reads the worktrees.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SPADES template: scope v2.0.1 (matches plugin v6.1.2) -->
+<!-- SPADES template: scope v2.1.0 (matches plugin v6.20.0) -->
 <!--
   Parametric template for SPADES Scope artefacts (S-<slug>.html).
   "Cockpit" redesign — dark command-deck review surface. Read-only:
@@ -10,7 +10,8 @@
 
   Scalars carried over from v1 (always provided by the skill):
     id, title, project, status, type, priority, origin,
-    strategy_link (use |—), branch (use |), base_commit (use |), created, updated,
+    strategy_link (use |—), branch (use |), base_commit (use |),
+    documentation_branch (use |), bookkeeping_branches (use |), created, updated,
     statement_of_intent_html, architectural_constraints_html,
     risk_html, delivery_preference_html, plugin_version, rendered_at
 
@@ -177,6 +178,8 @@ project: {{spades.project}}
 status: {{spades.status}}
 branch: {{spades.branch|}}
 base_commit: {{spades.base_commit|}}
+documentation_branch: {{spades.documentation_branch|}}
+bookkeeping_branches: {{spades.bookkeeping_branches|}}
 type: {{spades.type}}
 priority: {{spades.priority}}
 origin: {{spades.origin}}

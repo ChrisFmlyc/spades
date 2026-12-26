@@ -13,7 +13,10 @@ set -euo pipefail
 #   .spades/scopes/S-*.md  — Scope schema (id, title, project, status,
 #                            type, created, updated required; id must
 #                            match S-[a-z0-9][a-z0-9-]{0,63}; status/
-#                            type/priority/origin enums hard-checked)
+#                            type/priority/origin enums hard-checked;
+#                            branch, documentation_branch and
+#                            bookkeeping_branches hold only names
+#                            /repo:branch allows)
 #   .spades/plans/P-*.md   — Plan schema (id, id_suffix, scope, title,
 #                            status, deliverable_type, created, updated
 #                            required; id must match
@@ -125,6 +128,8 @@ self_test project bad-project-linear-lead-id.md fail
 self_test project bad-project-linear-lead-without-lead.md fail
 
 self_test scope bad-scope.md  fail
+self_test scope bad-scope-branch.md fail
+self_test scope bad-scope-bookkeeping-branch.md fail
 self_test scope good-scope.md pass
 self_test plan  bad-plan.md   fail
 self_test plan  good-plan.md  pass

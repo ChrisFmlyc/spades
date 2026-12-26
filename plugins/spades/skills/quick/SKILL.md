@@ -1,7 +1,7 @@
 ---
 name: quick
 description: Delivers trivial work through the SPADES fast-track path — small fixes, one-line tweaks and docs typos that pass every fast-track gate criterion. Use when a requested change passes the gate, or when someone asks for "the SPADES quick path" or "a quick SPADES fix". Work that touches architecture, auth or schemas, breaks a public API, or needs more than one commit takes /spades:scope. With GitHub or GitLab it commits the fix on its own branch, pushes it and opens a pull or merge request.
-version: 2.9.3
+version: 2.10.0
 ---
 
 # /spades:quick
@@ -44,17 +44,17 @@ gate.
     new scaffolding is not.
 
 Recheck the gate as the fix develops. When any criterion fails, stop
-with the work uncommitted and invoke `/spades:scope`, passing the
-request and a line that gives the reason, worded to follow "because".
-The reason is what the change does and the criterion it fails, such as
-"it changes session handling, which is security-sensitive code"; when
-Step 3's diff review sends the item here, it is what that review left
-open.
+with the work uncommitted and invoke `/spades:scope`. Its argument is
+the request, then this line, with the words before the colon exactly as
+they are here:
 
 > Fast-track gate failed: <reason>
 
-`/spades:scope` opens its reply to the human with that reason, as its
-§ Hand-off from `/spades:quick` sets out.
+The reason is what the change does and the criterion it fails, worded to
+follow "because", such as "it changes session handling, which is
+security-sensitive code"; when Step 3's diff review sends the item here,
+it is what that review left open. `/spades:scope` opens its reply to the
+human with it, as its § Hand-off from `/spades:quick` sets out.
 
 Record in the Scope's context:
 
@@ -253,6 +253,7 @@ type: bug | tweak | chore | docs | refactor
 status: shipping | shipped        # github/gitlab open at shipping; local-git writes shipped
 pr_url: <url>                     # the PR or MR URL; github and gitlab only
 branch: <branch returned by /repo:newbranch>
+bookkeeping_branches: [<branch>]  # added by /spades:close
 linear_issue_id: <id>             # backend: linear only
 delivery: ai | human
 created: YYYY-MM-DD
@@ -293,7 +294,9 @@ updated: YYYY-MM-DD
 `status: shipped` always means the change is on `main` (github,
 gitlab) or recorded as the shipment commit (local-git). A quick item
 that is started and dropped has its marker deleted; git history keeps
-the trace, and there is no terminal status to set.
+the trace, and there is no terminal status to set. `/spades:close` removes a
+shipped item's worktrees per `docs/FRAMEWORK.md § Scope Worktrees → Removing
+shipped worktrees`.
 
 ### `backend: linear`
 

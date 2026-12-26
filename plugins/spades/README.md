@@ -207,9 +207,10 @@ before confirming.
 
 It then proceeds through shipment, bot review, a squash-merge of
 the head it re-checked against the current base, `/spades:close`, and
-the bookkeeping PR's review and merge. Branches
-and worktrees remain available after completion. Other blockers and
-human decisions follow `skills/loop/SKILL.md § Pauses`.
+the bookkeeping PR's review and merge. Last, it removes the Scope's
+branches and worktrees through `/repo:sync --remove` (`repo` 0.13.0 or
+later) and tells you about any it had to keep. Other blockers and human
+decisions follow `skills/loop/SKILL.md § Pauses`.
 
 To run the loop under Claude Code's `/goal`, word the condition so a
 pause counts as a stopping point:

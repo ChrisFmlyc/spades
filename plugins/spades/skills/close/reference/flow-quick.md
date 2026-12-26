@@ -6,7 +6,7 @@ the marker when the PR closed unmerged. Quick items are leaf nodes — no
 Scope rollup. The Quick branch is already merged, so a commit there
 never reaches `main`: the flip travels the same way a Plan's `Shipped`
 marker does, through a one-commit bookkeeping branch and PR from `main`
-(**B2–B6**).
+(**B2–B5**).
 
 ## Contents
 
@@ -21,8 +21,8 @@ marker does, through a one-commit bookkeeping branch and PR from `main`
 1. **B1**, without its Scope resolution.
 2. **Read the marker** `.spades/quick/<Q-id>.md`: `id`, `pr_url`,
    `branch`, `linear_issue_id`, `status`. A marker already at
-   `shipped` is terminal: *"Quick item `<Q-id>` is already
-   `shipped`."*
+   `shipped`, with no close-out steps left (`SKILL.md` Step 0), is
+   terminal: *"Quick item `<Q-id>` is already `shipped`."*
 3. Read the marker from the current checkout; the Quick branch is not
    resumed. Leave the source marker unchanged until Q5: the Q3 edit is
    made in the bookkeeping worktree Q5 prepares, and the Q4 deletion
@@ -106,18 +106,18 @@ trace. Continue to Q5.
    that the PR contains audit-trail changes.
 4. **B5** — verify that PR merged. The re-run after a human merge is
    `/spades:close Q-<id>`.
-5. **B6** — retain the worktree.
+5. **B6** — the mirror below.
+6. **B7** — remove the item's worktrees.
 
-If any step fails, report persistence as pending, retain the Q-id,
-bookkeeping branch, outcome and mirror metadata, and resume from that
-step: the source marker still reads `shipping`, so a re-run re-reads it
-in Q1 and resumes the bookkeeping branch in B2.
+If any step fails, report persistence as pending with the Q-id, the
+bookkeeping branch, the outcome and the mirror metadata. A re-run
+continues from that step (`SKILL.md` Step 0).
 
 **After Q4.** Run the mirror below, then delete
 `.spades/quick/<Q-id>.md` from the current checkout. Deleting last
 means a failed mirror leaves the marker for the re-run.
 
-With `backend: linear` and a `linear_issue_id` (**B7**, after the
+With `backend: linear` and a `linear_issue_id` (**B6**, after the
 bookkeeping commit is on `main` for Q3):
 
 - **After Q3** — issue In Review → Done; comment *"Merged via
@@ -127,5 +127,6 @@ bookkeeping commit is on `main` for Q3):
   merging."*
 
 Confirm in one line: `✓ Q-<id> shipped. Merge: <merge-sha>. Bookkeeping:
-<bookkeeping-pr-url>.` or `✓ Q-<id> dropped. Marker deleted from the
-checkout; the Quick branch keeps the trace.`
+<bookkeeping-pr-url>.` followed by the worktree lines of **B7**, or
+`✓ Q-<id> dropped. Marker deleted from the checkout; the Quick branch keeps
+the trace.`

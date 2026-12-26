@@ -69,13 +69,13 @@ done | wc -l) && echo $n
 
 Below two, the loop runs the forward merge on its own. At two or more,
 it runs the merge once the human approves it, which is Pause 19; on
-approval, append `Loop — forward merge approved by human.` and run the
+approval, record `Loop — forward merge approved by human.` and run the
 merge. An approval covers one merge, in the session it was given in; a
 run resumed in a new session asks again.
 
 To forward-merge, confirm the worktree's `HEAD` is `headRefOid`, merge
 the base through `/repo:branch` with `git merge --no-edit
-<remote>/<base>`, push the branch, and append `Loop — base merged into
+<remote>/<base>`, push the branch, and record `Loop — base merged into
 PR: …`. Then wait for the checks, run Stage 7's sweep for reviews of the
 new head, and restart Stage 8. A merge that stops on conflicts is
 aborted with `git merge --abort`, and the pause names the conflicting
@@ -225,4 +225,4 @@ answers 409); restart Stage 8. On GitLab, `merge_review` in
 refusals. If branch protection or a GitLab merge
 check blocks the merge, pause and report the blocking rule. Confirm
 the merge as `docs/FRAMEWORK.md § SCM Drivers → Review-request
-operations` sets out, then capture the merge SHA and append the marker.
+operations` sets out, then capture the merge SHA and record the marker.

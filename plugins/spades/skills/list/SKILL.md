@@ -1,7 +1,7 @@
 ---
 name: list
 description: Lists active SPADES Scopes (and Objectives), optionally filtered by phase or project. Use when someone says "show my scopes", "list scopes", "list objectives", "what's active", "what needs planning", or wants to see what work is in progress across the SPADES pipeline. Accepts a `--project <slug>` filter; defaults to the active project from `.spades/config`.
-version: 3.7.0
+version: 3.7.1
 ---
 
 # /spades:list
@@ -45,8 +45,10 @@ and prints a one-line brief with the path.
 Discover records across registered worktrees, including Scopes not yet
 merged. Group by Scope ID. Before delivery, use the documentation copy;
 a recorded delivery branch need not exist yet. Once delivery is established,
-prefer its worktree over documentation snapshots per § Scope Worktrees. For a completed delivery PR, use the verified close-out records
-in its bookkeeping worktree or merged default-branch history. Report
+prefer its worktree over documentation snapshots per § Scope Worktrees. While
+a close-out waits for its PR to merge, use the verified records in its
+bookkeeping worktree. For finished work, use the default branch's records
+per that section's **Finished** entry; its worktrees may be gone. Report
 conflicting copies rather than silently selecting by timestamp. Read-only
 reporting does not switch, pull or clean any checkout. Classify dependencies
 using `docs/FRAMEWORK.md § Scope Worktrees`; a confirmed PASS on the same
