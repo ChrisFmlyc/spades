@@ -2,10 +2,11 @@
 id: S-remove-worktrees-once-their-work-has-shipped
 title: "Remove worktrees once their work has shipped"
 project: spades-framework
-status: evaluating
+status: done
 branch: feat/remove-worktrees-once-their-work-has-shipped
 base_commit: 6fa35224979fbd4dbb1c5ad16e6a36e35cbf2d4f
 documentation_branch: docs/remove-shipped-worktrees-scope
+bookkeeping_branches: [chore/close-remove-worktrees-once-their-work-has-shipped]
 type: feature
 priority: high
 origin: ad-hoc
@@ -83,3 +84,5 @@ Mostly AI-delivered.
 - 2026-12-26: Plan P-remove-shipped-worktrees-kSQt approved by AI (/spades:loop) — routing: ai.
 - 2026-12-26: Scope worktree established. Branch: feat/remove-worktrees-once-their-work-has-shipped. Base: 6fa35224979fbd4dbb1c5ad16e6a36e35cbf2d4f.
 - 2026-12-26: Records carried over from docs/remove-shipped-worktrees-scope: .spades/scopes/S-remove-worktrees-once-their-work-has-shipped.md 9535c0659d388c57035e9c03300a98dbf9a90c52, .spades/plans/P-remove-shipped-worktrees-kSQt.md b548cc1a99de5ac31f78841b02b6d9d69e62e314.
+- 2026-12-26: Records carried over from feat/remove-worktrees-once-their-work-has-shipped: .spades/plans/P-remove-shipped-worktrees-kSQt.md 9e6461870c7b2eb8039ea5f14c456463f81c5333, .spades/learnings/2026-12-26-run-an-uncovered-skill-in-throwaway-repositories.md eae4dc19a2f793eb29079869ef414f4847444f9f.
+- 2026-12-26: All plans shipped. Scope done. Outcome: none.

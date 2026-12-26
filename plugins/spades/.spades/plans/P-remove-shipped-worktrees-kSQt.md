@@ -4,7 +4,7 @@ id_suffix: kSQt
 scope: S-remove-worktrees-once-their-work-has-shipped
 title: "Remove shipped worktrees through /repo:sync --remove"
 depends_on: []
-status: shipping
+status: shipped
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -254,3 +254,13 @@ Shipped means the PR is merged into `main` with plugin 6.20.0 and the release ga
 - 2026-12-26: Leads checked — source: evaluate; result: L-github-optional-check-blocks-finished-YzqP.
 - 2026-12-26: Loop — evaluate sign-off: AI (all 10 rows AI-verified).
 - 2026-12-26: Ship phase started — deliverable_type: code.
+- 2026-12-26: PR opened: https://github.com/ChrisFmlyc/spades/pull/166.
+- 2026-12-26: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/166 (2 rounds).
+- 2026-12-26: Loop — post-evaluation re-check at ffd2a7e: 11 commit(s) since 5e2940a; C1, C3, C4, C5: rehearsals 01, 10, 13a and five new ones (21 a staged edit, 22 a staged leftover, 23 an archived Project, 24 a newly staged leftover, 25 a staged deletion) — PASS; C7, Q: 9/9 lint suites, skillspector the same as `main` on the edited skills, evals `scope*` 3/3 and `quick*` 3/3 at 76aac85 (no case exercises Close or Loop, which changed after it) — PASS; QR 5e2940a..6151d7c: 0 important, F20 to F24 nit, fixed: b7ee6af, 6151d7c, ffd2a7e — PASS; QS 5e2940a..6151d7c: 0 important, F10 nit fixed: ffd2a7e — PASS. ffd2a7e holds the fixes for F24 and F10 alone and was read, not reviewed again.
+- 2026-12-26: Loop — post-evaluation re-check at 51aa0f5: 4 commit(s) since ffd2a7e; C3, C4: rehearsals 26 (a hand-edited page) and 27 (a staged rename) — PASS; Q: 9/9 lint suites — PASS; QR 6151d7c..9bd7da7: 0 important, F24 fix verified, F25 nit, fixed: 51aa0f5 — PASS; QS 6151d7c..9bd7da7: 0 findings, F10 fix verified — PASS. 51aa0f5 changes two lines of wording and was read, not reviewed again. No skill file changed, so skillspector's result stands.
+- 2026-12-26: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/166 (4 rounds).
+- 2026-12-26: Loop — ship PR squash-merged: 94784ac5d2f178204884119ba3d35ff93e3d88ea.
+- 2026-12-26: Loop — deploy: not configured.
+- 2026-12-26: Loop — learning captured: .spades/learnings/2026-12-26-run-an-uncovered-skill-in-throwaway-repositories.md.
+- 2026-12-26: Leads checked — source: learn; result: none (4 candidates: one with no practical effect found, one as designed, one theoretical, one cosmetic and in the `repo` plugin).
+- 2026-12-26: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/166. Merge: 94784ac5d2f178204884119ba3d35ff93e3d88ea. Merged by: ChrisFmlyc.
