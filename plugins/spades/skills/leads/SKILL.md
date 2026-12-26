@@ -265,18 +265,21 @@ the result.
    `/spades:scope` ends at the Scope's confirmation, which offers
    `/spades:loop` when the promotion came through `/spades:loop`, and
    returns the Scope ID and the human's loop choice to this step.
-   `/spades:quick` runs step 6 itself before the item's commit, then
-   carries on to publish.
-6. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
-   confirmed, run `--promote L-<id> <work-id>`, split by route:
-   - **Quick target:** finish the local promotion at once in the Quick
-     worktree — set `status: promoted` and `promoted_to:`, append the
-     `## History` line naming the target and the invoking skill — so it
-     ships in that item's commit; update the mirrors at once.
-   - **Scope target:** update the mirrors at once (the promotion comment
-     naming the Scope, `spades:lead` removed) and record the local write
-     as pending: note it in the receipt and append an audit line on the
-     Scope, `Lead promotion pending: L-<id> → S-<slug>, written at first
+   `/spades:quick` ends at the published item, its promotion already
+   finished.
+6. **Finish the promotion.** `--promote L-<id> <work-id>` runs once for
+   the `S-…` or `Q-…` ID the target skill confirmed. The target sets who
+   runs it:
+   - **Quick target**, run by `/spades:quick` before the item's commit:
+     finish the local promotion at once in the Quick worktree — set
+     `status: promoted` and `promoted_to:`, append the `## History` line
+     naming the target and the invoking skill — so it ships in that item's
+     commit; update the mirrors at once.
+   - **Scope target**, run by this flow once `/spades:scope` returns the
+     ID: update the mirrors at once (the promotion comment naming the
+     Scope, `spades:lead` removed) and record the local write as pending:
+     note it in the receipt and append an audit line on the Scope,
+     `Lead promotion pending: L-<id> → S-<slug>, written at first
      delivery`. The first `/spades:deliver` for that Scope applies the
      local edit (`status`, `promoted_to`, `## History`) in the established
      delivery worktree so it ships with the Scope's PR. When the human
