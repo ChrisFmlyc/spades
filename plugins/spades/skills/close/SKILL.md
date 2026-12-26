@@ -219,7 +219,7 @@ Probe the bookkeeping PR with `review_state` and read the state and
 merge SHA as `docs/FRAMEWORK.md § SCM Drivers` normalises them.
 
 - **`MERGED`** → capture the SHA; continue to B6.
-- **`OPEN`** → a driver that opened this PR and can merge it merges it
+- **`OPEN`** → under `/spades:loop`, the loop reviews and merges it
   here. Otherwise say so and exit cleanly; once the human merges it,
   re-run `/spades:close <id>`, which verifies the merge and finishes B6
   and B7.

@@ -121,11 +121,11 @@ markers.
 The deliverable is a tangible thing outside the repo: a document, a
 video, a dataset, a configuration landing somewhere else.
 
-1. Ask what kind of reference it is: **URL** /
-   **File path** / **Record in a system** (Confluence or Notion page
-   ID, S3 key, …).
-2. Capture the exact reference free-form. Check its shape: a
-   well-formed URL, an existing path, an identifiable record.
+1. Take the exact reference from the human's request, or ask for it: a
+   **URL**, a **file path** or a **record in a system** (Confluence or
+   Notion page ID, S3 key, …).
+2. Check its shape: a well-formed URL, an existing path, an
+   identifiable record.
 3. Verify reachability where possible — fetch a URL, stat a path.
    An unreachable artefact is surfaced, and the human decides whether
    to proceed.
