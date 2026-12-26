@@ -8,6 +8,15 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.21.1] — 2026-12-26
+
+- **Patch**: Record the verified shipment of
+  P-ask-before-closing-a-promoted-lead-vfwj: mark the Plan shipped and
+  S-ask-to-close-the-lead-when-its-work-ships done, close
+  L-loop-cannot-resume-shipping-without-pr-ydOx as done, and retain the loop's
+  review, merge and deploy audit.
+- Skills bumped: none.
+
 ## [6.21.0] — 2026-12-26
 
 - **Minor**: A Lead closes when the work it was promoted to has shipped.

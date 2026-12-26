@@ -4,7 +4,7 @@ id_suffix: vfwj
 scope: S-ask-to-close-the-lead-when-its-work-ships
 title: "Close a promoted Lead when its work ships"
 depends_on: []
-status: shipping
+status: shipped
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -209,3 +209,10 @@ Shipped means the ship PR and the bookkeeping PR are merged and `main` is at 6.2
 - 2026-12-26: Leads checked — source: evaluate; result: L-ship-finished-scope-never-reaches-default-branch-6ev9, L-close-keeps-worktree-without-carry-over-line-R3Co, L-fast-track-text-omits-local-git-rDbw; promoted: L-loop-cannot-resume-shipping-without-pr-ydOx.
 - 2026-12-26: Loop — evaluate sign-off: AI (all 10 rows AI-verified).
 - 2026-12-26: Ship phase started — deliverable_type: code.
+- 2026-12-26: PR opened: https://github.com/ChrisFmlyc/spades/pull/174
+- 2026-12-26: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/174 (6 rounds).
+- 2026-12-26: Loop — post-evaluation re-check at 72ed13f: 14 commit(s) since 2e796ba; C1–C5 PASS (rooms 02, 06, 10, 11, 13, 14 and 16 on 72ed13f; 04 and 05 on c81dcc1 and 09 on a89797c, whose steps the later commits leave alone), C6 PASS (Skill scan 0 findings on all five skills), Q1 PASS (all 9 lints), Q2 PASS (3/3, score 1.00), QR PASS (0 important, 0 nit, 1 unconfirmed: the loop may exit on an artefact Scope stopped between `done` and `shipped`, where `/spades:ship` resumes it), QS PASS (nothing).
+- 2026-12-26: Loop — ship PR squash-merged: b3aebde7e16410593a490c83cd6fb95a2ad24b9d.
+- 2026-12-26: Loop — deploy: not configured.
+- 2026-12-26: Loop — learning declined: practice runs caught a regression the reviews missed, which 2026-12-26-run-an-uncovered-skill-in-throwaway-repositories already tells the next Plan to use.
+- 2026-12-26: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/174. Merge: b3aebde7e16410593a490c83cd6fb95a2ad24b9d. Merged by: ChrisFmlyc.

@@ -2,10 +2,11 @@
 id: S-ask-to-close-the-lead-when-its-work-ships
 title: "Close the Lead when its work ships"
 project: spades-framework
-status: shipping
+status: done
 branch: feat/ask-to-close-the-lead-when-its-work-ships
 base_commit: 6332a41dcf45f2e0546886c74cac122f55ddc2b8
 documentation_branch: docs/close-promoted-lead-scope
+bookkeeping_branches: [chore/close-ask-to-close-the-lead-when-its-work-ships]
 type: feature
 priority: high
 origin: ad-hoc
@@ -72,3 +73,5 @@ Mostly AI-delivered.
 - 2026-12-26: Scope worktree established. Branch: feat/ask-to-close-the-lead-when-its-work-ships. Base: 6332a41dcf45f2e0546886c74cac122f55ddc2b8.
 - 2026-12-26: Records carried over from docs/close-promoted-lead-scope: .spades/scopes/S-ask-to-close-the-lead-when-its-work-ships.md 199078a9bafa44ca4eb593c871cc46c692c06363, .spades/plans/P-ask-before-closing-a-promoted-lead-vfwj.md f596bbeffbe39cc67edc25ba4277659a900299d4.
 - 2026-12-26: Scope edited — title, intent, acceptance criteria, constraints, sources, out of scope. The person dropped the question: a Lead closes when its work has merged, whoever merged it. Branch name kept.
+- 2026-12-26: Records carried over from feat/ask-to-close-the-lead-when-its-work-ships: .spades/plans/P-ask-before-closing-a-promoted-lead-vfwj.md 0a9682d4f9b51a9e00c51c418a258e44a8825fff.
+- 2026-12-26: All plans shipped. Scope done. Outcome: none.
