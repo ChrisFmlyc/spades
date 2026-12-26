@@ -2016,8 +2016,10 @@ files may be behind. When the fetch fails, remove nothing and say so.
    or deleting the file there. A staged change is cleared with `git -C
    '<worktree>' restore --staged -- '<path>'`, after `git -C '<worktree>' show
    ':./<path>'` has printed any staged version to keep, with `<path>` as `git
-   status --porcelain` prints it. Committing either would keep the branch as
-   well.
+   -C '<worktree>' -c core.quotePath=false diff --cached --name-only
+   --no-renames` lists it. A staged rename is two of those paths: unstage both,
+   and print the new one, which has the staged version. Committing the edit or
+   the staged change would keep the branch as well.
 
 ---
 
