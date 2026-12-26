@@ -27,12 +27,12 @@ When that check also runs on the default branch and fails there, every later `/s
 GitLab has no such gap: its Stage 8 pauses on a failed pipeline or bot status, and the finished gate honours the approval given there (Pause 28).
 
 ## Why it matters
-The work has shipped and its records are closed, but the loop never prints FINISHED. From plugin 6.20.0 the loop also removes a Scope's worktrees only after that gate passes, so they stay on disk. Running `/spades:close P-<id>` by hand removes them, and the pause does not say so.
+The work has shipped and its records are closed, but the loop never prints FINISHED. From plugin 6.20.0 the loop also removes a Scope's worktrees only after that gate passes, so they stay on disk. Running `/spades:close P-<id>` by hand attempts that removal and reports each worktree it keeps, with the reason. The outcome depends on the cleanup's safeguards: a worktree stays when, for example, it holds an ignored file that exists nowhere else, or the installed `/repo:sync` has no `--remove`. The pause does not name this command.
 
 Found by reading the text, not seen in a run: this repository's last 100 workflow runs on `main` all passed. A repository with an optional check that often fails on its default branch would meet it on every Scope.
 
 ## Suggested action
-Make the GitHub half of assertion 2 agree with Stage 8: a failed check that the branch does not require passes, and the FINISHED block names it. A failed required check stays Pause 27, and that pause names `/spades:close P-<id>` as the way to remove the worktrees.
+Make the GitHub half of assertion 2 agree with Stage 8: a failed check that the branch does not require passes, and the FINISHED block names it. A failed required check stays Pause 27, and that pause names `/spades:close P-<id>` as the command that attempts the removal.
 
 ## Sightings
 - 2026-12-26 — while P-remove-shipped-worktrees-kSQt, the completion check after its evaluation; context: P-remove-shipped-worktrees-kSQt/evaluation-1; evidence: plugins/spades/skills/loop/reference/merge.md:164-170 against plugins/spades/skills/loop/reference/finish-checks.md:423,434,485-496,547-549, with the same text at 6fa3522 on `main` (merge.md:166; finish-checks.md:423,434,543), so it predates this Plan; hand route read at plugins/spades/skills/close/SKILL.md § Step 0 and § B7; branch: feat/remove-worktrees-once-their-work-has-shipped; revision: 188bc30b8e78189ca2e08b2f0f9498a93ecaa09d.
