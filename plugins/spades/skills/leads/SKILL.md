@@ -1,7 +1,7 @@
 ---
 name: leads
 description: Captures an out-of-scope discovery as a Lead during any task, recurring known issues included, and returns to that task. Reuses an existing Lead and records one sighting per observation context. With GitHub or GitLab as the configured SCM, publishes every Lead as an issue on that host labelled with its type. Also runs the completion checks for Evaluate, Learn and Research, lists, shows, closes or synchronises Leads, and promotes one into a Scope or Quick item on the route the human chooses.
-version: 3.6.0
+version: 3.7.0
 argument-hint: '[--list [--all-worktrees] | --show L-<id> | --promote L-<id> [<work-id>] | --close L-<id> "<reason>" | --sync L-<id>]'
 ---
 
@@ -208,7 +208,7 @@ views; they report reconciliation needs for a later management operation.
 |---|---|
 | `--show L-<id>` | Show the record: its `.md` in the CLI review pane (`docs/FRAMEWORK.md § CLI review pane`) in CLI mode, or in the chat in HTML mode and when it is not shown. The chat gets its source worktree and current publication/mirror evidence. |
 | `--promote L-<id> [<work-id>]` | With a target, set `status: promoted`, record the supplied `S-…`, `Q-…` or document in `promoted_to:`, mirror the target in a comment and remove `spades:lead`, preserving other labels; step 6 of § Promotion without a target sets where and when each write lands. With no target, follow § Promotion without a target: recommend a route, ask the human to choose, hand the Lead to the chosen skill, and finish the promotion with the ID that skill returns. |
-| `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. Mirror the reason and close each mirror: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue closed after a comment giving the reason, the Linear issue in the team's appropriate terminal state. |
+| `--close L-<id> "<reason>"` | Set `status: closed` and `closed_reason:` such as `done`, `not worth it`, or `duplicate of L-…`. Record supporting evidence when closed as done. On each mirror, comment with the reason and that evidence, then close it: the GitHub issue as completed for `done` and not planned otherwise, the GitLab issue as closed, the Linear issue in the team's appropriate terminal state. |
 | `--sync L-<id>` | Read the local record and each configured mirror, then complete pending mirror operations, creating a missing mirror, for the recorded decision. Verify the result and append reconciliation evidence. |
 
 Write related local fields together and read them back before mirroring.
@@ -265,10 +265,10 @@ the result.
    returns the Scope ID and the human's loop choice to this step.
 6. **Finish the promotion.** With the `S-…` or `Q-…` ID the target skill
    confirmed, run `--promote L-<id> <work-id>`, split by route:
-   - **Quick target:** finish the local promotion at once in the Quick
-     worktree — set `status: promoted` and `promoted_to:`, append the
-     `## History` line naming the target and the invoking skill — so it
-     ships in that item's PR; update the mirrors at once.
+   - **Quick target:** finish the local promotion as soon as the item has
+     its ID and worktree — set `status: promoted` and `promoted_to:`, append
+     the `## History` line naming the target and the invoking skill — so it
+     ships in that item's commit; update the mirrors at once.
    - **Scope target:** update the mirrors at once (the promotion comment
      naming the Scope, `spades:lead` removed) and record the local write
      as pending: note it in the receipt and append an audit line on the
@@ -289,9 +289,12 @@ ownership from the linked work records or the user's decision; an unresolved
 owner returns target pending. Document changes follow the owner's approved
 Plan or Quick workflow, including its evaluation and shipment requirements.
 
-To close a promoted Lead as `done`, use the authorised closure decision and
-record the owner's shipment evidence together with the result that addresses
-the discovery. For a document, cite its delivered revision or published
+When a promoted Lead's work ships, the skill that finishes that work asks the
+person whether to close the Lead and hands the answer over
+(`docs/FRAMEWORK.md § Leads handoff → When a Lead's work ships`). To close a
+promoted Lead as `done`, use the authorised closure decision and record the
+owner's shipment evidence together with the result that addresses the
+discovery. For a document, cite its delivered revision or published
 reference and the section that addresses the Lead. Apply the same local
 closure and mirror verification procedure as `--close`.
 
