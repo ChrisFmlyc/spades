@@ -445,15 +445,16 @@ Scope, which makes the run's one `/repo:sync --remove` call, then print:
   Deploy        success <url>   |  not configured
   Close PR      #<m> merged        <short-sha>
   Scope         done — <n> plan(s) shipped
-  Worktrees     removed <branch>, <branch>
+  Worktrees     removed <branch> (was <short-sha>)
                 kept <branch> — <reason>
+                after that: /repo:sync --remove <branch>
 
   Nothing outstanding. This Scope is closed.
 ════════════════════════════════════════════════════════
 ```
 
-`kept` takes one line for each branch left or kept, and either line is left
-out when it has nothing to name. On GitLab the block reads `Ship MR` and
+The `Worktrees` lines cover each branch removed and each one left or kept, as
+that section's last step sets out. On GitLab the block reads `Ship MR` and
 `Close MR` with `!<iid>` references, and `GitLab` in place of `GitHub`.
 Where assertion 2 counted approved bot statuses as green, the `GitLab` line
 ends `checks green except <status> by <bot>; … (failed bot status you

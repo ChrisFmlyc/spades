@@ -46,7 +46,7 @@ delivery is not a learning.
 
 Invoke **`/spades:close P-<plan-id>`**, pick *Pass*, and pass it the
 authorised pending learning and audit changes. Tell it that this loop makes
-the worktree removal call, so Close ends at **B6**. It confirms the Scope PR
+the worktree removal call, so Close skips **B7** and its lines. It confirms the Scope PR
 merged, creates its bookkeeping worktree through `/repo:newbranch`,
 applies those changes to its fresh records, writes `shipped` and the
 `Shipped` marker for all participating code Plans, rolls up terminal

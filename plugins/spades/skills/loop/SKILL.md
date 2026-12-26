@@ -364,11 +364,11 @@ Scope's worktrees, then the FINISHED block.
 ## Pauses
 
 A pause is the loop's normal ending and removes no worktree. Every pause
-records `Loop — paused at stage <k>: <reason>.`, prints a `⏸` block with
-what happened and what is needed, shows what takes longer to explain in the
-CLI review pane in CLI mode, starts the intake of any request held under
-§ Requests during the run, and ends the turn. Nothing rolls back; resuming
-re-enters at the derived stage.
+adds `Loop — paused at stage <k>: <reason>.` as § Loop state sets out, prints
+a `⏸` block with what happened and what is needed, shows what takes longer to
+explain in the CLI review pane in CLI mode, starts the intake of any request
+held under § Requests during the run, and ends the turn. Nothing rolls back;
+resuming re-enters at the derived stage.
 
 | # | Condition | Stage |
 |---|---|---|

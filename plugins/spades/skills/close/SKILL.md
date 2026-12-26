@@ -66,8 +66,10 @@ so the already-presented page shows the terminal status.
 - **A close-out under way** — `bookkeeping_branches:` on the target's Scope
   or on the Quick marker, read in any worktree or on the default branch,
   lists a branch that exists locally and holds the target at `shipped` or
-  `done`. Skip Steps 1 to 4 and continue that flow on that branch
-  (`/repo:newbranch --resume <branch>`) at the first of B3 to B7 still to do.
+  `done`. Skip Steps 1 to 4 and continue that flow in that branch's worktree
+  at the first of B3 to B7 still to do, resuming it through `/repo:newbranch
+  --resume <branch>` for B3 and B4. `find_review` on the branch gives its PR,
+  and the records there hold what the confirmation prints.
 
 **Step 1 — Show the target.** Read `review_format:` from `.spades/config`.
 With `cli`, the default, call the `show` tool of the CLI review pane
@@ -231,11 +233,13 @@ Follow `docs/FRAMEWORK.md § Scope Worktrees → Removing shipped worktrees`
 for that Scope or Quick item, and put the result in the confirmation:
 
 ```
-✓ Worktrees removed:     <branch>, <branch>
+✓ Worktrees removed:     <branch> (was <short-sha>), <branch> (was <short-sha>)
 ○ Worktree kept:         <branch> — <reason>      # one line per branch left or kept
+                         after that: /repo:sync --remove <branch>
+○ Worktree kept:         no `<field>:` recorded on <id>, so one may remain
+○ Worktrees kept:        <scope-id> waits for <plan-id> (<status>)   # not shipped yet: this line alone
 ```
 
-When nothing has shipped yet, one `○ Worktrees kept:` line names what the
-work waits for. In a `/spades:loop` run the loop does this step at its
-Stage 15, so Close ends at B6 and prints neither line. Every other route ends
-at B6 and keeps its worktrees.
+Print the lines that apply. In a `/spades:loop` run the loop does this step at
+its Stage 15, so Close skips the step and its lines. Every other route ends at
+B6 and keeps its worktrees.

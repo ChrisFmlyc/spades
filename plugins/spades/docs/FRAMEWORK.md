@@ -501,7 +501,7 @@ type: feature | bug | chore | docs | refactor | investigation
 branch: <prefix>/<slug>             # intended delivery branch; created by Deliver
 base_commit: <sha>                  # added when delivery worktree is established
 documentation_branch: <prefix>/<slug> # optional; the documentation branch this Scope was written on
-bookkeeping_branches: [<prefix>/<slug>] # optional; added by /spades:close, one per bookkeeping PR
+bookkeeping_branches: [<prefix>/<slug>] # optional; added by /spades:close, one per bookkeeping PR that records shipped work
 created: 2026-05-29
 updated: 2026-05-29
 priority: urgent | high | this-cycle | medium | low | backlog | exploratory
@@ -1856,7 +1856,7 @@ Resolve the Scope (or a Plan's parent) before choosing the working context:
   resolution; further delivery after merge starts a new Scope.
 - **Finished:** the default branch, as last fetched, shows the Scope `done`
   or `abandoned`, or shipped by step 1 of § Removing shipped worktrees. Its
-  records there are the authority, and a copy in any worktree is a snapshot.
+  records there are the authority, and a worktree's copy of one is a snapshot.
   Read them with `git show <remote>/<default-branch>:./<path>`; the Scope's
   worktrees may be gone. A Quick item is finished when its marker there reads
   `shipped`.
@@ -1921,49 +1921,60 @@ files may be behind. When the fetch fails, remove nothing and say so.
 
 1. **Has it shipped?** A Quick item has when its marker reads `status:
    shipped`. A Scope has when it is not `abandoned`, at least one of its Plans
-   is `shipped`, and every other one is `shipped` or `rejected`. A Plan of the
-   Scope that only a worktree holds counts as not shipped. When the work has
-   not shipped, end here and name what it waits for.
+   is `shipped`, and every other one is `shipped` or `rejected`. Look for its
+   Plans in every registered worktree too: one that only a worktree holds
+   counts as not shipped. When the work has not shipped, end here and name
+   what it waits for.
 2. **Which branches?** The names the Scope or marker records: `branch:`, every
    entry of `bookkeeping_branches:`, and `documentation_branch:`.
    - Scopes share a documentation branch. Take it only when every Scope that
      records it, on the default branch or in any worktree, has shipped by
      step 1. Otherwise leave it and name the Scope it still holds.
-   - Leave a branch whose name is not recorded, and tell the person which
-     field is missing. A name comes from the record alone.
-3. **Is there unsaved work that git ignores?** `/repo:sync` deletes ignored
-   files with the worktree. In each branch's worktree:
-   - Copy every ignored file under `.spades/learnings/private/` and
-     `.spades/reviews/` to the same path in the main checkout. Leave the
-     branch out, with the reason, when the main checkout's git does not
-     ignore that path, a different file is already there, or the copy fails.
-   - Leave the branch out when `.spades/.tmp/` holds a draft of a record that
-     the default branch lacks.
+   - A name comes from the record alone. When a field is missing, tell the
+     person which one, and that a branch of that kind may remain.
+3. **Which hold unsaved work that git ignores?** `/repo:sync` deletes ignored
+   files with the worktree. Look at the ignored files in each branch's
+   worktree, and leave the branch out, naming the file and the reason, when:
+   - a file under `.spades/learnings/private/` or `.spades/reviews/` cannot go
+     to the same path in the main checkout, because git does not ignore that
+     path there or a different file has it
+   - `.spades/.tmp/` holds the draft of a record (`<id>.md`, or a learning's
+     dated name) that the default branch lacks. Anything else there, such as a
+     review's diff or an approval's `-checks.md`, is scratch.
 4. **Load `/repo:sync` once.** Invoke `/repo:sync --remove <branch>
    [<branch> …]` from the main checkout with every branch that is left; with
-   none left, make no call. Before following the skill, check that the text it
-   loaded describes `--remove`. Releases of the `repo` plugin before 0.13.0
-   have no such mode and would reset the current branch instead: follow none
-   of that text, say that `repo` needs updating, and name the branches left.
-   When `/repo:sync` is not installed, say that and name them. Either way the
-   removal ends here with every worktree unchanged.
-5. **Clear SPADES's own leftovers, then follow the skill.** In each of those
-   branches' worktrees, `git status --porcelain --untracked-files=all` lists
-   what is uncommitted. A listed file is a leftover when it is one of these:
-   - a record that the default branch has, whose `git hash-object` equals the
-     hash for it in the latest carry-over line from this branch, on its Scope
-     or Quick marker (§ Carry-Forward → The carry-over line)
-   - the `.html` page beside such a record
-   - an untracked file under `.spades/.tmp/`
+   none left, make no call. Check that the text it loaded describes
+   `--remove`. Releases of the `repo` plugin before 0.13.0 have no such mode
+   and would reset the current branch instead: follow none of that text. Then,
+   or when `/repo:sync` is not installed, end here with every file as it was.
+   Say what `repo` needs, name the branches left, and say that running
+   `/spades:close <id>` once that is done removes them.
+5. **Save, clear, then follow the skill.** Before its script runs, in each of
+   those branches' worktrees:
+   - Copy the ignored files under `.spades/learnings/private/` and
+     `.spades/reviews/` to the same path in the main checkout and compare the
+     copies. A branch whose copy fails is left out of the script's arguments.
+   - Clear SPADES's own leftovers. `git status --porcelain
+     --untracked-files=all` lists what is uncommitted, and a listed file is a
+     leftover when it is one of these:
+     - a record that the default branch has, whose `git hash-object` equals
+       the hash for it in the latest carry-over line from this branch, on its
+       Scope or Quick marker (§ Carry-Forward → The carry-over line)
+     - the `.html` page beside such a record
+     - an untracked file under `.spades/.tmp/`
 
-   When every listed file is a leftover, delete the untracked ones and return
-   the others to their committed version. When one is not, or you cannot tell,
-   change nothing in that worktree: `/repo:sync` keeps it and gives the
-   reason.
-6. **Pass on the answer.** Show what became of each branch, with the reason
-   for every one kept, word for word. The work stays closed whatever the
-   answer. A kept branch is the person's to deal with: make no second call and
-   change nothing to get past the reason.
+     When every listed file is a leftover, delete the untracked ones and
+     return the others to their committed version. When one is not, or you
+     cannot tell, change none of them: `/repo:sync` keeps the worktree and
+     gives the reason.
+6. **Pass on the answer** in the caller's own lines, which stand in for
+   `/repo:sync`'s closing list: each branch removed with the commit it was at,
+   and each one kept with the reason word for word. Beside a worktree kept for
+   uncommitted files, name the ones step 5 could not account for. A kept
+   branch is the person's to deal with, so make no second call and change
+   nothing to get past the reason. Give them the command for afterwards,
+   `/repo:sync --remove <branch>`, and for a branch step 3 left out, say that
+   it deletes the named file. The work stays closed whatever the answer.
 
 ---
 

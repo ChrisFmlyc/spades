@@ -149,7 +149,7 @@ Then **B7**.
 ✓ Ship PR merged:        <URL>  (merge <short-sha> by @<login>)   # "MR" on GitLab
 ✓ Bookkeeping PR merged: <bookkeeping-pr-url>
 ✓ Plans shipped:         <participating-plan-ids>
-✓ Scope:                 <scope_id> (done — all plans shipped)   # when rolled up
+✓ Scope:                 <scope_id> (done — <n> shipped[, <m> rejected])   # when rolled up
 ✓ Outcome:               O-<slug> — <title>  (or: none)          # when rolled up
 ✓ Linear mirror:         sub-issue Done[, parent Issue Done[, labelled outcome/O-<slug>]]   # backend: linear; parent when rolled up
 <the worktree lines of B7>
