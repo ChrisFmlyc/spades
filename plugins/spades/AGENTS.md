@@ -293,8 +293,9 @@ base is handled deliberately on the PR branch, with affected checks rerun.
 
 Once a Scope or Quick item has shipped and its bookkeeping PR is merged,
 `/spades:close`, or `/spades:loop` for its own run, removes that work's
-branches and worktrees through `/repo:sync --remove`. All other work keeps
-them. The full contracts live in `docs/FRAMEWORK.md § Scope Worktrees` and
+branches and worktrees where it safely can, through `/repo:sync --remove`,
+and gives the reason for each one it keeps. All other work keeps them. The
+full contracts live in `docs/FRAMEWORK.md § Scope Worktrees` and
 § Freshness.
 
 ## Review-page ownership

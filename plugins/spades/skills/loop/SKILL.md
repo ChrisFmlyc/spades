@@ -156,7 +156,7 @@ Every failure is an abort with a pointer.
    the Scope there, and the Scope's confirmation offers a fresh
    `/spades:loop` run.
 7. Verify ancestors active per § Target Resolution →
-   Parent-status precondition.
+   Parent-status precondition, when the Scope is not yet `done`.
 8. Select the working context per § Scope Worktrees: stay in the
    documentation context for Plan and Approve until delivery is
    established. Stage 3 delegates creation to `/spades:deliver`; retain
