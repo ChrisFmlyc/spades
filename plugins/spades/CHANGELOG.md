@@ -8,6 +8,16 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.20.1] — 2026-12-26
+
+- **Patch**: Record the verified shipment of
+  P-remove-shipped-worktrees-kSQt: mark the Plan shipped and
+  S-remove-worktrees-once-their-work-has-shipped done, and retain the loop's
+  review, merge and deploy audit. Add the learning that a skill the eval
+  suite does not cover is planned with practice runs in throwaway
+  repositories.
+- Skills bumped: none.
+
 ## [6.20.0] — 2026-12-26
 
 - **Minor**: Branches and worktrees go once their work has shipped. When the
