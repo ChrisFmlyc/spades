@@ -10,7 +10,7 @@ parent Scope up. Everything else is SKILL.md's shared machinery
 
 - P1 — Pre-flight
 - P2 — Verify the ship PR merged
-- P3 — Close-out edits (Plan, Scope rollup)
+- P3 — Close-out edits (Plan, Scope rollup, outcome, Leads)
 - P4 — Commit, PR, merge, mirror, worktrees
 - P5 — Confirm
 
@@ -64,9 +64,10 @@ Write the line for the configured `scm:`.
 
 ### P3.2 — Scope rollup
 
-Read every sibling Plan, counting the verified PR's participating Plans
-as `shipped`, and
-classify each as `shipped`, `rejected`, or in flight.
+List the Scope's Plans from the bookkeeping worktree: every
+`.spades/plans/P-*.md` whose `scope:` is this Scope. Count the verified PR's
+participating Plans as `shipped`, and classify each Plan on the list as
+`shipped`, `rejected`, or in flight.
 
 | Situation | Action |
 |---|---|
@@ -116,6 +117,11 @@ frontmatter alongside `status: done`. **No outcome** leaves
 `strategy_link:` absent; the audit line records `Outcome: none.` A
 Scope outside a strategy is a valid Scope.
 
+### P3.4 — Leads
+
+When this run has set the Scope to `done`, follow `docs/FRAMEWORK.md § Leads
+handoff → When a Lead's work ships` in the bookkeeping worktree.
+
 ## P4 — Commit, PR, merge, mirror, worktrees
 
 **B3** with:
@@ -127,10 +133,11 @@ Records the Shipped marker for <plan_id> on main. Original <PR|MR>:
 <URL>. Squash-merge: <merge-sha> by @<login>.
 
 Scope <scope_id> rolled up to `done`.   # only when rolled up
+Lead <L-id> closed as done.             # one line per Lead closed
 ```
 
-Then **B4** (body lists the Plan, Scope, ship PR, merge SHA,
-merged-by, files touched), **B5**, and **B6** with:
+Then **B4** (body lists the Plan, Scope, each Lead closed, ship PR, merge
+SHA, merged-by, files touched), **B5**, and **B6** with:
 
 - Each participating Plan sub-issue → Done.
 - Parent Issue → Done when P3.2 rolls the Scope up to `done`. With an
@@ -152,6 +159,7 @@ Then **B7**.
 ✓ Scope:                 <scope_id> (done — <n> shipped[, <m> rejected])   # when rolled up
 ✓ Outcome:               O-<slug> — <title>  (or: none)          # when rolled up
 ✓ Linear mirror:         sub-issue Done[, parent Issue Done[, labelled outcome/O-<slug>]]   # backend: linear; parent when rolled up
+<the Lead lines of P3.4>                                         # when P3.4 found a Lead
 <the worktree lines of B7>
 ✓ Status:                shipped
 

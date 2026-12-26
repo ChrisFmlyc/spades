@@ -29,7 +29,8 @@ Slugs drop the `P-` / `S-` / `O-` prefix, lower-case, truncate to 50
 characters, and validate per B2. Every route sets `updated:` to
 today. Files edited: `.spades/plans/<id>.md`,
 `.spades/scopes/<id>.md`, `.spades/projects/<slug>.md`,
-`.spades/objectives/<id>.md`.
+`.spades/objectives/<id>.md`, and for a Scope roll-up each
+`.spades/leads/<id>.md` that step 5 of the sequence changes.
 
 ## Route-specific pre-checks (after B1, before B2)
 
@@ -44,14 +45,16 @@ marks the Plan rejected; close the PR on <GitHub|GitLab> if you
 haven't."* The
 rejection proceeds either way.
 
-**Scope roll-up** — classify every child Plan:
+**Scope roll-up** — list the Scope's Plans and classify each, as
+[`flow-plan-pass.md`](flow-plan-pass.md) § P3.2 does:
 
 - **All `shipped`, criteria covered** → proceed.
 - **All `shipped`, criteria left uncovered** → surface the uncovered
   ones and ask: leave open (recommended) or roll up with them
   recorded in the audit line.
-- **Mix of `shipped` and `rejected`, ≥1 `shipped`** → prompt with
-  the rejected siblings; include the acknowledged IDs in the line.
+- **Mix of `shipped` and `rejected`, ≥1 `shipped`** → ask whether to
+  roll up, naming the rejected siblings. On a yes, the line names the
+  acknowledged IDs. On a no, stop with the Scope unchanged.
 - **All `rejected`** → abort: *"Scope `<id>` has no shipped Plans.
   Roll-up to `done` doesn't apply; use *Abandon* if you're walking
   away."*
@@ -86,14 +89,16 @@ is a reconcile of the local record.
 2. Route-specific pre-check.
 3. **B2** — branch from the table.
 4. Edit the target: `status:`, `updated:`, audit line.
-5. **B3** — subject from the table; the body states the reason
-   where one applies and the no-cascade guarantee, citing
+5. For a Scope roll-up, follow `docs/FRAMEWORK.md § Leads handoff → When a
+   Lead's work ships` in the bookkeeping worktree.
+6. **B3** — subject from the table; the body states the reason
+   where one applies, each Lead closed, and the no-cascade guarantee, citing
    `docs/FRAMEWORK.md § Terminal States` (or `§ Hierarchy →
    Objectives`).
-6. **B4** → **B5**.
-7. **B6** per the table.
-8. **B7** for a Scope roll-up.
-9. Confirm:
+7. **B4** → **B5**.
+8. **B6** per the table.
+9. **B7** for a Scope roll-up.
+10. Confirm:
 
 ```
 ✓ <Verb>:                 <id>
@@ -101,6 +106,7 @@ is a reconcile of the local record.
 ✓ Bookkeeping PR merged:  <bookkeeping-pr-url>
 ✓ Linear mirror:          <per the table>             # backend: linear
 ✓ <Children>:             unchanged (no cascade)
+<the Lead lines of step 5>                            # Scope roll-up
 <the worktree lines of B7>                            # Scope roll-up
 ✓ Status:                 <new status>
 
@@ -109,16 +115,17 @@ Next:
 ```
 
 Next steps: Plan reject → `/spades:plan S-<scope>` and
-`/spades:list`; Scope or Project abandon → `/spades:list all` and
+`/spades:list`; Scope roll-up → `/spades:learn` and `/spades:status`;
+Scope or Project abandon → `/spades:list all` and
 `/spades:status`; Objective complete → `/spades:objective` and
 `/spades:status`.
 
 ## No cascade
 
-Every route changes exactly one artefact. Rejecting a Plan leaves
-siblings and the Scope alone; abandoning a Scope leaves its Plans at
-their status; archiving or abandoning a Project leaves its Scopes;
-completing or abandoning an Objective changes nothing else. The
-producing skills' parent-status refusal is the other half of this
-design: children retain their status, while new work requires active
-ancestors per `docs/FRAMEWORK.md § Target Resolution`.
+Every route changes exactly one Plan, Scope, Project or Objective.
+Rejecting a Plan leaves siblings and the Scope alone; abandoning a Scope
+leaves its Plans at their status; archiving or abandoning a Project
+leaves its Scopes; completing or abandoning an Objective changes nothing
+else. The producing skills' parent-status refusal is the other half of
+this design: children retain their status, while new work requires
+active ancestors per `docs/FRAMEWORK.md § Target Resolution`.
