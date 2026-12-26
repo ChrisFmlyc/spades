@@ -4,7 +4,7 @@ id_suffix: vfwj
 scope: S-ask-to-close-the-lead-when-its-work-ships
 title: "Close a promoted Lead when its work ships"
 depends_on: []
-status: evaluating
+status: shipping
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -206,3 +206,6 @@ Shipped means the ship PR and the bookkeeping PR are merged and `main` is at 6.2
     - QS: AI (`review-diff`, security, subagent-dispatch, 95e3704..2e796ba) — PASS (0 important, 0 nit, 0 pre-existing, 0 unconfirmed; ids to F6)
 - 2026-12-26: Verification plan APPROVED by AI (/spades:loop).
 - 2026-12-26: Evaluation — verdict: PASS. Evaluated revision: 2e796ba0df6dce605c9fd79c044ca9b68f09a981. Notes: every route closes the Lead with its work and asks nothing. Linear is checked by reading only, and seven of the ten practice rooms ran on 95e3704, before small wording fixes.
+- 2026-12-26: Leads checked — source: evaluate; result: L-ship-finished-scope-never-reaches-default-branch-6ev9, L-close-keeps-worktree-without-carry-over-line-R3Co, L-fast-track-text-omits-local-git-rDbw; promoted: L-loop-cannot-resume-shipping-without-pr-ydOx.
+- 2026-12-26: Loop — evaluate sign-off: AI (all 10 rows AI-verified).
+- 2026-12-26: Ship phase started — deliverable_type: code.
