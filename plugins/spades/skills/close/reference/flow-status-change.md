@@ -68,7 +68,7 @@ their status* / *Abort — close them first*.
 probe the sister `O-` issue first; if it is already Done, this run
 is a reconcile of the local record.
 
-## Linear mirror (B7) per route
+## Linear mirror (B6) per route
 
 | Route | Mirror |
 |---|---|
@@ -90,9 +90,10 @@ is a reconcile of the local record.
    where one applies and the no-cascade guarantee, citing
    `docs/FRAMEWORK.md § Terminal States` (or `§ Hierarchy →
    Objectives`).
-6. **B4** → **B5** → **B6**.
-7. **B7** per the table.
-8. Confirm:
+6. **B4** → **B5**.
+7. **B6** per the table.
+8. **B7** for a Scope roll-up.
+9. Confirm:
 
 ```
 ✓ <Verb>:                 <id>
@@ -100,6 +101,7 @@ is a reconcile of the local record.
 ✓ Bookkeeping PR merged:  <bookkeeping-pr-url>
 ✓ Linear mirror:          <per the table>             # backend: linear
 ✓ <Children>:             unchanged (no cascade)
+<the worktree lines of B7>                            # Scope roll-up
 ✓ Status:                 <new status>
 
 Next:

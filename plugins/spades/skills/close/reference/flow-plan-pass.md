@@ -11,7 +11,7 @@ parent Scope up. Everything else is SKILL.md's shared machinery
 - P1 — Pre-flight
 - P2 — Verify the ship PR merged
 - P3 — Close-out edits (Plan, Scope rollup)
-- P4 — Commit, PR, merge, retention, mirror
+- P4 — Commit, PR, merge, mirror, worktrees
 - P5 — Confirm
 
 ## P1 — Pre-flight
@@ -116,7 +116,7 @@ frontmatter alongside `status: done`. **No outcome** leaves
 `strategy_link:` absent; the audit line records `Outcome: none.` A
 Scope outside a strategy is a valid Scope.
 
-## P4 — Commit, PR, merge, retention, mirror
+## P4 — Commit, PR, merge, mirror, worktrees
 
 **B3** with:
 
@@ -130,7 +130,7 @@ Scope <scope_id> rolled up to `done`.   # only when rolled up
 ```
 
 Then **B4** (body lists the Plan, Scope, ship PR, merge SHA,
-merged-by, files touched), **B5**, **B6**, and **B7** with:
+merged-by, files touched), **B5**, and **B6** with:
 
 - Each participating Plan sub-issue → Done.
 - Parent Issue → Done when P3.2 rolls the Scope up to `done`. With an
@@ -141,6 +141,8 @@ merged-by, files touched), **B5**, **B6**, and **B7** with:
   `<merge-sha>` by `@<login>`). Bookkeeping audit:
   `<bookkeeping-pr-url>`."*
 
+Then **B7**.
+
 ## P5 — Confirm
 
 ```
@@ -150,7 +152,7 @@ merged-by, files touched), **B5**, **B6**, and **B7** with:
 ✓ Scope:                 <scope_id> (done — all plans shipped)   # when rolled up
 ✓ Outcome:               O-<slug> — <title>  (or: none)          # when rolled up
 ✓ Linear mirror:         sub-issue Done[, parent Issue Done[, labelled outcome/O-<slug>]]   # backend: linear; parent when rolled up
-✓ Working tree:          retained at <worktree-path>
+<the worktree lines of B7>
 ✓ Status:                shipped
 
 Next:
