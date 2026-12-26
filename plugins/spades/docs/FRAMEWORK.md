@@ -1994,7 +1994,7 @@ files may be behind. When the fetch fails, remove nothing and say so.
      - the `.html` page of such a file, when it is SPADES's render of that
        file: everything in it, and in any version staged for it, comes from the
        file, from the page's template, or from what a render adds itself (the
-       date, the plugin version, a Scope's list of Plans)
+       date, the plugin version, the Objective banner)
      - an untracked scratch file under `.spades/.tmp/` (step 3)
 
      When every listed file is a leftover, return each one to its committed
@@ -2005,7 +2005,8 @@ files may be behind. When the fetch fails, remove nothing and say so.
    `/repo:sync`'s closing list: each branch removed with the commit it was at,
    the files saved to the main checkout, and each branch kept with its reason
    word for word. A branch that was already gone needs no line. For a worktree
-   kept over uncommitted files, say which of them is not a leftover, and why.
+   kept over uncommitted files, say which of them is not a leftover, and why,
+   and that the next close clears the rest.
    The work stays closed whatever the answer. A kept branch is the person's to
    deal with, so make no second call and change nothing to get past the reason.
 
