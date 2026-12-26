@@ -224,9 +224,9 @@ its own track. The Scope's audit trail records both transitions.
 acknowledgement.** The skill rolling the Scope up lists every
 `.spades/plans/P-*.md` whose `scope:` is the Scope, on the default branch
 (freshly fetched when there is a remote) and in each registered worktree. A
-Plan that is `shipped` or `rejected` on the default branch has that status;
-any other has the one in the checkout the skill works in, or else in the
-worktree that holds it. Each is then `shipped`, `rejected` or still in flight:
+Plan's status is the first `shipped` or `rejected` found in its copies: on the
+default branch, in the checkout the skill works in, then in the other
+worktrees. A Plan with neither in any copy is still in flight.
 
 - Every sibling `shipped` → roll up silently to `done`.
 - Mix of `shipped` and `rejected`, at least one `shipped` →
