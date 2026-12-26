@@ -71,8 +71,9 @@ so the already-presented page shows the terminal status.
   Skip Steps 1 to 4, run **B1**, and continue that flow at its first step
   still to do. While the bookkeeping worktree holds the records uncommitted,
   that is the flow's edit step: resume the worktree with `/repo:newbranch
-  --resume <branch>`, and ask each question of that step whose answer the
-  records do not hold. `find_review` on the bookkeeping branch gives its PR,
+  --resume <branch>`, where the edits this flow makes to the records count as
+  this run's own, and ask each question of that step whose answer the records
+  do not hold. `find_review` on the bookkeeping branch gives its PR,
   and the records there hold what the confirmation prints.
 
 **Step 1 — Show the target.** Read `review_format:` from `.spades/config`.
@@ -240,7 +241,8 @@ for that Scope or Quick item, and put the result in the confirmation:
 ✓ Worktrees removed:     <branch> (was <short-sha>), <branch> (was <short-sha>)
 ✓ Files saved:           <path>, <path> → the main checkout
 ○ Worktree kept:         <branch> — <reason>      # one line per branch left or kept
-○ Worktree kept:         no `<field>:` recorded on <id>, so one may remain
+○ Branch not recorded:   no `<field>:` on <id>, so its worktree may remain
+○ Branch name not used:  '<name>' in `<field>:` of <id>, which /repo:branch does not allow
 ○ To remove it:          <what clears the reason>, then /spades:close <id>   # one line per reason
 ```
 

@@ -1949,8 +1949,9 @@ files may be behind. When the fetch fails, remove nothing and say so.
      already ignores the path, updating the main checkout is what clears this.
    - **an unsaved draft** — a file in `.spades/.tmp/` with the name of a
      record, a learning or a project document (§ CLI review pane), when its
-     text is not in the file it was written for in that worktree. Compare
-     without the frontmatter and the audit trail, which later steps change.
+     text is not in the file it was written for in that worktree, or that file
+     does not exist there. Compare without the frontmatter and the audit
+     trail, which later steps change.
      Any other file there, such as a review's diff or an approval's
      `-checks.md`, is scratch.
    - **any other ignored file**, such as a `.env.local`, that the main checkout
@@ -1993,9 +1994,13 @@ files may be behind. When the fetch fails, remove nothing and say so.
    word for word. A branch that was already gone needs no line. For a worktree
    kept over uncommitted files, say which of them is not a leftover. The work
    stays closed whatever the answer. A kept branch is the person's to deal
-   with, so make no second call and change nothing to get past the reason. End
-   with what would clear it, and with `/spades:close <id>` as the command that
-   tries again after that.
+   with, so make no second call and change nothing to get past the reason.
+
+   End with what clears each reason, and with `/spades:close <id>` as the
+   command that tries again after that, where `<id>` is a Plan of the Scope
+   that shipped, or the Quick item. A file is cleared by copying what the
+   person wants to keep to a place outside the worktree, then undoing the edit
+   or deleting the file there. Committing it would keep the branch as well.
 
 ---
 
