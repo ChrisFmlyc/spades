@@ -2735,8 +2735,8 @@ is dropped, rejected or abandoned.
 
 1. **Find the Leads**, under either `leads:` value: each record in
    `.spades/leads/` whose `promoted_to:` is the whole ID of the Quick item or
-   Scope and which reads `promoted`, or `closed` with a mirror operation its
-   `## History` leaves as `pending`.
+   Scope and which reads `promoted`, or `closed` with a configured mirror whose
+   closure its `## History` has yet to record as `verified`.
    A Lead that the Scope's audit trail names in `Lead promotion pending:` and
    that still reads `open` counts too, once its promotion is finished as
    `/spades:leads` finishes one to a Scope. With no Lead, continue the calling
