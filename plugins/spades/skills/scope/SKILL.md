@@ -102,7 +102,9 @@ with this skill when any criterion fails or the human asked for a Scope.
 Use `docs/FRAMEWORK.md § Scope Worktrees → Documentation before delivery`.
 Reuse the current non-default working branch for this session's Scopes,
 Plans and approvals. From main/master, invoke `/repo:newbranch` once for a
-documentation session and continue all writes in its returned worktree.
+documentation session and continue all writes in its returned worktree. That
+section also says when a new Scope records the branch as its
+`documentation_branch:`.
 
 In Edit mode, resolve the authoritative copy per § Entering or resuming
 work and re-read it there. Preserve existing edits and inclusion decisions.
@@ -252,9 +254,10 @@ Derive and validate the intended delivery `branch:` per
 the title and type are settled. Record the name without creating it;
 `/spades:deliver` establishes that separate worktree later.
 
-Preserve `branch:` and any established `base_commit:` on every Edit and
-render round-trip. Include them in file-worker payloads; omit `base_commit:`
-until delivery establishes it. HTML is a view of the same record.
+Preserve `branch:`, `documentation_branch:`, `bookkeeping_branches:` and
+`base_commit:` on every Edit and render round-trip, and include the ones the
+Scope has in file-worker payloads. Delivery adds `base_commit:` and
+`/spades:close` adds `bookkeeping_branches:`. HTML is a view of the same record.
 
 Path: `.spades/scopes/S-<description-slug>.md` in the documentation worktree
 (or the established delivery worktree when editing there).
@@ -266,6 +269,7 @@ title: "<title>"
 project: <active-project-slug>
 status: scoped
 branch: <intended delivery branch; created by /spades:deliver>
+documentation_branch: <the documentation branch this is written on>   # per Step 2.5
 type: feature | bug | chore | docs | refactor | investigation
 priority: urgent | high | this-cycle | medium | low | backlog | exploratory
 origin: okr | reactive | ad-hoc

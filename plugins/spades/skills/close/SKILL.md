@@ -156,6 +156,12 @@ there before applying edits. Transfer only approved pending source changes,
 merging them with the fresh records and verifying the result. Preserve the
 source worktree's files and index.
 
+When the flow finalises shipped work (a Plan pass, a Scope roll-up or a
+shipped Quick item), two of its edits go on the Scope or the Quick marker: this
+branch added to `bookkeeping_branches:`, and the carry-over line
+(`docs/FRAMEWORK.md § Carry-Forward → The carry-over line`) for the files just
+transferred. B7 reads both.
+
 On resume, locate the existing bookkeeping PR/branch for the same target
 and call `/repo:newbranch --resume <branch>` to use the recorded worktree.
 

@@ -253,6 +253,7 @@ type: bug | tweak | chore | docs | refactor
 status: shipping | shipped        # github/gitlab open at shipping; local-git writes shipped
 pr_url: <url>                     # the PR or MR URL; github and gitlab only
 branch: <branch returned by /repo:newbranch>
+bookkeeping_branches: [<branch>]  # added by /spades:close
 linear_issue_id: <id>             # backend: linear only
 delivery: ai | human
 created: YYYY-MM-DD
