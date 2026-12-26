@@ -56,6 +56,11 @@ security-sensitive code"; when Step 3's diff review sends the item here,
 it is what that review left open. `/spades:scope` opens its reply to the
 human with it, as its § Hand-off from `/spades:quick` sets out.
 
+When the item comes from a Lead, the request names that Lead and the
+Scope is written for its promotion: once the Scope is confirmed,
+`/spades:leads --promote L-<id> S-<slug>` records the Scope as the
+Lead's target in place of the Quick item.
+
 Record in the Scope's context:
 
 - the Quick worktree path;
