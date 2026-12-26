@@ -1984,7 +1984,10 @@ files may be behind. When the fetch fails, remove nothing and say so.
      leftover when it is one of these:
      - a file that the default branch has, whose `git hash-object` equals the
        hash for it in the latest carry-over line from this branch, on the
-       Scope or Quick marker (§ Carry-Forward → The carry-over line)
+       Scope or Quick marker (§ Carry-Forward → The carry-over line), and whose
+       staged version, if it has one (`git rev-parse :./<path>`), has that same
+       hash or the hash of its committed version (`git rev-parse
+       HEAD:./<path>`)
      - the `.html` page beside such a file
      - an untracked scratch file under `.spades/.tmp/` (step 3)
 
@@ -1996,9 +1999,9 @@ files may be behind. When the fetch fails, remove nothing and say so.
    `/repo:sync`'s closing list: each branch removed with the commit it was at,
    the files saved to the main checkout, and each branch kept with its reason
    word for word. A branch that was already gone needs no line. For a worktree
-   kept over uncommitted files, say which of them is not a leftover. The work
-   stays closed whatever the answer. A kept branch is the person's to deal
-   with, so make no second call and change nothing to get past the reason.
+   kept over uncommitted files, say which of them is not a leftover, and why.
+   The work stays closed whatever the answer. A kept branch is the person's to
+   deal with, so make no second call and change nothing to get past the reason.
 
    End with what clears each reason, and with `/spades:close <id>` as the
    command that tries again after that, where `<id>` is a Plan of the Scope
