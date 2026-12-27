@@ -13,7 +13,7 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - **Patch**: Sample people in `/spades:projectlead` and `docs/FRAMEWORK.md` are
   made up, with `example.org` addresses.
 - `LICENSE`, the README footer and the project record name Chris Fmlyc.
-- Skills bumped: projectlead 1.0.2.
+- Skills bumped: `projectlead` 1.0.1 → 1.0.2.
 
 ## [6.21.1] — 2026-12-26
 
