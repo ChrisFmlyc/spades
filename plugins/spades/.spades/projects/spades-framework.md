@@ -5,9 +5,9 @@ description: "The SPADES framework itself — a human-AI operating model for eng
 repos:
   - https://github.com/ChrisFmlyc/spades
 owners:
-  - chris@cdsec.co.uk
+  - chris@fmlyc.uk
 created: 2026-05-29
-updated: 2026-05-29
+updated: 2026-12-27
 linear_project_id: 576ca5be-0c4a-4a88-b10b-8fd1501a6f82
 ---
 
@@ -23,7 +23,7 @@ work, with a Project layer above scopes and pluggable backends below.
 
 ## Owners
 
-- chris@cdsec.co.uk (Chris Powell, Closed Door Security)
+- chris@fmlyc.uk (Chris Fmlyc)
 
 ## Scopes
 

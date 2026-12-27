@@ -1,7 +1,7 @@
 ---
 name: projectlead
 description: Assigns a person as a SPADES project's lead. Use when someone asks to assign or change the project lead, runs /spades:projectlead with a name or email, or accepts Newproject's lead-assignment offer. Saves the lead locally and, for Linear projects, looks up and confirms the workspace user before assigning them through Linear MCP.
-version: 1.0.1
+version: 1.0.2
 ---
 
 # /spades:projectlead
@@ -19,8 +19,8 @@ human or Newproject selects that Project for this invocation and preserves
 the active-project setting. Treat all other argument text as the person's
 name or email, including spaces in a full name.
 
-Examples: `/spades:projectlead`, `/spades:projectlead chris`, and
-`/spades:projectlead chris@example.com --project customer-portal`.
+Examples: `/spades:projectlead`, `/spades:projectlead robin`, and
+`/spades:projectlead robin@example.org --project customer-portal`.
 
 ## 1. Resolve the project
 
@@ -76,7 +76,7 @@ Project through the driver. Confirm its current lead along with the
 candidate. Ask a final question with **Assign this lead** / **Choose
 someone else** / **Cancel**:
 
-> Assign Chris Powell (`chris@example.com`) as the lead of Customer Portal?
+> Assign Robin Ashby (`robin@example.org`) as the lead of Customer Portal?
 
 The displayed identity must come from the lookup. Even an exact email
 argument requires this confirmation. Choosing someone else clears the prior

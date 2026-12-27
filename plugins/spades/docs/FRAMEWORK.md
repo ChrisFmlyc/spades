@@ -385,12 +385,12 @@ repos:
   - https://github.com/cdsec/cdsec-site
   - https://github.com/cdsec/cdsec-portal
 owners:
-  - chris@cdsec.co.uk
+  - robin@example.org
 status: active | archived | abandoned   # see § Terminal States; default `active` when omitted
 created: 2026-05-29
 updated: 2026-05-29
 linear_project_id: <uuid>           # only if backend: linear
-lead: "chris@example.com"           # optional; supplied identity locally, verified email in Linear
+lead: "robin@example.org"           # optional; supplied identity locally, verified email in Linear
 linear_lead_id: <uuid>              # optional; verified Linear user ID, requires lead
 ---
 ```
