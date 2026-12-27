@@ -8,6 +8,13 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.21.2] — 2026-12-27
+
+- **Patch**: Sample people in `/spades:projectlead` and `docs/FRAMEWORK.md` are
+  made up, with `example.org` addresses.
+- `LICENSE`, the README footer and the project record name Chris Fmlyc.
+- Skills bumped: `projectlead` 1.0.1 → 1.0.2.
+
 ## [6.21.1] — 2026-12-26
 
 - **Patch**: Record the verified shipment of

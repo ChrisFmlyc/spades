@@ -526,4 +526,4 @@ MIT.
 
 ---
 
-*The SPADES Framework — Chris Powell (Closed Door Security), 2026*
+*The SPADES Framework — Chris Fmlyc, 2026*
