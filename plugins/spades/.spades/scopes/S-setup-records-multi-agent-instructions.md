@@ -2,7 +2,7 @@
 id: S-setup-records-multi-agent-instructions
 title: "Setup records multi-agent instructions"
 project: spades-framework
-status: delivering
+status: evaluating
 branch: feat/setup-records-multi-agent-instructions
 base_commit: b4f81398f99bbba950c75c6c617f960504a3b610
 documentation_branch: docs/multi-agent-setup-scope

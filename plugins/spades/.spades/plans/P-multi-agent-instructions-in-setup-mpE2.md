@@ -4,7 +4,7 @@ id_suffix: mpE2
 scope: S-setup-records-multi-agent-instructions
 title: "Multi-agent instructions in setup"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
 evaluation: undecided
 deliverable_type: code
@@ -166,3 +166,16 @@ updated: 2026-12-31
     - Fix after pass 1: Step 7 compares the record with the section and, where they differ, shows both and asks which stands. Deviation from the Plan: an eighth run was added for "The section".
     - Pass 2 (runs 1–8): check passed. Wording fixes from the agents' notes: the labels the record and section are shown under, what "the same instructions" means, the size line, where "The section" continues, the `Agents:` lines of the diff and the confirmation.
     - Pass 3 (runs 1–8, text unchanged during the pass): check passed. The key in run 7's description is in no file written. Guesses left as written: whether the size line counts the last bullet's newline (one byte in a figure shown once), and whether a drafted sentence keeps the human's word order.
+- 2026-12-31: Task 5 (live runs) — two fresh sessions, each running `/spades:review scope S-greet-by-time-of-day` in a throwaway repository whose `AGENTS.md` records "Claude Opus 5.6 orchestrates." and "Every sub-agent runs on Astra 6.3 at high effort.":
+    - Plain Claude Code 2.1.358, headless (`claude -p`, the branch's plugin loaded with `--plugin-dir`, model `claude-opus-5-6`): the four personas started through the `Agent` tool with `effort: high` and no model argument; the run's usage lists `claude-opus-5-6` only. The final message says once: "your project asks for sub-agents on Astra 6.3 at high effort. It isn't available here, so they ran on Claude Opus 5.6 at high effort." The report was written under `.spades/reviews/`. The run's permission flags kept the session from reading the plugin's `docs/FRAMEWORK.md`, so it followed the section in `AGENTS.md` alone.
+    - T3 Code, a Claude Opus 5.6 child session: its activity record holds four `delegate_task` calls, one per persona, each with `providerInstanceId: codex`, `model: gpt-6.3-astra`, `options: {reasoningEffort: high}`. It told the human "I'm starting the four-persona panel on GPT-6.3 Astra at high effort, as the repository's record says", and the report was written.
+    - Deviation: T3 Code's delegation tool starts a child only in this thread's project, so the child opened in the SPADES checkout and read the throwaway repository's `AGENTS.md` on the task's instruction, where a session opened in that repository gets it from the harness. The task named neither a model nor a tool for the panel.
+- 2026-12-31: Task 6 (versions, changelog, scans, evals):
+    - Release gate: plugin 6.21.2 → 6.22.0 in its five places; `setup` 4.21.1 → 4.22.0; `agents_version` 3.10.0 → 3.11.0; `CHANGELOG.md` entry `[6.22.0]`.
+    - Lint: `./scripts/lint/run-all.sh` in a Node 22 container passes every check except `lint-pane.sh`, which needs `claude` and passes on the host. Pane tests: `claude plugin validate` passed, `claude plugin test` 144 pass, 0 fail.
+    - Evals (`claude plugin eval plugins/spades --scaffold --no-publish --ablation none -j 6 --trust-plugin`): `main` 7 of 7 cases at 1.00, $6.62; the branch 7 of 7 at 1.00, $6.45. `--trust-plugin` stood in for the trust prompt, which a run without a terminal cannot answer.
+    - Skill scan: `skillspector scan --no-llm plugins/spades/skills/setup/` gives the same one finding on `main` and on the branch (score 8/100). The full scan of the branch scores 15/100 with three findings, all in text this Plan leaves as it was: `reference/agents-md-block.md:64` and two in `reference/backend-migration.md` (15–46 and 70–73). None is in Step 7 or `reference/agent-instructions.md`.
+    - `/unslop` on the changed `description:` of the setup skill: no finding, text unchanged.
+- 2026-12-31: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 7ed9dce, a212920, and the records commit that holds this line.
+- 2026-12-31: Plan ready for evaluation — routing: ai.
+
