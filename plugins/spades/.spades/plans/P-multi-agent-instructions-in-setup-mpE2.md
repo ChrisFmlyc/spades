@@ -4,7 +4,7 @@ id_suffix: mpE2
 scope: S-setup-records-multi-agent-instructions
 title: "Multi-agent instructions in setup"
 depends_on: []
-status: evaluating
+status: shipping
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -260,3 +260,37 @@ updated: 2026-12-31
     - Practice runs on the reworked text: pass 6 (runs 3, 6, 7, 9, 10 and 11 again, and three new ones: 12 a token edited into the record with "The record", 13 the token in both files with "Keep", 14 a section with no record, removed) and pass 7 (runs 11 to 13 again after four phrases were tightened): the check script passed both, and no test secret is in any file a run wrote, the review-pane files included.
 - 2026-12-31: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 7ed9dce, a212920, f53d646, 4b91e6d, fb0678a, a0db7fd.
 - 2026-12-31: Plan ready for evaluation — routing: ai.
+- 2026-12-31: Evaluation started — routing: ai.
+- 2026-12-31: Verification plan agreed:
+    - C1: AI (practice pass 6 run 7 and pass 5 runs 1–2; Step 7 text) — PASS (the one yes/no question, No / Yes, asked among Steps 1 to 7; that row's text is as pass 5 ran it)
+    - C2: AI (practice check, run 0 against run 1) — PASS (`.spades/config` byte-identical; `AGENTS.md` differs in the marker's stamp alone; runs carried over from pass 5, the "no" row unchanged since)
+    - C3: AI (practice pass 6 run 7) — PASS (size line and section shown before the write; config list equals the bullets; the key and the unrelated sentence of the description named in the note and written nowhere)
+    - C4: AI (practice pass 6 runs 3, 6, 9, 10 and 14; passes 6 and 7 runs 11 to 13) — PASS (keep leaves both files byte-identical; a section that differs, a record with no section and a section with no record each shown and settled by the choice; a token in the record or the section is in no file after "The record", "The section" or "Keep", and the human is told which file held it)
+    - C5: AI (`docs/FRAMEWORK.md § Model and settings`; two new live runs at 933ec1b) — PASS (Claude Code: four `Agent` calls with `effort: high`, usage `claude-opus-5-6` only, one notice "your project record asks for Astra 6.3 at high effort for sub-agents. This harness doesn't offer that model, so all four personas ran on Claude Opus at high effort.", report written; T3 Code: four `delegate_task` calls to `codex` / `gpt-6.3-astra` / `reasoningEffort: high` with `approval-required`, each task naming the persona file as the brief and its work as reading, searching and listing files, T3 reporting `gpt-6.3-astra` as the model that ran, report written. Seen in that run: `approval-required` held three plain reads of one child for approval, which were answered in T3 Code from outside the run; a run with nobody there would wait at that point)
+    - C6: AI (`lint-context-budgets.sh`; fenced block hash against `main`) — PASS (within budget, 6,142 bytes; sha256 12ac7b79… on both)
+    - C7: AI (plugin search; release gate) — PASS (the rule is stated once, in `docs/FRAMEWORK.md § Model and settings`; the key rule once, in `reference/agent-instructions.md § 1`; the five version places agree at 6.22.0)
+    - Q1: AI (`./scripts/lint/run-all.sh`) — PASS (every check on Node 22; `lint-pane.sh` on the host)
+    - Q2: AI (`claude plugin validate`, `claude plugin test`) — PASS (validation passed; 144 pass, 0 fail)
+    - Q3: AI (`claude plugin eval … --ablation none`, branch at 933ec1b) — PASS (7 of 7 cases at 1.00, $6.55)
+    - Q4: AI (`skillspector scan`, branch at a0db7fd) — PASS (static: the same one finding as `main`, 8/100; full scan 10/100, two findings, both in text this Plan leaves as it was: `reference/agents-md-block.md:66`, disputed by the scan's second pass, and `reference/backend-migration.md:17–46`, low confidence)
+    - Q5: AI (setup step citations) — PASS (this range renumbers no step; the citations it adds name Steps 8, 10 and 15 and §§ 1 and 4, each holding what is cited)
+    - QR: AI (`review-diff`, subagent-dispatch, fb0678a..933ec1b) — PASS (0 important, 5 nit, 0 pre-existing, 1 unconfirmed; ids to F17)
+        - F9 fixed: a0db7fd — fix verified
+        - F13 nit `skills/setup/SKILL.md:322` "List only fields present in either config" drops the `Agents:` line when the record is absent and a section is about to be removed
+        - F14 nit `docs/FRAMEWORK.md:2608` the task states the work a definition's `tools:` line allows and no longer says the child does only that work
+        - F15 nit `skills/setup/reference/agent-instructions.md:10` the file is over 100 lines and has no contents list (`PATTERNS.md:53-54`)
+        - F16 nit `skills/setup/reference/agent-instructions.md:84` (also `reference/config-file.md:18`, `docs/FRAMEWORK.md:356`) no rule for a `"` or `\` inside the double-quoted YAML string — from the harness's `/code-review` on b4f8139..933ec1b (0 important, 2 nit)
+        - F17 nit `skills/setup/reference/agent-instructions.md:80` "Cancel" after "Change" with no record returns none, so the section the human backed out of editing is removed — from `/code-review`
+        - U3 unconfirmed `skills/setup/reference/agent-instructions.md:18-26` an instruction that only introduces a key has nothing left, and the text does not say it is dropped
+    - QS: AI (`review-diff` security, subagent-dispatch, fb0678a..933ec1b) — PASS (0 important, 2 nit, 0 pre-existing, 0 unconfirmed; ids to F8)
+        - F5 fixed: a0db7fd — fix verified
+        - F7 nit `docs/FRAMEWORK.md:2608` the delegated child's read-only limit lost its "only" (QR F14)
+        - F8 nit `skills/setup/reference/agent-instructions.md:19` an instruction with nothing left once the key is out is not said to be dropped (QR U3)
+        - The harness's `/security-review` on b4f8139..933ec1b: no findings.
+- 2026-12-31: Verification plan approved by AI (/spades:loop).
+- 2026-12-31: Evaluation — verdict: PASS. Evaluated revision: 933ec1b92d6356916d6f0ce6d472d8c1f144adf7. Notes: every criterion and every check of `PATTERNS.md § Verification` passes, and both diff reviews find no Important finding after the second rework. Still weak: on a delegation tool a bundled agent's read-only limit reaches the child as an instruction, with the tool's narrowest permissions behind it, and in T3 Code that mode asks a person to approve reads. Seven nits are recorded and go into one commit before the PR opens, which Stage 8's re-check covers. No row could check a harness other than Claude Code and T3 Code.
+- 2026-12-31: Leads checked — source: evaluate; result: L-delegated-child-narrowest-mode-waits-on-approval-Z4Xk, L-setup-diff-and-confirm-step-gaps-J0ol.
+    - Receipt: outcome `captured` at 933ec1b, six candidate keys inspected. New Lead `L-delegated-child-narrowest-mode-waits-on-approval-Z4Xk` (key `live-run-2026-12-31/approval-required-holds-reads`; GitHub issue #183, verified by read-back). One sighting added to `L-setup-diff-and-confirm-step-gaps-J0ol` (key `setup-practice-2026-12-31/diff-footer-and-fields`, passes 6 and 7; comment on issue #178, verified). On-scope and kept with this Plan: the seven nits of the third evaluation. No support for a Lead: `.spades/.tmp/` written before Step 14's ignore entry (the review pane's first step writes its own ignore file) and the two scan findings the second check also set aside. Both records are uncommitted in the delivery worktree and go into Ship's commit.
+- 2026-12-31: Loop — evaluate sign-off: AI (all 14 rows AI-verified).
+- 2026-12-31: Nits taken after the verdict — QR F13 to F17 and U3, QS F7 and F8: 34fa5ee. Practice pass 8 on that text (runs 14 to 17: a section removed with no record, Change then Cancel then Keep, a quoted word in the description, a record bullet that is only a label and a token): the check script passed, and the lints, the static scan, `claude plugin validate` and `claude plugin test` pass. Stage 8's re-check runs the remaining rows on the PR's head.
+- 2026-12-31: Ship phase started — deliverable_type: code.
