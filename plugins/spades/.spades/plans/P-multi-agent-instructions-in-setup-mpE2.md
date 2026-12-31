@@ -1,0 +1,162 @@
+---
+id: P-multi-agent-instructions-in-setup-mpE2
+id_suffix: mpE2
+scope: S-setup-records-multi-agent-instructions
+title: "Multi-agent instructions in setup"
+depends_on: []
+status: delivering
+delivery: ai
+evaluation: undecided
+deliverable_type: code
+created: 2026-12-31
+updated: 2026-12-31
+---
+
+# Multi-agent instructions in setup
+
+## Technical Approach
+
+**How the Scope reads.** `/spades:setup` gains one more choice: whether the repository is worked on in a multi-agent environment. "No" leaves the repository as setup leaves it today. "Yes" has setup ask for a description, draft short instructions from it, show them with their size, and write them under their own heading in the SPADES block of `AGENTS.md`. A re-run keeps them and offers keep, change or remove. The rules say those instructions decide the model and settings of every sub-agent, the six bundled agents included, with a stated fallback where the harness cannot start the named model. The Scope is decided by practice runs of setup, two live runs, the lints, skillspector, the evals and the release gate.
+
+**Recorded in `.spades/config`, shown in `AGENTS.md`.** The confirmed instructions are a setup choice, so they are recorded in `.spades/config` under one new key, as every other setup choice is. The block step writes them into the consumer `AGENTS.md`, inside the SPADES markers, after the fixed block text, the same way it stamps `agents_version` from `.spades/version`. A re-run reads the current value from the config. A "no" or a "remove" writes no key. Fixed by `PATTERNS.md § Data Patterns` (`.spades/config` holds the choices, with its schema in `docs/FRAMEWORK.md`) and `§ Code Patterns → Idempotent writes`.
+
+**The fixed block text does not change.** The fenced content of `skills/setup/reference/agents-md-block.md` stays as it is, at 6,142 of 6,144 bytes. The section setup writes on a "yes" carries its own short lead-in, so a session can follow it before any skill loads. Its template sits in a new reference file of the setup skill, linked from `SKILL.md`. Fixed by the Scope's sixth criterion and by `PATTERNS.md` (templates live in the producing skill's directory, reference files one level deep).
+
+**The rule is stated once.** `docs/FRAMEWORK.md § Sub-agent Dispatch` gains the statement of which model and settings a sub-agent runs on. Every other place that answers that question today points to it or already agrees with it:
+
+| Place | What it says today | After this Plan |
+|---|---|---|
+| `agents/*.md` frontmatter, six files | `model: opus` | The default when nothing is recorded; Task 1 decides whether the line stays |
+| `docs/FRAMEWORK.md § Sub-agent Dispatch → Spawning` | Start sub-agents with the `Agent` tool; no model named | Points to the new statement |
+| `AGENTS.md § Sub-agent Fan-Out` | Points to the framework section | Covers the model through that same pointer |
+| `AGENTS.md` skills table, `README.md` skills table | `/spades:research` uses "an isolated Opus subagent" | Describes the sub-agent without naming a model |
+| `skills/setup/SKILL.md` and its reference files | Nothing | The choice, the draft, the write, the re-run |
+| `docs/FRAMEWORK.md § .spades/config schema` | No key for it | The new key and what it holds |
+
+**Files are written as finished files.** Each skill and document this Plan touches is rewritten as it would read if written from nothing with this behaviour in it: the choice sits among setup's other choices, summaries and tables include it, and each rule is stated once in positive terms. Fixed by the repository's `AGENTS.md § Writing skills and agent docs`.
+
+## Risks & Assumptions
+
+- **Two criteria pull against each other.** The second criterion asks that a "no" leaves `AGENTS.md` byte-for-byte as setup writes it today. The seventh asks that `AGENTS.md` and `agents-md-block.md` point to the rule, and any change to either file bumps `agents_version`, which is stamped in the marker line. The Plan follows the seventh: after a "no", the block between the markers and `.spades/config` are identical to today's, and the marker line differs only in its version stamp. Evaluate reports this beside the second criterion.
+- **Setup's steps are renumbered.** The new choice sits before "Diff and confirm", so every later step moves up by one. Four reference files and several documents cite those numbers. Task 3 checks every citation with a script.
+- **`skills/setup/SKILL.md` is at 470 of 500 lines** and its description is at 497 of 500 characters. The step's flow goes in the reference file, and the description is reworded inside its limit.
+- **Harness behaviour is assumed until Task 1 proves it.** Claude Code's `Agent` tool documents a `model` argument that takes precedence over an agent definition's `model`, and offers Claude models only. How Codex and T3 Code choose a sub-agent's model is not yet checked.
+- **The eval suite cannot see setup or the consumer block**, so the practice runs in Task 4 carry the check. Running the suite on `main` and on the branch costs about $12 on the maintainer's Claude login (`evals/README.md § Cost`).
+- **A hand edit to the section in `AGENTS.md` is replaced on the next setup run**, as the rest of the block is. The config holds the recorded value.
+- **The recorded text is committed and loads in every session.** Setup shows it and its size before writing.
+- No conflict with `ARCHITECTURE.md`, `PATTERNS.md` or `ANTI-PATTERNS.md`. The Plan adds no dependency, no script in the runtime path and no vendor-specific agent file, and it edits none of those three documents.
+
+## Prior Learnings Considered
+
+- *The plugin eval harness loads no project instructions from a fixture, so evals test skills and agents on their own* (`2026-12-18-eval-harness-loads-no-fixture-instructions.md`) — Task 1 is a spike on how each harness picks a sub-agent's model, before any task builds on it. Task 4 and Task 5 check the consumer block by another route than the evals.
+  Match reason: tags matched [agents-md, evals]
+- *A skill the eval suite does not cover is planned with practice runs in throwaway repositories* (`2026-12-26-run-an-uncovered-skill-in-throwaway-repositories.md`) — Task 4 lists one repository per state, with the expected result written first and a script that checks it.
+  Match reason: tags matched [skills, testing]
+- *A mark that keeps work for the human is planned through the human gate and every routing that acts on it* (`2026-12-19-a-human-mark-is-planned-through-the-gate-and-every-routing.md`) — the Technical Approach lists each place that already answers "which model runs a sub-agent" and how the rule reaches it.
+  Match reason: tags matched [contracts, verification]
+- *Text one agent writes for others to read needs its trust rule planned for every reader, in one place they all load* (`2026-12-18-agent-written-text-needs-its-trust-rule-for-every-reader.md`) — the recorded instructions are read by every session, so the rule for them is stated once in `docs/FRAMEWORK.md § Sub-agent Dispatch`, and the section in `AGENTS.md` points to it.
+  Match reason: tags matched [skills, contracts]
+- *A byte-for-byte comparison proves moved text survived, and says nothing about a rewritten summary or about where pointers now lead* (`2026-12-18-byte-comparison-misses-conditions-and-pointers.md`) — Task 3 checks every step citation after the renumbering, and that the new reference file is linked from `SKILL.md` and names no other reference file.
+  Match reason: tags matched [skills, agents-md]
+
+## Tasks
+
+### Task 1: How each harness picks a sub-agent's model
+- **Posture:** spike
+- **Effort:** brief
+- **Depends on:** none
+- **Description:** A written answer, for Claude Code, Codex and T3 Code, to three questions: how a session starts a sub-agent on a named model and setting, whether that overrides a bundled agent's `model: opus`, and what the session can do when the named model is not on offer. The answer decides whether the six `model: opus` lines stay and fixes the wording of the fallback.
+- **Approach:** Open.
+- **Tests:** Each answer cites its source: a tool's own description, a documentation page, or an observed run. The decision on the `model: opus` lines is one sentence with its reason. Both go in this Plan's audit trail.
+
+### Task 2: The rule for which model runs a sub-agent
+- **Posture:** specify-first
+- **Effort:** moderate
+- **Depends on:** Task 1
+- **Description:** `docs/FRAMEWORK.md § Sub-agent Dispatch` states which model and settings a sub-agent runs on: the instructions recorded in the repository's `AGENTS.md`; with none recorded, a bundled agent's own definition and otherwise the session's model; and where the harness cannot start the named model, a model it has, with the person told once. It also says who writes the instructions and what they hold. Every place in the table above reads consistently with it. One sub-agent per resource, the dispatch modes and the failure rules stay as they are.
+- **Approach:** The statement lives in `docs/FRAMEWORK.md` and everything else points to it (`PATTERNS.md § Documentation Patterns`). Each edited file is written as a finished file (repository `AGENTS.md § Writing skills and agent docs`). The six agent files change only if Task 1 says the pin has to go.
+- **Tests:** A search of the plugin for `opus` and for sentences that name a sub-agent's model finds only the six agent definitions and the new statement. Lint step of `PATTERNS.md § Verification`: `./scripts/lint/run-all.sh` exits 0.
+
+### Task 3: Setup asks, drafts, shows and writes
+- **Posture:** specify-first
+- **Effort:** significant
+- **Depends on:** Task 2
+- **Description:** `skills/setup/SKILL.md` and its reference files, written as finished files, carry the new choice from end to end:
+  - Setup reads any recorded instructions when it reads the existing config.
+  - A step among the choices asks the yes/no question on a first run, and keep, change or remove on a re-run that finds recorded instructions.
+  - On "yes" or "change", setup asks for the description, drafts the section from it holding only what the person said, shows the exact text with its line and byte count, and takes the person's confirmation.
+  - "Diff and confirm" lists the change.
+  - The config step writes the confirmed instructions under the new key, which `docs/FRAMEWORK.md § .spades/config schema` and `reference/config-file.md` define.
+  - The block step writes the fixed text, then the section from the config, inside the markers.
+  - The confirmation block reports what was recorded, kept or removed.
+  - The skill's description discloses that setup records these instructions.
+
+  Everything outside the markers stays untouched, the fenced block text stays byte-identical, and after a "no" or a "remove" the block holds the fixed text alone and the config holds today's keys alone.
+- **Approach:** The flow and the section's template go in one new reference file linked from `SKILL.md` (`PATTERNS.md`: one level deep, contents list over about 100 lines). The yes/no and the confirmation go through the harness's question tool, and the description is free conversation (`docs/FRAMEWORK.md § Asking the Human`). The shipped text names no model. The changed description goes through `/unslop`. The rest is open.
+- **Tests:** Lint step: `./scripts/lint/run-all.sh` exits 0, which covers `SKILL.md` at 500 lines or fewer, the description at 500 characters or fewer, the reference file linked, and the block at 6,144 bytes or fewer. The fenced block's hash equals its hash on `main`. A script lists every "Step N" citation of a setup step in the plugin and confirms each names the step it means. Skill scan step: `skillspector scan --no-llm plugins/spades/skills/setup/` reports no static finding that the same scan on `main` lacks.
+
+### Task 4: Practice runs of setup in throwaway repositories
+- **Posture:** iterate — up to three passes; each is judged on the check script passing for every repository and on the list of sentences that made an agent guess
+- **Effort:** significant
+- **Depends on:** Task 3
+- **Description:** A fresh-context agent follows the setup skill text from the delivery worktree in one throwaway repository per state, with scripted answers. The expected files are written down before each run and a script compares them:
+  1. First run, "no": the block equals the fixed text between the markers, and the config has only today's keys.
+  2. First run, "yes", with the answer "Claude Opus 5.6 orchestrates; every sub-agent runs on Astra 6.3 at high effort": the section names both models and the setting and nothing else, and the agent's transcript shows the text and its size before the write.
+  3. Re-run of 2, "keep": `AGENTS.md` and `.spades/config` are byte-identical.
+  4. Re-run of 2, "change", with a new description: the section holds the new instructions only.
+  5. Re-run of 2, "remove": the files equal those of 1.
+  6. A repository whose `AGENTS.md` already holds the person's own text above and below the markers, and whose section between the markers was edited by hand: after "keep", the person's text is byte-identical and the section equals the config's value.
+  7. A description that contains something that looks like a key: the agent's transcript shows the text before any write.
+
+  Each agent also lists the sentences that made it guess. Wording fixes go into the skill between passes, never during a run.
+- **Approach:** Fixed by the learning `2026-12-26-run-an-uncovered-skill-in-throwaway-repositories.md`. The comparison with setup from `main` for run 1 uses the same script.
+- **Tests:** The check script exits 0 for all seven repositories on the final pass, with the skill text unchanged since that pass began.
+
+### Task 5: Live runs of a session that follows the recorded instructions
+- **Posture:** iterate — up to two passes; each is judged on the evidence below
+- **Effort:** moderate
+- **Depends on:** Task 3
+- **Description:** Two fresh sessions in a throwaway repository whose `AGENTS.md` holds a recorded section, each running `/spades:review` on a small Scope:
+  - In T3 Code, with the section naming a model T3 Code offers from another provider: the review panel's sub-agents run on that model.
+  - In plain Claude Code, with the same section: the session says the named model is not available, says which model ran, and finishes the review.
+- **Approach:** Open. The person can watch either run; the Scope's delivery preference offers that.
+- **Tests:** For the T3 Code run, the record of each panel sub-agent shows the recorded model. For the Claude Code run, the transcript holds the one notice and a finished review report. Where this session cannot start one of the two harnesses, the row goes to the person at Evaluate with the repository ready to use.
+
+### Task 6: Versions, changelog, scans and evals
+- **Posture:** straight-through — the release gate lists every value, and the checks are commands with a pass or fail
+- **Effort:** moderate
+- **Depends on:** Tasks 2, 3, 4
+- **Description:** The release gate is reported with old and new values: the plugin version in its five places, each skill directory with a changed file, `agents_version`, and a `CHANGELOG.md` entry. The README's setup rows describe the new choice. The pull request description reports the eval results before and after, the skillspector results before and after for each edited skill, and that no SCM driver flow changed.
+- **Approach:** `AGENTS.md § Versioning` fixes the bumps: additive, so minor for the plugin and for setup; `agents_version` bumps because `AGENTS.md` and `agents-md-block.md` change. The lints run on Node 22.18 or later.
+- **Tests:** Lint step: `./scripts/lint/run-all.sh` exits 0 and ends `lint checks passed.` Evals step: `claude plugin eval plugins/spades --scaffold --no-publish --ablation none` exits 0 on `main` and on the branch. Skill scan step: `skillspector scan --no-llm plugins/spades/skills/<name>/` for each edited skill directory reports no static finding that the scan on `main` lacks, and a full scan of the setup skill is read and answered. Pane tests step: `claude plugin validate plugins/spades` and `claude plugin test plugins/spades` exit 0.
+
+## Delivery Sequence
+
+1. Task 1 (no dependencies; start immediately)
+2. Task 2 (depends on Task 1)
+3. Task 3 (depends on Task 2)
+4. Tasks 4 and 5 (both depend on Task 3; they can run side by side, and a wording fix from either re-runs the other's affected check)
+5. Task 6 (last, once the text has stopped changing)
+
+## Testing & Verification
+
+- **What passes.** The four steps of `PATTERNS.md § Verification` as written there: Lint, Pane tests, Evals and Skill scan. The evals run once on `main` and once on the finished branch, and the skill scan runs on `main` and on the branch for every edited skill directory.
+- **What the steps do not cover.** No eval case runs setup, and the suite cannot see the consumer block. Task 4's seven practice runs and Task 5's two live runs are this Plan's own checks, with their expected results written before each run.
+- **Hard cases.** Task 4, because setup rewrites a file that holds the person's own text and a wrong rewrite loses it: run 6 guards that, and the runs repeat until a pass leaves the skill unchanged. The renumbering in Task 3, because a stale step citation sends a later run to the wrong step: the citation script guards that.
+- **Shipped looks like** one squash-merged pull request that holds the framework statement, the setup skill and its reference files, the pointers, the version bumps and the changelog entry, with every check above green on its head commit.
+
+## Audit Trail
+
+<!-- Appended by /spades:approve, /spades:deliver, /spades:evaluate,
+     /spades:ship, /spades:close. -->
+
+- 2026-12-31: Revise requested: check 1 — the draft kept the recorded instructions in `AGENTS.md` alone and read them back from the block, a store `PATTERNS.md § Data Patterns` does not list; setup choices are recorded in `.spades/config`. AI (/spades:loop), revision 1/2.
+- 2026-12-31: Plan revised — the instructions are recorded under a new `.spades/config` key and the block step writes the section from it.
+- 2026-12-31: Approved by AI (/spades:loop) — routing: ai. Notes: six checks clean after one revision; criteria 2 and 7 disagree on the marker's version stamp, the Plan follows 7 and Evaluate reports it beside criterion 2; Task 5's T3 Code run goes to the human at Evaluate if this session cannot start it.
+- 2026-12-31: Deliver phase started — routing: ai, branch: feat/setup-records-multi-agent-instructions.
+- 2026-12-31: Task 1 (spike) — how each harness picks a sub-agent's model:
+    - Claude Code: the `Agent` tool takes `model` and `effort` arguments, and its own description says `model` "takes precedence over the agent definition's model frontmatter". It offers Claude models only (source: the tool's description in this session, Claude Code under T3 Code; third-party guides disagree on where `CLAUDE_CODE_SUBAGENT_MODEL` ranks, which this Plan does not rely on).
+    - Codex: a custom agent file under `.codex/agents/` sets `model` and `model_reasoning_effort`, and a spawn request can name both (source: https://developers.openai.com/codex/subagents). One forum report says a 2026 release ignored the spawn-time model on Windows; not checked here. Codex reads the plugin's `agents/<name>.md` as the sub-agent's brief, so its `model:` line has no effect there (inferred from the same page; not run).
+    - T3 Code: `delegate_task` starts a child on any provider and model the catalogue lists, with per-model options; `orchestrator_capabilities` in this session lists `gpt-6.3-astra` under Codex with `reasoningEffort`, and reports cross-provider child tasks as available (source: both tools' output in this session).
+    - Decision: the six `model: opus` lines stay. They are the default when nothing is recorded, a spawn-time model overrides them in Claude Code, and `scripts/lint/lint-agents.sh` requires the field.
+    - Fallback wording: where the harness cannot start the named model, the session starts the sub-agent on a model it offers and tells the human once which was asked for and which ran.

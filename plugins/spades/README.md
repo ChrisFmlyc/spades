@@ -38,8 +38,9 @@ Install the plugin, then configure your repo:
 ```
 
 The `setup` skill asks for a backend, review format, SCM (local git,
-GitHub or GitLab), an optional review tool and security tool, and
-the active project. It creates a project when needed and offers templates
+GitHub or GitLab), an optional review tool and security tool, the
+active project, and whether the repository is worked on in a multi-agent
+environment. It creates a project when needed and offers templates
 for incomplete project documents. Use the document skills to fill
 them in, then commit the generated files for your team.
 
@@ -117,7 +118,12 @@ This walks you through:
 4. **Active project binding** — names the SPADES Project this repo
    belongs to. Setup invokes `/spades:newproject` if you need one.
 
-5. **Framework file scaffolding** — refresh the SPADES marker block
+5. **Agents and models** — where one model orchestrates and hands work
+   to others, describe which models you use and how. Setup drafts short
+   instructions from your description, shows them, and writes them into
+   the SPADES block of `AGENTS.md` so every session follows them.
+
+6. **Framework file scaffolding** — refresh the SPADES marker block
    in `AGENTS.md`, preserving content outside it. For `INTENT.md`,
    `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md` and
    `REVIEW.md`, setup offers scaffolding for missing or incomplete
@@ -230,7 +236,7 @@ SPADES ships 24 skills, grouped by *when you reach for them*:
 
 | Skill | Purpose |
 |-------|---------|
-| `/spades:setup` | Configure backend + scaffold this repo. Re-runnable to switch backend or refresh the SPADES marker block inside `AGENTS.md`. |
+| `/spades:setup` | Configure backend + scaffold this repo. Records which models to use where one model orchestrates and hands work to others. Re-runnable to switch backend, change those instructions or refresh the SPADES marker block inside `AGENTS.md`. |
 | `/spades:newproject` | Create a Project record for a repo, service, or set of repos. |
 | `/spades:projectlead` | Assign or change a project lead by name or email; confirm the resolved user for Linear projects. |
 | `/spades:objective` | Create or edit an Objective (`O-<slug>`), a strategic action associated with a Project. |
@@ -263,7 +269,7 @@ SPADES ships 24 skills, grouped by *when you reach for them*:
 | Skill | Purpose |
 |-------|---------|
 | `/spades:review` | Multi-persona panel second opinion. Spawns four reviewer subagents in parallel (scope-guardian, architecture-strategist, security-lens, adversarial-reviewer), merges their findings, and presents a tiered report. Advisory only — never gates approval. **Use when you say:** "review this Scope", "second opinion on this Plan", "challenge this Plan". Also named in one line by `/spades:scope` and `/spades:approve`. |
-| `/spades:research` | Outside fact-finding via an isolated read-only Opus subagent. Returns a structured findings report; optional comment on the active Scope with explicit consent. Distinct from `review` — research looks *outward* at libraries, frameworks, prior art; review looks *inward* at our own work. **Use when you say:** "look into X", "prior art on Y", "check the SOTA for Z", "properly research this". |
+| `/spades:research` | Outside fact-finding via an isolated read-only subagent. Returns a structured findings report; optional comment on the active Scope with explicit consent. Distinct from `review` — research looks *outward* at libraries, frameworks, prior art; review looks *inward* at our own work. **Use when you say:** "look into X", "prior art on Y", "check the SOTA for Z", "properly research this". |
 | `/spades:learn` | Capture a learning under `.spades/learnings/` so future Plans automatically surface it on related Scopes. `--refresh` archives stale entries and flags contradictions. **Use when you say:** "we should remember this", "we just learned X", "log this learning", "capture what we figured out". Also suggested once a Plan ships. |
 | `/spades:intent` | Create or maintain `INTENT.md` — the project's durable statement (problem, users, what-it-does, success, non-goals, maturity). Different cadence from a Scope: a Scope describes one unit of work; INTENT describes the project's reason for existing. **Use when you say:** "what is this project for", "set up INTENT.md", "review our non-goals", "the intent doc is stale". Run it after `/spades:setup` scaffolds `INTENT.md`. |
 | `/spades:close` | Record shipment, rejection, or abandonment for the selected record; code shipment follows verified merge. Closes the Lead that the shipped work came from. |

@@ -1,7 +1,7 @@
 ---
 name: setup
-description: Configures SPADES in a repository. Records the backend, review format, SCM, review and security tools and active project in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES" or "configure SPADES".
-version: 4.21.1
+description: Configures SPADES in a repo. Records the backend, review format, SCM, review and security tools, active project and multi-agent instructions in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES".
+version: 4.22.0
 ---
 
 # /spades:setup
@@ -11,13 +11,15 @@ has run and `.spades/config` exists.
 
 Setup invokes `/repo:init` for a missing git repo (Pre-Flight 2) and
 `/spades:newproject` for a missing project after writing the config
-(Step 10), following `docs/FRAMEWORK.md § Bootstrap Order`.
+(Step 11), following `docs/FRAMEWORK.md § Bootstrap Order`.
 
-Steps 1 to 6 each record one choice, asked on every run; the
+Steps 1 to 7 each record one choice, asked on every run; the
 recorded value is the human's answer to it, even when
 the repo or the current config makes it look obvious. Steps 2 to 5
 are a menu: each is one pick, made on its own, so every review host
-takes any review tool with any security tool.
+takes any review tool with any security tool. Step 7 records how the
+human uses agents in a repository worked on in a multi-agent
+environment.
 
 | Step | Pick one | Asked |
 |---|---|---|
@@ -26,8 +28,8 @@ takes any review tool with any security tool.
 | 4 — Review tool | CodeRabbit, Greptile, GitLab Duo, another bot, or none | With GitHub or GitLab |
 | 5 — Security tool | Wiz Code, another scanner, or none | With GitHub or GitLab |
 
-Re-runs show the current value as context above each prompt. Step 7
-diffs old against new and confirms before any write; Step 8 offers
+Re-runs show the current value as context above each prompt. Step 8
+diffs old against new and confirms before any write; Step 9 offers
 migration on a backend switch.
 Human-written content survives every re-run: Scope, Plan, and
 learning files stay, and the `AGENTS.md` marker block is replaced in
@@ -92,13 +94,14 @@ Default-branch cleanliness and remote updates belong to that skill.
 [ -f .spades/config ] && echo present || echo missing
 ```
 
-`missing` → fresh install; Steps 7 and 8 are skipped. `present` →
+`missing` → fresh install; Steps 8 and 9 are skipped. `present` →
 capture `current_backend`, `current_scm`, `current_project`,
 `current_linear_team` / `current_linear_project`,
 `current_github_remote` / `current_gitlab_remote`, the `gitlab:` block's
 `host`, `project` and `review_bots`,
 `current_review_format` (default `cli`), `current_review_tool`,
-`current_security_tool`, and `current_leads` (default `on`).
+`current_security_tool`, `current_leads` (default `on`), and
+`current_agent_instructions` (the `agent_instructions:` list, or none).
 
 Where the config has no `review_tool:` field, the current review tool
 is every `gitlab.review_bots` entry of a kind other than `wiz`; where
@@ -138,9 +141,9 @@ Project (up to three existing ones plus **Create new Linear Project**;
 a typed name is matched against the team's Projects as in step 4, so
 the human confirms one Project before its ID is recorded).
 Record `team_id`, and the chosen Project's ID as `project_id` or, for
-*Create new*, set `create_linear_project`: Step 8's migration creates
+*Create new*, set `create_linear_project`: Step 9's migration creates
 that Linear Project when it binds Step 6's existing project, and
-Step 10 creates it otherwise. Step 6 pairs it with the active project.
+Step 11 creates it otherwise. Step 6 pairs it with the active project.
 
 ## Step 2 — Review format
 
@@ -187,7 +190,7 @@ apt/dnf steps at <https://cli.github.com/manual/installation>), then
 
 **GitLab chosen** → **read
 [`reference/gitlab.md`](reference/gitlab.md) and follow §§ 1–4.** They
-return `gitlab.host` and `gitlab.project` for Step 9.
+return `gitlab.host` and `gitlab.project` for Step 10.
 
 ## Step 4 — Review tool
 
@@ -209,7 +212,7 @@ line.
 
 With `scm: gitlab` and a bot chosen, follow
 [`reference/gitlab.md`](reference/gitlab.md) § 5 for its account. It
-returns the bot's `gitlab.review_bots` entry for Step 9.
+returns the bot's `gitlab.review_bots` entry for Step 10.
 
 `/codereview:loop` drives the chosen bot's findings
 (`docs/FRAMEWORK.md § Review tool and security tool`).
@@ -235,7 +238,7 @@ one line.
 With `scm: gitlab`, follow
 [`reference/gitlab.md`](reference/gitlab.md) § 5 for a chosen
 scanner's account and for each account the config already lists. It
-returns the `gitlab.review_bots` list for Step 9.
+returns the `gitlab.review_bots` list for Step 10.
 
 ## Step 6 — Active project
 
@@ -248,17 +251,17 @@ nothing yet:
 - **Existing project** → `new_project: <slug>`; clear
   `create_new_project`.
 - **Create a new project** → set `create_new_project` and keep
-  `new_project` unset. The project is created at Step 10, after
+  `new_project` unset. The project is created at Step 11, after
   the config is written, so `/spades:newproject`'s precondition
   holds.
 
 With `backend: linear`, the active project's `linear_project_id` and
 the config's `linear.project_id` are the same Linear Project. A new
-project gets Step 1's Linear Project at Step 10. For an existing
+project gets Step 1's Linear Project at Step 11. For an existing
 record, its `linear_project_id` decides:
 
-- **Step 1's Project, or none** → Step 1's answer stands; Step 8's
-  migration or Step 10 writes it to a record without one.
+- **Step 1's Project, or none** → Step 1's answer stands; Step 9's
+  migration or Step 11 writes it to a record without one.
 - **Another Project** (any, when Step 1 chose *Create new*) → ask:
   **Use `<its Linear Project>`** *(Recommended)* — the Project its
   Scopes mirror to; record its ID as `project_id`, keep Step 1's team
@@ -267,13 +270,23 @@ record, its `linear_project_id` decides:
   clear `create_linear_project` / **Choose another project** — ask
   this step again.
 
-## Step 7 — Diff and confirm
+## Step 7 — Agents and models
 
-- **Fresh install** → Step 9.
+A repository worked on in a multi-agent environment, where one model
+orchestrates and hands work to others, records how the human uses those
+agents: which model orchestrates, and which model and settings each
+sub-agent runs on. **Read
+[`reference/agent-instructions.md`](reference/agent-instructions.md)
+and follow it.** It returns the confirmed `agent_instructions` list, or
+none, for Step 10's config and Step 15's block.
+
+## Step 8 — Diff and confirm
+
+- **Fresh install** → Step 10.
 - **Nothing changed** → *"Nothing changed — backend, review format,
-  SCM, review tool, security tool and active project all match.
-  Refresh the scaffolding (marker block re-stamp, doc scaffold
-  prompts)?"*
+  SCM, review tool, security tool, active project and agent
+  instructions all match. Refresh the scaffolding (marker block
+  re-stamp, doc scaffold prompts)?"*
   Ask: **Yes, refresh** / **Cancel — exit without
   writes**.
 - **Something changed** → show the diff and confirm. With CLI chosen in
@@ -290,6 +303,7 @@ before any writes happen:
   Review tool:    none               →  coderabbit
   Security tool:  none               →  wiz
   Active project: <current_project>  (unchanged)
+  Agents:         (none)             →  2 instructions
   Linear team:    (unset)            →  <new_linear_team>      # backend: linear
   Linear project: (unset)            →  <new_linear_project>   # backend: linear
   GitHub remote:  origin             (unchanged)               # scm: github
@@ -311,24 +325,24 @@ changes are applied)`. Each account the human removed at
 `reference/gitlab.md § 5` has a line of its own below `Bot accounts:`,
 reading `Removing bot:   <username> (<kind>) — /spades:loop pauses on
 its threads`.
-Ask: **Apply changes** (→ Step 8 when the backend
-changed, else Step 9) / **Cancel — exit without writes**.
+Ask: **Apply changes** (→ Step 9 when the backend
+changed, else Step 10) / **Cancel — exit without writes**.
 
-## Step 8 — Backend-switch migration
+## Step 9 — Backend-switch migration
 
 Fires only when `current_backend != new_backend`. **Read
 [`reference/backend-migration.md`](reference/backend-migration.md)
 and follow it.** It owns both directions and their error handling.
-Continue to Step 9 after completion or Skip; cancelling the backend switch
+Continue to Step 10 after completion or Skip; cancelling the backend switch
 returns to Step 1.
 
-## Step 9 — Write `.spades/config`
+## Step 10 — Write `.spades/config`
 
 **Read [`reference/config-file.md`](reference/config-file.md) and
 write the file as it sets out**: the key for each choice from Steps 1
-to 6, and when `project:` and the Linear IDs are written.
+to 7, and when `project:` and the Linear IDs are written.
 
-## Step 10 — Create or bind the project
+## Step 11 — Create or bind the project
 
 Runs with `create_new_project`, or with `backend: linear` when Step
 6's existing record has no `linear_project_id`.
@@ -354,7 +368,7 @@ Audit Trail, and then write `project: <slug>`, `linear.team_id` and
 
 If creation fails, the human cancels, or the project's Linear binding
 is pending or failed (`/spades:newproject` then leaves a new project
-created but not active, per its Step 4), the config keeps what Step 9
+created but not active, per its Step 4), the config keeps what Step 10
 wrote: no active project after a fresh install or a switch to
 `backend: linear`, and the prior project with its Linear pair after
 any other re-run. Report that state, with the chosen project not
@@ -363,7 +377,7 @@ to retry, choosing that project again at Step 6: for a new project,
 the record `/spades:newproject` wrote, or **Create a new project** when
 it wrote none.
 
-## Step 11 — Write `.spades/version`
+## Step 12 — Write `.spades/version`
 
 From `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (`version`)
 and `${CLAUDE_PLUGIN_ROOT}/.spades/version` (`agents_version`):
@@ -375,12 +389,12 @@ agents_version=<agents-version>
 
 Overwrite is fine.
 
-## Step 12 — Scaffold `.spades/`
+## Step 13 — Scaffold `.spades/`
 
 Create when missing, empty: `projects/`, `objectives/`, `scopes/`,
 `plans/`, `quick/`, `learnings/`, `reviews/`, `leads/`.
 
-## Step 13 — Ignore transient scratch
+## Step 14 — Ignore transient scratch
 
 `.spades/.tmp/` holds drafts under review and the views that
 `/spades:status`, `/spades:list` and `/spades:leads` regenerate.
@@ -397,7 +411,7 @@ Idempotently:
 
 The rest of `.gitignore` is left as it is.
 
-## Step 14 — `AGENTS.md` marker block
+## Step 15 — `AGENTS.md` marker block
 
 Create `AGENTS.md` with `# AGENTS.md` and a blank line when it
 doesn't exist. Insert or replace the block between the markers,
@@ -413,9 +427,13 @@ marker reads stale only when the rules themselves changed:
 Markers present (any version) → replace in place; absent → append.
 Content outside the markers is untouched. **Read
 [`reference/agents-md-block.md`](reference/agents-md-block.md) and
-write its fenced content verbatim** between the markers.
+write its fenced content verbatim** between the markers. With
+`agent_instructions` recorded, the `## Agents and models` section
+follows that content inside the markers, as § 4 of
+[`reference/agent-instructions.md`](reference/agent-instructions.md)
+sets out.
 
-## Step 15 — Project documentation
+## Step 16 — Project documentation
 
 Five durable docs at the repo root, each owned by a facilitator
 skill:
@@ -454,9 +472,9 @@ section shows it. A `REVIEW.md` that was already complete gets that
 section's own question.
 
 The facilitator skills fill or tune the content later, when the human
-runs them; Step 16 lists them as next steps.
+runs them; Step 17 lists them as next steps.
 
-## Step 16 — Confirm
+## Step 17 — Confirm
 
 **Read [`reference/confirmation.md`](reference/confirmation.md) and
 print its block**: one line for each thing this run chose, wrote,

@@ -1,13 +1,14 @@
 # AGENTS.md marker-block content
 
-The consumer-facing operating rules `/spades:setup` Step 14 writes
+The consumer-facing operating rules `/spades:setup` Step 15 writes
 between the `SPADES-FRAMEWORK-START` / `SPADES-FRAMEWORK-END`
 markers in a consumer repo's `AGENTS.md`.
 
 This is a template, written verbatim. Copy everything inside the
 fenced block below into the markers, stamping the marker line with
 `agents_version` from `.spades/version`. Content outside the markers
-is untouched.
+is untouched. Where the human recorded agent instructions, Step 15
+writes them after this content, inside the markers.
 
 The block holds what a session needs before any skill loads and points
 at the skill or `docs/FRAMEWORK.md` section that owns each fuller

@@ -352,6 +352,8 @@ review_format: html | cli           # set by /spades:setup Step 2 — Review for
 review_tool: coderabbit | greptile | duo | other | none   # the bot that reviews each PR's code (default: none); § Review tool and security tool
 security_tool: wiz | other | none   # the scanner that checks each PR (default: none); § Review tool and security tool
 leads: on | off                     # lead capture kill switch (default: on)
+agent_instructions:                 # only when the human recorded multi-agent instructions at /spades:setup; § Model and settings
+  - <one instruction, in the human's words>
 linear:                             # only when backend: linear
   team_id: <uuid>
   project_id: <uuid>                # Linear's own Project ID for this project
@@ -574,7 +576,7 @@ inline in this order:
 ```
 /spades:setup
    ├─(not a git repo)──►  /repo:init            # inline; external repo plugin
-   ├─ choose backend, review_format, scm, review_tool, security_tool
+   ├─ choose backend, review_format, scm, review_tool, security_tool, agent_instructions
    ├─ write .spades/config   (project: unset if no project yet)
    └─(no active project)──►  /spades:newproject  # inline; fills project:
 ```
@@ -2545,7 +2547,8 @@ or Linear payload — so it does not need bundled persona files
 under `agents/`. The bundled agents judge from a fresh context: the
 `/spades:review` panel personas, the `/spades:research` researcher,
 and `review-diff`, the fresh-context diff reviewer `/spades:evaluate`
-and `/spades:quick` dispatch before a pull request opens.
+and `/spades:quick` dispatch before a pull request opens. Each
+sub-agent runs on the model § Model and settings gives it.
 
 Each sub-agent's prompt should be self-contained and include:
 
@@ -2563,6 +2566,34 @@ Each sub-agent's prompt should be self-contained and include:
   revision per § Freshness. File and read-across workers verify that
   context before reading or writing; Linear workers receive the same
   context and the resolved resource IDs.
+
+### Model and settings
+
+`/spades:setup` records how the human uses agents in a repository that
+is worked on in a multi-agent environment: which model orchestrates, and
+which model and settings each sub-agent runs on. The record holds what
+the human said, as short instructions they confirmed. It is the
+`agent_instructions:` list in `.spades/config` (§ .spades/config
+schema), and setup writes it into the repository's `AGENTS.md` under
+`## Agents and models`, where every session reads it.
+
+A session starts each sub-agent as the record says:
+
+| The record | The sub-agent runs on |
+|---|---|
+| Names a model or a setting for this sub-agent | That model, at that setting |
+| Has nothing that covers this sub-agent, or is absent | The model its definition names, for a bundled agent under `agents/`; the session's own model, for any other |
+
+The session passes the model and settings through what the harness
+offers for it: an argument of its sub-agent tool, or a delegation tool
+that takes a provider and a model. Where the harness cannot start the
+named model, the session starts the sub-agent on a model it offers and
+tells the human once in the run which model the record names and which
+one ran.
+
+The human starts each session on the model they want to orchestrate.
+The record names that model so that a session which starts another
+orchestrating session gives it the same one.
 
 ### Dispatch modes
 
