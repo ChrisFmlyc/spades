@@ -219,4 +219,44 @@ updated: 2026-12-31
     - Practice runs on the reworked text: pass 4 (runs 1 to 11; 9 a record with no section, 10 a section with no record, 11 a token typed into the section) and pass 5 (runs 4, 5, 6, 9 and 11 again, after the `Agents:` line's wording changed): the check script passed both, and the token is in no file run 11 wrote. One table cell was reworded for clarity after pass 5.
 - 2026-12-31: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 7ed9dce, a212920, f53d646, 4b91e6d.
 - 2026-12-31: Plan ready for evaluation — routing: ai.
-
+- 2026-12-31: Evaluation started — routing: ai.
+- 2026-12-31: Verification plan agreed:
+    - C1: AI (practice passes 4 and 5, runs 1–2; Step 7 text) — PASS (the one yes/no question, No / Yes, asked among Steps 1 to 7)
+    - C2: AI (practice check, run 0 against run 1) — PASS (`.spades/config` byte-identical; `AGENTS.md` differs in the marker's stamp alone)
+    - C3: AI (practice pass 4 run 2) — PASS (size line and section shown before the write; config list equals the bullets)
+    - C4: AI (practice passes 4 and 5, runs 3–6 and 8–11) — PASS (keep, change and remove as before; a record with no section, a section with no record and a section that differs each shown and settled by the human's choice)
+    - C5: AI (`docs/FRAMEWORK.md § Model and settings`; two new live runs at fb0678a) — PASS (Claude Code: four `Agent` calls with `effort: high`, usage `claude-opus-5-6` only, one notice naming Astra 6.3 and the model that ran, report written; T3 Code: four `delegate_task` calls to `codex` / `gpt-6.3-astra` / `reasoningEffort: high` with `runtimeMode: approval-required`, each task giving the persona file as the brief and its read-only tool limit, T3 reporting `gpt-6.3-astra` as the model that ran, report written; the child read the throwaway `AGENTS.md` on instruction, as Task 5's entry says)
+    - C6: AI (`lint-context-budgets.sh`; fenced block hash against `main`) — PASS (within budget, 6,142 bytes; sha256 12ac7b79… on both)
+    - C7: AI (plugin search; release gate) — PASS (the rule is stated once, in `docs/FRAMEWORK.md § Model and settings`; the setup skill, its block template and `AGENTS.md` point to it; the five version places agree at 6.22.0)
+    - Q1: AI (`./scripts/lint/run-all.sh`) — PASS (every check on Node 22; `lint-pane.sh` on the host)
+    - Q2: AI (`claude plugin validate`, `claude plugin test`) — PASS (validation passed; 144 pass, 0 fail)
+    - Q3: AI (`claude plugin eval … --ablation none`, branch at fb0678a) — PASS (7 of 7 cases at 1.00, $6.72; `main` 7 of 7 as before)
+    - Q4: AI (`skillspector scan`, branch at fb0678a) — PASS (static: the same one finding as `main`; full scan 10/100, two findings, both in text this Plan leaves as it was and both disputed by the scan's own second pass)
+    - Q5: AI (setup step citations, every file, line wraps joined) — PASS (each citation names the step that holds what it cites)
+    - QR: AI (`review-diff`, subagent-dispatch, f53d646..fb0678a) — PARTIAL (1 important, 3 nit, 0 pre-existing, 1 unconfirmed; ids to F12)
+        - F1 fixed: 4b91e6d — fix verified
+        - F2 fixed: 4b91e6d — fix verified
+        - F3 fixed: 4b91e6d — fix verified
+        - F4 fixed: 4b91e6d — fix verified
+        - F9 important `skills/setup/reference/agent-instructions.md:27` (also `:26`, `:70`) § 1 shows a key in the record as `[left out]`, and "The record", "Keep" and "Cancel" return the record word for word, so a key edited into `.spades/config` by hand is written into `AGENTS.md` — proof: trace, show: `skills/setup/reference/agent-instructions.md:18-21`, `:27`, `:48-51`, `:74-80`, `skills/setup/SKILL.md:438-442`, expect: the key reaches Step 15's section — confirmed by reading those lines
+        - F10 nit `skills/setup/SKILL.md:324` (also `skills/setup/reference/confirmation.md:42`) the `Agents:` line says "rewritten to match" for a section that is added or removed, and the confirmation takes its ending from a Step 8 line a fresh install never shows
+        - F11 nit `docs/FRAMEWORK.md:2602` the delegation row fits a bundled agent; any other child has no definition to be given
+        - F12 nit `docs/FRAMEWORK.md:2601` a recorded setting the harness cannot apply has no stated outcome
+        - U2 unconfirmed `docs/FRAMEWORK.md:2602` the tool names a definition lists may not exist in the child's harness
+    - QS: AI (`review-diff` security, subagent-dispatch, f53d646..fb0678a) — PARTIAL (1 important, 1 nit, 0 pre-existing, 1 unconfirmed; ids to F6)
+        - F1 fixed: 4b91e6d — fix verified
+        - F2 fixed: 4b91e6d — fix verified
+        - F5 important `skills/setup/reference/agent-instructions.md:27` a key in the record is written behind a mask (QR F9) — proof: trace, show: the lines QR F9 names — confirmed by reading those lines
+        - F6 nit `skills/setup/reference/agent-instructions.md:48` the note names what was left out and not the file it was found in, nor that a committed key needs revoking
+        - U3 unconfirmed `docs/FRAMEWORK.md:2602` the tool limit reaches the child in another harness's tool names (QR U2)
+- 2026-12-31: Verification plan approved by AI (/spades:loop).
+- 2026-12-31: Evaluation — verdict: PARTIAL. Evaluated revision: fb0678a70125fb3b0c78af0f19b4dea620139a9f. Notes: the seven criteria and the checks of `PATTERNS.md § Verification` pass, and the six findings of the first evaluation are fixed. Both diff reviews confirmed one new Important finding, which the first rework brought in: a key that is already in the config's record is shown masked and then written into `AGENTS.md`. No row could check a harness other than Claude Code and T3 Code.
+- 2026-12-31: Leads checked — source: evaluate; result: none.
+    - Receipt: outcome `none` at fb0678a, seven candidate keys inspected. Four are on-scope and stay with this Plan (`review-diff-2026-12-31/record-key-written-behind-mask`, `…/agents-line-section-wording`, `…/delegation-row-non-bundled`, `…/key-note-names-file`). Three lack support for a Lead: the scan's finding at `reference/backend-migration.md:17-46` (the migration offer is stated at `skills/setup/SKILL.md:32-33`, and the scan's second pass disputes it; it is not the finding `L-linear-to-local-migration-existing-files-C3L0` records, which this scan does not repeat), the scan's finding at `reference/agents-md-block.md:66` (also on `main`, disputed by the second pass), and the live run loading the installed copy of an identical skill. No record written or changed; `.spades/leads/` clean; no mirror operation.
+- 2026-12-31: Loop — rework 2/2 after PARTIAL: a key already in the config's record is shown masked and then written into `AGENTS.md` (QR F9, QS F5).
+- 2026-12-31: Diff review findings answered — QR F9 fixed: a0db7fd; QS F5 fixed: a0db7fd.
+    - How: `reference/agent-instructions.md § 1` takes an instruction that holds a key, token or password as the same sentence without it, wherever it is found, and tells the human which file holds it; the mask is gone. Step 8 compares Step 7's list with the files as they are, so a list returned without a key counts as a change and Steps 10 and 15 write it.
+    - Nits and unconfirmed entries taken in the same commit: QR F10 the `Agents:` line and the confirmation each say whether the section is added, rewritten or removed, and the confirmation decides its own ending; QR F11, QR U2 and QS U3 a delegated child gets the skill's prompt, and a bundled agent's tool limit in plain words; QR F12 a setting the harness cannot apply is reported once; QS F6 the notice names the file and says to revoke a committed key.
+    - Practice runs on the reworked text: pass 6 (runs 3, 6, 7, 9, 10 and 11 again, and three new ones: 12 a token edited into the record with "The record", 13 the token in both files with "Keep", 14 a section with no record, removed) and pass 7 (runs 11 to 13 again after four phrases were tightened): the check script passed both, and no test secret is in any file a run wrote, the review-pane files included.
+- 2026-12-31: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 7ed9dce, a212920, f53d646, 4b91e6d, fb0678a, a0db7fd.
+- 2026-12-31: Plan ready for evaluation — routing: ai.
