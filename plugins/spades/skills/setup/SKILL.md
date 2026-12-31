@@ -289,7 +289,9 @@ none, for Step 10's config and Step 15's block.
   re-stamp, doc scaffold prompts)?"*
   Ask: **Yes, refresh** / **Cancel — exit without
   writes**. The agent instructions match when Step 7's list equals both
-  the record and the section in `AGENTS.md`.
+  the record and the section. Throughout this step the two are as
+  their files hold them, so a list returned without a key differs from
+  a file that holds it.
 - **Something changed** → show the diff and confirm. With CLI chosen in
   Step 2, the diff goes in a code block in `.spades/.tmp/setup-changes.md`
   and shows in the CLI review pane:
@@ -321,10 +323,10 @@ List only fields present in either config. The `Agents:` line gives the
 record on the left and Step 7's list on the right, each as its number
 of instructions or `(none)`: `(unchanged)` on the right for a list that
 equals the record, and `rewritten, <n> instructions` for one of the
-record's length in other words. Where Step 7 found a section in
-`AGENTS.md` that differs from the record, and its list differs from
-that section, the line ends `; the section in AGENTS.md is rewritten
-to match`. With
+record's length in other words. Where the list equals the record and
+differs from the section, the line ends `; the section in AGENTS.md
+is` and what Step 15 does to it: `added`, `rewritten to match` or
+`removed`. With
 `create_new_project`, the project line reads `<current_project> →
 (new project, created after config is written)`, and with
 `create_linear_project` the Linear project line reads

@@ -17,7 +17,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   `agent_instructions:` in `.spades/config` and writes them under
   `## Agents and models` in the SPADES block of `AGENTS.md`. A re-run offers
   keep, change or remove, and asks which stands when the record and the
-  section in `AGENTS.md` differ. `docs/FRAMEWORK.md § Model and settings` says
+  section in `AGENTS.md` differ. A key, token or password is left out of
+  both, wherever setup finds it. `docs/FRAMEWORK.md § Model and settings` says
   how a session follows the record: a bundled agent keeps its brief and its
   tools on any model, and where the harness cannot start a named model the
   session uses one it offers and tells the human once. Setup's later steps

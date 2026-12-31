@@ -2599,8 +2599,19 @@ model the record gives:
 | The harness reaches that model through | The session |
 |---|---|
 | Its sub-agent tool, with an argument for the model or the settings | Starts the sub-agent as the skill says, by name for a bundled agent, with that argument |
-| A delegation tool that takes a provider and a model | Gives the child the path of the agent's definition as its brief, tells it in the task to use only the tools that definition lists, and starts it with the narrowest permissions the tool offers that still let it do that work |
+| A delegation tool that takes a provider and a model | Starts a child on that model with the narrowest permissions the tool offers that still let it do the work, and gives it the task the next paragraph describes |
 | Neither | Starts the sub-agent on a model the harness offers, and tells the human once in the run which model the record names and which one ran |
+
+A child started through a delegation tool gets, as its task, the prompt
+the skill gives the sub-agent. For a bundled agent the task also names
+the path of the agent's definition as the brief to read first, and
+states the work that definition's `tools:` line allows, in plain words
+the child can follow with its own harness's tools: reading, searching
+and listing files, for `Read, Grep, Glob`.
+
+A setting the record gives that the harness cannot apply to that model
+stays at the harness's own, and the session tells the human once in the
+run which setting that is.
 
 The human starts each session on the model they want to orchestrate.
 The record names that model so that a session which starts another

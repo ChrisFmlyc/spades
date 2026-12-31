@@ -13,12 +13,23 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 
 The record is `current_agent_instructions` from Pre-Flight 3. The
 section is the list of bullets under `## Agents and models` inside the
-SPADES markers of `AGENTS.md`. Either can be absent. The two agree when
-both are absent, or when they hold the same sentences in the same
-order. What a row of the table shows goes in the chat, each under its
-name, `Record` or `Section`, on a line above a code block: one bare
-sentence per line, with `[left out]` in place of a key, token or
-password, or `(none)` for one that is absent.
+SPADES markers of `AGENTS.md`. Either can be absent.
+
+A key, token or password stays out of all that this step shows, returns
+and records. An instruction that holds one is taken as the same
+sentence without it and without the words that only introduce it,
+wherever it is found: in the record, in the section, in the
+description, or in a change the human asks for. For one found in the
+record or the section, tell the human above the question which file
+holds it and what it is for, and to revoke it when that file has been
+committed with it. From here on, the record and the section are the two
+as taken this way.
+
+The two agree when both are absent, or when they hold the same
+sentences in the same order. What a row of the table shows goes in the
+chat, each under its name, `Record` or `Section`, on a line above a
+code block: one bare sentence per line, or `(none)` for one that is
+absent.
 
 | Found | Show | Ask | Options |
 |---|---|---|---|
@@ -45,10 +56,9 @@ Draft the record from the description:
   When the description holds anything else, a note beside the draft
   names each such part and says that it belongs in the human's own part
   of `AGENTS.md`, outside the SPADES markers.
-- A key, token or password stays out of the record, whichever text it
-  came in: the description, a section's bullets, or a change the human
-  asks for at § 4. The instruction it came with is drafted without it,
-  and the note names what was left out by its purpose.
+- A key, token or password in the description, or in a change the
+  human asks for at § 4, is left out as § 1 sets out, and the note
+  names it by its purpose.
 
 ## 4. Show and confirm
 

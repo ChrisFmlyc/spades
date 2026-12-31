@@ -36,12 +36,14 @@ Next steps:
   /spades:scope <title>    — start a new Scope
 ```
 
-The `Agents:` line reads `<n> instructions recorded` for a list that
-is new or differs from the record, `<n> instructions (unchanged)` for a
-record that stands, `removed` for a record that was removed, and `none`
-where there was no record and none was made. Where Step 8's `Agents:`
-line said the section is rewritten to match, this line ends `; section
-in AGENTS.md rewritten to match`.
+The `Agents:` line compares as Step 8 does, with the record and the
+section as their files held them before the run. It reads
+`<n> instructions recorded` for a list that is new or differs from the
+record, `<n> instructions (unchanged)` for a record that stands,
+`removed` for a record that was removed, and `none` where there was no
+record and none was made. Where the list left the record as it was and
+Step 15 changed the section, the line ends `; section in AGENTS.md` and
+what happened to it: `added`, `rewritten to match` or `removed`.
 
 A skipped migration reads `○ Migration: skipped — local artefacts
 stay on disk; new Linear-side work starts empty.`
