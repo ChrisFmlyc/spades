@@ -11,18 +11,20 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 
 ## 1. The choice
 
-The current record is `current_agent_instructions` from Pre-Flight 3.
-The current section is the list of bullets under `## Agents and models`
-inside the SPADES markers of `AGENTS.md`. The two hold the same
-instructions when they have the same sentences in the same order. Each
-is shown in the chat under its name, `Record` or `Section`, in a code
-block with one bare sentence per line.
+The record is `current_agent_instructions` from Pre-Flight 3. The
+section is the list of bullets under `## Agents and models` inside the
+SPADES markers of `AGENTS.md`. Either can be absent. The two agree when
+both are absent, or when they hold the same sentences in the same
+order. What a row of the table shows goes in the chat, each under its
+name, `Record` or `Section`, on a line above a code block: one bare
+sentence per line, with `[left out]` in place of a key, token or
+password, or `(none)` for one that is absent.
 
 | Found | Show | Ask | Options |
 |---|---|---|---|
-| No record | Nothing | *Is this repository worked on in a multi-agent environment, where one model orchestrates and hands work to others?* | **No** — return none. / **Yes** — continue at § 2. |
-| A record, and a section that holds the same instructions | The record | *These agent instructions are recorded. Keep them?* | **Keep** *(Recommended)* — return the record, word for word. / **Change** — continue at § 2. / **Remove** — return none. |
-| A record, and a section that holds other instructions | The record, then the section | *The section in `AGENTS.md` was edited since setup recorded these instructions. Which stands?* | **The record** — return the record, word for word. / **The section** — its bullets are the draft, word for word; continue at § 4. / **Change** — continue at § 2. / **Remove** — return none. |
+| No record and no section | Nothing | *Is this repository worked on in a multi-agent environment, where one model orchestrates and hands work to others?* | **No** — return none. / **Yes** — continue at § 2. |
+| A record and a section, and they agree | The record | *These agent instructions are recorded. Keep them?* | **Keep** *(Recommended)* — return the record, word for word. / **Change** — continue at § 2. / **Remove** — return none. |
+| The record and the section differ, whether both exist or one is absent | The record, then the section | *The agent instructions in `.spades/config` and in `AGENTS.md` differ. Which stands?* | **The record** — return the record, word for word. / **The section** — its bullets are the description; continue at § 3. / **Change** — continue at § 2. / **Remove** — return none. The option for an absent side is left out. |
 
 ## 2. The description
 
@@ -36,22 +38,24 @@ and settings each sub-agent runs on."* Their reply is the description.
 Draft the record from the description:
 
 - One instruction for each agent or role the description names. Each is
-  a full sentence that gives the role, the model name and any settings
-  as the human gave them.
-- The record holds what the description says about agents, models and
-  their settings. When the description holds anything else, a note
-  beside the draft names each such part and says that it belongs in the
-  human's own part of `AGENTS.md`, outside the SPADES markers.
-- A key, token or password in the description stays out of the record.
-  The instruction it came with is drafted without it, and the note
-  names what was left out by its purpose.
+  a full sentence, in the human's words, that gives the role, the model
+  name and any settings.
+- The record holds which model orchestrates, which model each sub-agent
+  runs on, and how each model runs: its reasoning effort, its speed.
+  When the description holds anything else, a note beside the draft
+  names each such part and says that it belongs in the human's own part
+  of `AGENTS.md`, outside the SPADES markers.
+- A key, token or password stays out of the record, whichever text it
+  came in: the description, a section's bullets, or a change the human
+  asks for at § 4. The instruction it came with is drafted without it,
+  and the note names what was left out by its purpose.
 
 ## 4. Show and confirm
 
 Show the draft as § 5 will write it, in this order:
 
 1. One line with its size, `<n> lines, <n> bytes`, counted from the
-   heading to the end of the last bullet.
+   heading through the last bullet, its line end included.
 2. The section, in a code block.
 3. The note, when § 3 produced one.
 
@@ -61,14 +65,15 @@ in `.spades/.tmp/agent-instructions.md`, shown in the CLI review pane
 instructions?*
 
 - **Record them** *(Recommended)* — return the drafted list.
-- **Change something** — the human says what; redraft, show the
-  section again and ask again.
-- **Cancel** — return the current record, or none where there is none.
+- **Change something** — the human says what; redraft as § 3 sets out,
+  show the section again and ask again.
+- **Cancel** — return the record, or none where it is absent.
 
 ## 5. What the record becomes
 
 Step 10 writes the returned list as `agent_instructions:` in
-`.spades/config`, one item per instruction, and writes no key for none.
+`.spades/config`, one double-quoted YAML string per instruction, and
+writes no key for none.
 
 Step 15 writes the section below after the fixed block content, with one
 blank line before it, inside the markers. Each instruction is one
@@ -80,7 +85,8 @@ end marker.
 ## Agents and models
 
 The human recorded these instructions at `/spades:setup`. They set the
-model and settings of each sub-agent a session starts in this project.
+model and settings of each sub-agent a session starts in this project;
+a sub-agent's brief and tools stay as its definition gives them.
 Where the harness cannot start a named model, start the sub-agent on a
 model it offers and tell the human once which model was asked for and
 which one ran (`docs/FRAMEWORK.md § Model and settings`).

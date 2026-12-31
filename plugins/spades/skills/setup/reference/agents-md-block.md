@@ -8,7 +8,9 @@ This is a template, written verbatim. Copy everything inside the
 fenced block below into the markers, stamping the marker line with
 `agents_version` from `.spades/version`. Content outside the markers
 is untouched. Where the human recorded agent instructions, Step 15
-writes them after this content, inside the markers.
+writes them after this content, inside the markers, and
+`docs/FRAMEWORK.md § Model and settings` says how a session follows
+them.
 
 The block holds what a session needs before any skill loads and points
 at the skill or `docs/FRAMEWORK.md` section that owns each fuller

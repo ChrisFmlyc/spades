@@ -4,9 +4,9 @@ id_suffix: mpE2
 scope: S-setup-records-multi-agent-instructions
 title: "Multi-agent instructions in setup"
 depends_on: []
-status: evaluating
+status: delivering
 delivery: ai
-evaluation: undecided
+evaluation: ai
 deliverable_type: code
 created: 2026-12-31
 updated: 2026-12-31
@@ -178,4 +178,40 @@ updated: 2026-12-31
     - `/unslop` on the changed `description:` of the setup skill: no finding, text unchanged.
 - 2026-12-31: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 7ed9dce, a212920, and the records commit that holds this line.
 - 2026-12-31: Plan ready for evaluation — routing: ai.
+- 2026-12-31: Evaluation started — routing: ai.
+- 2026-12-31: Verification plan agreed:
+    - C1: AI (practice pass 3 runs 1–2; Step 7 text) — PASS (both runs asked "Is this repository worked on in a multi-agent environment, where one model orchestrates and hands work to others?" with No / Yes, among Steps 1 to 7)
+    - C2: AI (practice check, run 0 against run 1) — PASS (`.spades/config` byte-identical; `AGENTS.md` differs in one line, the marker's stamp v3.10.0 → v3.11.0, which criterion 7's `agents_version` bump causes)
+    - C3: AI (practice pass 3 run 2) — PASS (size line and section shown before the write; bullets "Claude Opus 5.6 orchestrates." and "Every sub-agent runs on Astra 6.3 at high effort."; config list equal)
+    - C4: AI (practice pass 3 runs 3–5) — PASS (keep: both files byte-identical to the seed; change: record and section replaced together; remove: both files byte-identical to run 1's)
+    - C5: AI (`docs/FRAMEWORK.md § Model and settings`; the two live runs' records) — PASS (T3 Code: four `delegate_task` calls to `codex` / `gpt-6.3-astra` / `reasoningEffort: high`; Claude Code: one notice, report written; the T3 Code child read the throwaway `AGENTS.md` on instruction, as Task 5's entry says)
+    - C6: AI (`lint-context-budgets.sh`; fenced block hash against `main`; run 1 against run 0) — PASS (within budget, 6,142 bytes; sha256 12ac7b79… on both; no section after a "no")
+    - C7: AI (plugin search; release gate) — PARTIAL (the rule is stated once, in `docs/FRAMEWORK.md § Model and settings`; the setup skill and `AGENTS.md` point to it; `skills/setup/reference/agents-md-block.md` does not, QR F4)
+    - Q1: AI (`./scripts/lint/run-all.sh`) — PASS (every check on Node 22; `lint-pane.sh` on the host)
+    - Q2: AI (`claude plugin validate`, `claude plugin test`) — PASS (validation passed; 144 pass, 0 fail)
+    - Q3: AI (`claude plugin eval … --ablation none`, `main` and branch) — PASS (7 of 7 cases at 1.00 on each; branch run at a212920, which differs from f53d646 in `.spades/` records only)
+    - Q4: AI (`skillspector scan`, `main` and branch) — PASS (static: the same one finding on both; full scan: three findings, none in the new text)
+    - Q5: AI (setup step citations) — PARTIAL (four citations keep the old number, QR F1)
+    - QR: AI (`review-diff`, subagent-dispatch, b4f8139..f53d646) — PARTIAL (4 important, 4 nit, 0 pre-existing, 1 unconfirmed; ids to F8)
+        - F1 important `skills/setup/reference/confirmation.md:57` (also `docs/EXTENDING-SCM.md:145`, `:217`, `scripts/lint/lint-context-budgets.sh:30`) four citations of setup steps keep the number from before the renumbering — proof: trace, show: `skills/setup/SKILL.md:334`, `:342`, `:348`, `:378`, `:400`, `:417`, then the four citations, expect: Step 9 is the migration, Step 10 the config write, Step 11 the project with its retry, Step 15 the marker block, and the citations read Step 10, Step 9, 9 and Step 14 — confirmed at all four places
+        - F2 important `skills/setup/SKILL.md:286` (also `:319`) Step 8 compares the returned list with the config's record alone, so after "The record", or "The section" then Cancel, it says the agent instructions match while `AGENTS.md` holds other bullets, and a refresh replaces them with nothing said — proof: trace, show: `skills/setup/reference/agent-instructions.md:25`, `:66`, `skills/setup/SKILL.md:286-291`, `:319-322`, `:430-437` with a record of [A, B] and a section of [A, C], expect: the "Nothing changed" branch while `AGENTS.md` still holds [A, C] — confirmed at `skills/setup/SKILL.md:286-291`
+        - F3 important `skills/setup/reference/agent-instructions.md:25` (also `:23`) the table has no row for a record with no section, and a section with no record is shown as nothing and removed on "No" — proof: trace, show: `skills/setup/reference/agent-instructions.md:14-25`, `skills/setup/SKILL.md:430-437`, first with a record and no `## Agents and models` heading, then with the heading and no `agent_instructions` key, expect: the first matches no row; the second matches "No record" and its bullets go unshown — confirmed at `skills/setup/reference/agent-instructions.md:21-25`
+        - F4 important `skills/setup/reference/agents-md-block.md:10` the Scope's seventh criterion names this file as one that points to the rule, and it names neither § Sub-agent Dispatch nor § Model and settings — proof: record, show: the Scope's line 30, `skills/setup/reference/agents-md-block.md:7-19`, expect: no mention of either section — confirmed at `skills/setup/reference/agents-md-block.md:7-12`
+        - F5 nit `docs/FRAMEWORK.md:2587` the rule lets a session start a bundled agent through a delegation tool and does not say the agent's definition goes with it
+        - F6 nit `docs/FRAMEWORK.md:2584` a record that names a setting and no model has no stated model
+        - F7 nit `skills/setup/reference/config-file.md:19` (also `docs/FRAMEWORK.md:356`) the two places show a quoted and a bare list item, and neither says the item is one YAML string
+        - F8 nit `skills/setup/reference/agent-instructions.md:25` "The section" skips § 3's rules on keys and unrelated text
+        - U1 unconfirmed `README.md:57-62`, `:108-110` the repository README says Codex has no agent tool, which Task 1's source may contradict
+    - QS: AI (`review-diff` security, subagent-dispatch, b4f8139..f53d646) — PARTIAL (2 important, 2 nit, 0 pre-existing, 2 unconfirmed; ids to F4)
+        - F1 important `docs/FRAMEWORK.md:2587` (also `skills/setup/reference/agent-instructions.md:82`, the six `agents/*.md` at line 5) the rule sends a bundled agent to another provider's model through a delegation tool and carries over the model and settings only, so the read-only `tools:` limit of its definition does not reach the child — proof: trace, show: `docs/FRAMEWORK.md:2580-2592`, `agents/researcher.md:5`, `:61-71`, `skills/research/SKILL.md:15-16`, `:51-52`, this Plan's Task 5 entry, with a record that names another provider's model, expect: the rule never mentions the `tools:` limit and the live run's four `delegate_task` calls carry none — confirmed at `docs/FRAMEWORK.md:2587-2592` and in the T3 Code run's calls
+        - F2 important `skills/setup/reference/agent-instructions.md:25` the rule that keeps a key out of the record covers the description alone, and "The section" takes hand-edited bullets word for word past it into `.spades/config` — proof: trace, show: `skills/setup/reference/agent-instructions.md:25`, `:45-47`, `:56`, `:63`, `:70-71`, `ARCHITECTURE.md:81-84`, with a bullet edited to hold an access token, expect: the token is written to the config with no note — confirmed at `skills/setup/reference/agent-instructions.md:25`, `:45-47`
+        - F3 nit `skills/setup/reference/agent-instructions.md:23` a section with no record is removed without being shown (QR F3's second case)
+        - F4 nit `skills/setup/reference/confirmation.md:58` the stale "Step 10's retry" (QR F1)
+        - U1 unconfirmed `skills/setup/reference/agent-instructions.md:38-44` "settings" is not limited, so a recorded permission mode might raise a sub-agent's permissions
+        - U2 unconfirmed `skills/setup/reference/agent-instructions.md:64-65` a key typed under "Change something" is outside "the description" read literally
+- 2026-12-31: Verification plan approved by AI (/spades:loop).
+- 2026-12-31: Evaluation — verdict: PARTIAL. Evaluated revision: f53d6465f330625c642faf7440732bdb05c449ed. Notes: criteria 1 to 6 pass and the checks of `PATTERNS.md § Verification` pass. The diff reviews confirmed six Important findings: stale step citations, two gaps in how a re-run treats a section that differs from the record, the missing pointer criterion 7 asks for, a bundled agent's tool limit not carried to a delegated child, and the key rule skipped for hand-edited bullets. Confirmed by AI (/spades:loop).
+- 2026-12-31: Leads checked — source: evaluate; result: L-setup-questions-lack-wording-3Mbi, L-setup-diff-and-confirm-step-gaps-J0ol, L-setup-confirmation-forms-missing-ZzdY, L-setup-scaffold-folders-untracked-fTEj, L-linear-to-local-migration-existing-files-C3L0, L-readme-says-codex-has-no-sub-agents-ZsFd.
+    - Receipt: outcome `captured` at f53d646, six new Leads from seven candidate keys (`setup-practice-2026-12-31/…` ×5, `skillspector-2026-12-31/backend-migration-direction-b`, `review-diff-2026-12-31/readme-codex-agent-tool`), none matched to an existing Lead; records under `.spades/leads/`, one sighting each; GitHub issues #177 to #182 verified by read-back; nothing pending. The six Important findings, nits and unconfirmed entries of QR and QS stay with this Plan.
+- 2026-12-31: Loop — rework 1/2 after PARTIAL: six confirmed diff-review findings (step citations, a section that differs from the record, the pointer in `agents-md-block.md`, a bundled agent's definition on a delegated child, the key rule for a section's bullets).
 

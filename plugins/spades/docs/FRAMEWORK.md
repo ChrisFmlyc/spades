@@ -353,7 +353,7 @@ review_tool: coderabbit | greptile | duo | other | none   # the bot that reviews
 security_tool: wiz | other | none   # the scanner that checks each PR (default: none); § Review tool and security tool
 leads: on | off                     # lead capture kill switch (default: on)
 agent_instructions:                 # only when the human recorded multi-agent instructions at /spades:setup; § Model and settings
-  - <one instruction, in the human's words>
+  - "<one instruction, in the human's words, as one double-quoted string>"
 linear:                             # only when backend: linear
   team_id: <uuid>
   project_id: <uuid>                # Linear's own Project ID for this project
@@ -2570,26 +2570,37 @@ Each sub-agent's prompt should be self-contained and include:
 ### Model and settings
 
 `/spades:setup` records how the human uses agents in a repository that
-is worked on in a multi-agent environment: which model orchestrates, and
-which model and settings each sub-agent runs on. The record holds what
+is worked on in a multi-agent environment: which model orchestrates,
+which model each sub-agent runs on, and the settings each model runs
+at, such as its reasoning effort or its speed. The record holds what
 the human said, as short instructions they confirmed. It is the
 `agent_instructions:` list in `.spades/config` (§ .spades/config
 schema), and setup writes it into the repository's `AGENTS.md` under
 `## Agents and models`, where every session reads it.
 
-A session starts each sub-agent as the record says:
+A session starts each sub-agent on the model and at the settings the
+record gives it, and takes from the default whichever of the two the
+record leaves open:
 
-| The record | The sub-agent runs on |
+| For this sub-agent | Model | Settings |
+|---|---|---|
+| The record names it | That model | Those settings |
+| The record leaves it open, or there is no record | The model its definition names, for a bundled agent under `agents/`; the session's own model, for any other | The harness's own |
+
+The record decides which model does a sub-agent's work and how that
+model runs. What the sub-agent does and what it may touch come from its
+definition and from the session that starts it, on every model. A
+bundled agent's definition is its file under `agents/`: the brief in its
+body and the tools its `tools:` line lists.
+
+The session starts a sub-agent through what the harness offers for the
+model the record gives:
+
+| The harness reaches that model through | The session |
 |---|---|
-| Names a model or a setting for this sub-agent | That model, at that setting |
-| Has nothing that covers this sub-agent, or is absent | The model its definition names, for a bundled agent under `agents/`; the session's own model, for any other |
-
-The session passes the model and settings through what the harness
-offers for it: an argument of its sub-agent tool, or a delegation tool
-that takes a provider and a model. Where the harness cannot start the
-named model, the session starts the sub-agent on a model it offers and
-tells the human once in the run which model the record names and which
-one ran.
+| Its sub-agent tool, with an argument for the model or the settings | Starts the sub-agent as the skill says, by name for a bundled agent, with that argument |
+| A delegation tool that takes a provider and a model | Gives the child the path of the agent's definition as its brief, tells it in the task to use only the tools that definition lists, and starts it with the narrowest permissions the tool offers that still let it do that work |
+| Neither | Starts the sub-agent on a model the harness offers, and tells the human once in the run which model the record names and which one ran |
 
 The human starts each session on the model they want to orchestrate.
 The record names that model so that a session which starts another

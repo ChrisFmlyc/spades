@@ -39,7 +39,9 @@ Next steps:
 The `Agents:` line reads `<n> instructions recorded` for a list that
 is new or differs from the record, `<n> instructions (unchanged)` for a
 record that stands, `removed` for a record that was removed, and `none`
-where there was no record and none was made.
+where there was no record and none was made. Where Step 8's `Agents:`
+line said the section is rewritten to match, this line ends `; section
+in AGENTS.md rewritten to match`.
 
 A skipped migration reads `○ Migration: skipped — local artefacts
 stay on disk; new Linear-side work starts empty.`
@@ -55,5 +57,5 @@ as it was.
 When Step 11 leaves the chosen project inactive, its line names the
 project the config keeps (`none`, or the prior one marked
 `(unchanged)`) and, in brackets, the chosen project's state and Step
-10's retry: `✗ Active project: none   (<slug> created, Linear binding
+11's retry: `✗ Active project: none   (<slug> created, Linear binding
 failed — re-run /spades:setup and choose <slug>)`.

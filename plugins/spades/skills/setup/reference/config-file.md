@@ -15,7 +15,7 @@ scm: github                # or: gitlab, local-git
 review_tool: coderabbit    # or: greptile, duo, other, none
 security_tool: wiz         # or: other, none
 leads: on                  # or: off — a kill switch; Leads mirror to Linear per backend: and to GitHub or GitLab issues per scm:
-agent_instructions:        # Step 7's list, one instruction per item; the key is absent when Step 7 returns none
+agent_instructions:        # Step 7's list, one double-quoted string per instruction; the key is absent when Step 7 returns none
   - "<instruction>"
 linear:                    # backend: linear
   team_id: <uuid>
