@@ -4,7 +4,7 @@ id_suffix: mpE2
 scope: S-setup-records-multi-agent-instructions
 title: "Multi-agent instructions in setup"
 depends_on: []
-status: delivering
+status: evaluating
 delivery: ai
 evaluation: ai
 deliverable_type: code
@@ -214,4 +214,9 @@ updated: 2026-12-31
 - 2026-12-31: Leads checked — source: evaluate; result: L-setup-questions-lack-wording-3Mbi, L-setup-diff-and-confirm-step-gaps-J0ol, L-setup-confirmation-forms-missing-ZzdY, L-setup-scaffold-folders-untracked-fTEj, L-linear-to-local-migration-existing-files-C3L0, L-readme-says-codex-has-no-sub-agents-ZsFd.
     - Receipt: outcome `captured` at f53d646, six new Leads from seven candidate keys (`setup-practice-2026-12-31/…` ×5, `skillspector-2026-12-31/backend-migration-direction-b`, `review-diff-2026-12-31/readme-codex-agent-tool`), none matched to an existing Lead; records under `.spades/leads/`, one sighting each; GitHub issues #177 to #182 verified by read-back; nothing pending. The six Important findings, nits and unconfirmed entries of QR and QS stay with this Plan.
 - 2026-12-31: Loop — rework 1/2 after PARTIAL: six confirmed diff-review findings (step citations, a section that differs from the record, the pointer in `agents-md-block.md`, a bundled agent's definition on a delegated child, the key rule for a section's bullets).
+- 2026-12-31: Diff review findings answered — QR F1 fixed: 4b91e6d; QR F2 fixed: 4b91e6d; QR F3 fixed: 4b91e6d; QR F4 fixed: 4b91e6d; QS F1 fixed: 4b91e6d; QS F2 fixed: 4b91e6d.
+    - Nits and unconfirmed entries taken in the same commit: QR F5 and QS F1 share the delegation row of `docs/FRAMEWORK.md § Model and settings`; QR F6 the table's two columns; QR F7 the double-quoted string in both places; QR F8, QS F3 and QS U2 the rework of `reference/agent-instructions.md` §§ 1, 3 and 4; QS U1 the sentence that a sub-agent's tools and permissions come from its definition and the session.
+    - Practice runs on the reworked text: pass 4 (runs 1 to 11; 9 a record with no section, 10 a section with no record, 11 a token typed into the section) and pass 5 (runs 4, 5, 6, 9 and 11 again, after the `Agents:` line's wording changed): the check script passed both, and the token is in no file run 11 wrote. One table cell was reworded for clarity after pass 5.
+- 2026-12-31: Deliver phase complete — routing: ai. Tasks completed: 6. Commits: 7ed9dce, a212920, f53d646, 4b91e6d.
+- 2026-12-31: Plan ready for evaluation — routing: ai.
 
