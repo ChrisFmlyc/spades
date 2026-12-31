@@ -319,7 +319,8 @@ Existing scopes, plans, and learnings on disk are never deleted
 by this skill.
 ```
 
-List only fields present in either config. The `Agents:` line gives the
+List only fields present in either config, and the `Agents:` line also
+where Step 7's list differs from the section. That line gives the
 record on the left and Step 7's list on the right, each as its number
 of instructions or `(none)`: `(unchanged)` on the right for a list that
 equals the record, and `rewritten, <n> instructions` for one of the

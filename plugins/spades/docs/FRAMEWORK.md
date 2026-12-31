@@ -2605,9 +2605,9 @@ model the record gives:
 A child started through a delegation tool gets, as its task, the prompt
 the skill gives the sub-agent. For a bundled agent the task also names
 the path of the agent's definition as the brief to read first, and
-states the work that definition's `tools:` line allows, in plain words
-the child can follow with its own harness's tools: reading, searching
-and listing files, for `Read, Grep, Glob`.
+limits the child to the work that definition's `tools:` line allows, in
+plain words the child can follow with its own harness's tools: reading,
+searching and listing files and nothing else, for `Read, Grep, Glob`.
 
 A setting the record gives that the harness cannot apply to that model
 stays at the harness's own, and the session tells the human once in the

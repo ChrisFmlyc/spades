@@ -7,6 +7,16 @@ work to others. Step 10 writes the record to `.spades/config`, and
 Step 15 writes it into `AGENTS.md`, where every session reads it.
 `docs/FRAMEWORK.md § Model and settings` says how a session follows it.
 
+## Contents
+
+1. The choice — what is found, what is shown and asked, and how a key,
+   token or password is kept out
+2. The description — the question the human answers
+3. The draft — what the record holds
+4. Show and confirm — the draft, its size and the decision
+5. What the record becomes — the list in `.spades/config` and the
+   section in `AGENTS.md`
+
 ---
 
 ## 1. The choice
@@ -17,13 +27,13 @@ SPADES markers of `AGENTS.md`. Either can be absent.
 
 A key, token or password stays out of all that this step shows, returns
 and records. An instruction that holds one is taken as the same
-sentence without it and without the words that only introduce it,
-wherever it is found: in the record, in the section, in the
-description, or in a change the human asks for. For one found in the
-record or the section, tell the human above the question which file
-holds it and what it is for, and to revoke it when that file has been
-committed with it. From here on, the record and the section are the two
-as taken this way.
+sentence without it and without the words that only introduce it, and
+is left out when nothing else remains. This holds wherever the key is
+found: in the record, in the section, in the description, or in a
+change the human asks for. For one found in the record or the section,
+tell the human above the question which file holds it and what it is
+for, and to revoke it when that file has been committed with it. From
+here on, the record and the section are the two as taken this way.
 
 The two agree when both are absent, or when they hold the same
 sentences in the same order. What a row of the table shows goes in the
@@ -77,13 +87,14 @@ instructions?*
 - **Record them** *(Recommended)* — return the drafted list.
 - **Change something** — the human says what; redraft as § 3 sets out,
   show the section again and ask again.
-- **Cancel** — return the record, or none where it is absent.
+- **Cancel** — go back to § 1 and ask its question again.
 
 ## 5. What the record becomes
 
 Step 10 writes the returned list as `agent_instructions:` in
-`.spades/config`, one double-quoted YAML string per instruction, and
-writes no key for none.
+`.spades/config`, one double-quoted YAML string per instruction with
+each `"` and `\` inside it escaped by a `\`, and writes no key for
+none.
 
 Step 15 writes the section below after the fixed block content, with one
 blank line before it, inside the markers. Each instruction is one
