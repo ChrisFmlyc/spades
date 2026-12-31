@@ -316,7 +316,10 @@ Existing scopes, plans, and learnings on disk are never deleted
 by this skill.
 ```
 
-List only fields present in either config. With
+List only fields present in either config. The `Agents:` line gives the
+number of instructions on each side, `(none)` for no record, and
+`rewritten, <n> instructions` on the right when Step 7 returned a list
+that differs from the record. With
 `create_new_project`, the project line reads `<current_project> →
 (new project, created after config is written)`, and with
 `create_linear_project` the Linear project line reads
@@ -429,7 +432,7 @@ Content outside the markers is untouched. **Read
 [`reference/agents-md-block.md`](reference/agents-md-block.md) and
 write its fenced content verbatim** between the markers. With
 `agent_instructions` recorded, the `## Agents and models` section
-follows that content inside the markers, as § 4 of
+follows that content inside the markers, as § 5 of
 [`reference/agent-instructions.md`](reference/agent-instructions.md)
 sets out.
 

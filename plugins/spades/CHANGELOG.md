@@ -16,7 +16,8 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   each sub-agent runs on), shows them with their size, records them as
   `agent_instructions:` in `.spades/config` and writes them under
   `## Agents and models` in the SPADES block of `AGENTS.md`. A re-run offers
-  keep, change or remove. `docs/FRAMEWORK.md § Model and settings` says how a
+  keep, change or remove, and asks which stands when the section in
+  `AGENTS.md` was edited by hand. `docs/FRAMEWORK.md § Model and settings` says how a
   session follows the record, and what it does where the harness cannot start
   a named model. Setup's later steps move up by one.
 - Skills bumped: `setup` 4.21.1 → 4.22.0.

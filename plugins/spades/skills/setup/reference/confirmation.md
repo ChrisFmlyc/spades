@@ -36,8 +36,10 @@ Next steps:
   /spades:scope <title>    — start a new Scope
 ```
 
-The `Agents:` line reads `none` after a "no", `(unchanged)` after a
-keep, and `removed` after a remove.
+The `Agents:` line reads `<n> instructions recorded` for a list that
+is new or differs from the record, `<n> instructions (unchanged)` for a
+record that stands, `removed` for a record that was removed, and `none`
+where there was no record and none was made.
 
 A skipped migration reads `○ Migration: skipped — local artefacts
 stay on disk; new Linear-side work starts empty.`

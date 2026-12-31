@@ -42,7 +42,7 @@ updated: 2026-12-31
 - **`skills/setup/SKILL.md` is at 470 of 500 lines** and its description is at 497 of 500 characters. The step's flow goes in the reference file, and the description is reworded inside its limit.
 - **Harness behaviour is assumed until Task 1 proves it.** Claude Code's `Agent` tool documents a `model` argument that takes precedence over an agent definition's `model`, and offers Claude models only. How Codex and T3 Code choose a sub-agent's model is not yet checked.
 - **The eval suite cannot see setup or the consumer block**, so the practice runs in Task 4 carry the check. Running the suite on `main` and on the branch costs about $12 on the maintainer's Claude login (`evals/README.md § Cost`).
-- **A hand edit to the section in `AGENTS.md` is replaced on the next setup run**, as the rest of the block is. The config holds the recorded value.
+- **A hand edit to the section in `AGENTS.md`.** The config holds the recorded value and the block step writes the section from it. A setup run that finds the section's bullets differ from the record shows both and asks which stands, so the edit is either taken into the record or replaced by the human's choice.
 - **The recorded text is committed and loads in every session.** Setup shows it and its size before writing.
 - No conflict with `ARCHITECTURE.md`, `PATTERNS.md` or `ANTI-PATTERNS.md`. The Plan adds no dependency, no script in the runtime path and no vendor-specific agent file, and it edits none of those three documents.
 
@@ -160,3 +160,9 @@ updated: 2026-12-31
     - T3 Code: `delegate_task` starts a child on any provider and model the catalogue lists, with per-model options; `orchestrator_capabilities` in this session lists `gpt-6.3-astra` under Codex with `reasoningEffort`, and reports cross-provider child tasks as available (source: both tools' output in this session).
     - Decision: the six `model: opus` lines stay. They are the default when nothing is recorded, a spawn-time model overrides them in Claude Code, and `scripts/lint/lint-agents.sh` requires the field.
     - Fallback wording: where the harness cannot start the named model, the session starts the sub-agent on a model it offers and tells the human once which was asked for and which ran.
+- 2026-12-31: Tasks 2 and 3 — the rule is in `docs/FRAMEWORK.md § Model and settings`; setup Step 7 and `skills/setup/reference/agent-instructions.md` hold the choice, the draft and the write (7ed9dce).
+- 2026-12-31: Task 4 (practice runs) — three passes in throwaway repositories, each run by a fresh-context subagent on scripted answers, checked by one script:
+    - Pass 1 (runs 1–7, plus run 0 on main's text): check passed. Run 0 against run 1: `.spades/config` byte-identical, `AGENTS.md` differs only in the marker's version stamp. Run 6 showed a hand-edited bullet in the section dropped on "Keep" with nothing said.
+    - Fix after pass 1: Step 7 compares the record with the section and, where they differ, shows both and asks which stands. Deviation from the Plan: an eighth run was added for "The section".
+    - Pass 2 (runs 1–8): check passed. Wording fixes from the agents' notes: the labels the record and section are shown under, what "the same instructions" means, the size line, where "The section" continues, the `Agents:` lines of the diff and the confirmation.
+    - Pass 3 (runs 1–8, text unchanged during the pass): check passed. The key in run 7's description is in no file written. Guesses left as written: whether the size line counts the last bullet's newline (one byte in a figure shown once), and whether a drafted sentence keeps the human's word order.

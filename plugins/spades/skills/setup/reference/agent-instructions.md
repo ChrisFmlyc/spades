@@ -12,20 +12,17 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 ## 1. The choice
 
 The current record is `current_agent_instructions` from Pre-Flight 3.
+The current section is the list of bullets under `## Agents and models`
+inside the SPADES markers of `AGENTS.md`. The two hold the same
+instructions when they have the same sentences in the same order. Each
+is shown in the chat under its name, `Record` or `Section`, in a code
+block with one bare sentence per line.
 
-**No current record.** Ask: *Is this repository worked on in a
-multi-agent environment, where one model orchestrates and hands work to
-others?*
-
-- **No** — return none.
-- **Yes** — continue at § 2.
-
-**A current record.** Show it in a code block, one instruction per
-line, and ask: *These agent instructions are recorded. Keep them?*
-
-- **Keep** *(Recommended)* — return the current record, word for word.
-- **Change** — continue at § 2; the confirmed draft replaces the record.
-- **Remove** — return none.
+| Found | Show | Ask | Options |
+|---|---|---|---|
+| No record | Nothing | *Is this repository worked on in a multi-agent environment, where one model orchestrates and hands work to others?* | **No** — return none. / **Yes** — continue at § 2. |
+| A record, and a section that holds the same instructions | The record | *These agent instructions are recorded. Keep them?* | **Keep** *(Recommended)* — return the record, word for word. / **Change** — continue at § 2. / **Remove** — return none. |
+| A record, and a section that holds other instructions | The record, then the section | *The section in `AGENTS.md` was edited since setup recorded these instructions. Which stands?* | **The record** — return the record, word for word. / **The section** — its bullets are the draft, word for word; continue at § 4. / **Change** — continue at § 2. / **Remove** — return none. |
 
 ## 2. The description
 
@@ -38,34 +35,46 @@ and settings each sub-agent runs on."* Their reply is the description.
 
 Draft the record from the description:
 
-- Each instruction is one sentence, with the model names, settings and
-  roles as the human gave them.
+- One instruction for each agent or role the description names. Each is
+  a full sentence that gives the role, the model name and any settings
+  as the human gave them.
 - The record holds what the description says about agents, models and
-  their settings. A note beside the draft names every other part of the
-  description and says that it belongs in the human's own part of
-  `AGENTS.md`, outside the SPADES markers.
-- A key, token or password in the description stays out of the record,
-  and the note says which value was left out.
+  their settings. When the description holds anything else, a note
+  beside the draft names each such part and says that it belongs in the
+  human's own part of `AGENTS.md`, outside the SPADES markers.
+- A key, token or password in the description stays out of the record.
+  The instruction it came with is drafted without it, and the note
+  names what was left out by its purpose.
 
-Show the section as § 4 will write it, with its size in lines and
-bytes, in a code block in the chat. With CLI chosen in Step 2, write it
-to `.spades/.tmp/agent-instructions.md` and show it in the CLI review
-pane. Then ask: *Record these agent instructions?*
+## 4. Show and confirm
+
+Show the draft as § 5 will write it, in this order:
+
+1. One line with its size, `<n> lines, <n> bytes`, counted from the
+   heading to the end of the last bullet.
+2. The section, in a code block.
+3. The note, when § 3 produced one.
+
+With HTML chosen in Step 2 they go in the chat. With CLI chosen they go
+in `.spades/.tmp/agent-instructions.md`, shown in the CLI review pane
+(`docs/FRAMEWORK.md § CLI review pane`). Then ask: *Record these agent
+instructions?*
 
 - **Record them** *(Recommended)* — return the drafted list.
 - **Change something** — the human says what; redraft, show the
   section again and ask again.
 - **Cancel** — return the current record, or none where there is none.
 
-## 4. What the record becomes
+## 5. What the record becomes
 
 Step 10 writes the returned list as `agent_instructions:` in
 `.spades/config`, one item per instruction, and writes no key for none.
 
 Step 15 writes the section below after the fixed block content, with one
 blank line before it, inside the markers. Each instruction is one
-bullet, in the list's order. For none, the fixed block content is the
-last thing before the end marker.
+bullet, in the list's order, and the end marker follows the last bullet
+directly. For none, the fixed block content is the last thing before the
+end marker.
 
 ```markdown
 ## Agents and models
