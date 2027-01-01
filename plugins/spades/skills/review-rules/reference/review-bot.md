@@ -155,12 +155,19 @@ In files that exist, each answer changes one thing:
 |---|---|---|
 | Add `REVIEW.md` | Add the `REVIEW.md` entry to `files` in `.greptile/files.json`, creating that file where the folder has none. | Add the same entry to `customContext.files`. |
 | Review the default branch only | Set `includeBranches` in `.greptile/config.json` to the default branch alone. | Set `includeBranches` to the default branch alone. |
-| Review the default branch | Take the default branch out of `excludeBranches` in `.greptile/config.json`, and leave the list's other entries as they are. | Take it out of `excludeBranches` the same way. |
+| Review the default branch | Take each entry that matches the default branch out of `excludeBranches` in `.greptile/config.json`, and leave the list's other entries as they are. | Take those entries out of `excludeBranches` the same way. |
 
-`excludeBranches` outranks `includeBranches`: while it lists the default
-branch, Greptile skips requests into it whatever `includeBranches` says.
-That is the file skipping the default branch, the third question in
-[Asking](#asking), and the check for it reads `excludeBranches` alone.
+`excludeBranches` outranks `includeBranches`: while one of its entries
+matches the default branch, Greptile skips requests into it whatever
+`includeBranches` says. That is the file skipping the default branch,
+the third question in [Asking](#asking), and the check for it reads
+`excludeBranches` alone.
+
+An entry is a glob, so `m*` matches `main` as the name itself does. Name
+each matching entry in the question. Where one is a pattern, say before
+asking that taking it out also ends the skip for every other branch it
+matches, and that `includeBranches` then decides whether Greptile
+reviews requests into those.
 
 ## Brief lines
 
@@ -172,8 +179,8 @@ the human left skipping the default branch, in the skill's brief:
 ✓ .greptile/ created: reviews requests into the default branch only, lists REVIEW.md as context
 ✓ <file>: REVIEW.md added to <bot>'s rules
 ✓ <file>: reviews requests into the default branch only (<branches> removed)
-✓ <file>: reviews requests into the default branch (taken out of <setting>)
-⚠ <file>: still skips requests into the default branch (<setting> kept)
+✓ <file>: reviews requests into the default branch (<entries> taken out of <setting>)
+! <file>: still skips requests into the default branch (<setting> kept)
 ```
 
 While a file skips the default branch, no line says it reviews requests
