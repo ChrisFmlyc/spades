@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configures SPADES in a repo. Records the backend, review format, SCM, review and security tools, active project and multi-agent instructions in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES".
-version: 4.22.0
+version: 4.23.0
 ---
 
 # /spades:setup
@@ -274,8 +274,8 @@ record, its `linear_project_id` decides:
 
 A repository worked on in a multi-agent environment, where one model
 orchestrates and hands work to others, records how the human uses those
-agents: which model orchestrates, and which model and settings each
-sub-agent runs on. **Read
+agents: their environment, which model orchestrates, each sub-agent's
+model and settings, and how work is handed out. **Read
 [`reference/agent-instructions.md`](reference/agent-instructions.md)
 and follow it.** It returns the confirmed `agent_instructions` list, or
 none, for Step 10's config and Step 15's block.

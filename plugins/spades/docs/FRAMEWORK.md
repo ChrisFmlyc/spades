@@ -2570,22 +2570,28 @@ Each sub-agent's prompt should be self-contained and include:
 ### Model and settings
 
 `/spades:setup` records how the human uses agents in a repository that
-is worked on in a multi-agent environment: which model orchestrates,
-which model each sub-agent runs on, and the settings each model runs
-at, such as its reasoning effort or its speed. The record holds what
-the human said, as short instructions they confirmed. It is the
+is worked on in a multi-agent environment: the environment the work
+runs in, which model orchestrates, which model each sub-agent runs on,
+the settings each model runs at, such as its reasoning effort or its
+speed, and how work is handed out. The record holds what the human
+said, tidied into short instructions they confirmed. It is the
 `agent_instructions:` list in `.spades/config` (§ .spades/config
 schema), and setup writes it into the repository's `AGENTS.md` under
 `## Agents and models`, where every session reads it.
 
-A session starts each sub-agent on the model and at the settings the
-record gives it, and takes from the default whichever of the two the
-record leaves open:
+A session follows the instructions in the record that are for it, as
+it follows any instruction in `AGENTS.md`. One that says where it
+holds, as in "In T3 Code, …", is for the sessions running there; any
+other is for every session.
+
+A session starts each sub-agent on the model and at the settings those
+instructions give it, and takes from the default whichever of the two
+they leave open:
 
 | For this sub-agent | Model | Settings |
 |---|---|---|
-| The record names it | That model | Those settings |
-| The record leaves it open, or there is no record | The model its definition names, for a bundled agent under `agents/`; the session's own model, for any other | The harness's own |
+| One of those instructions names it | That model | Those settings |
+| None of them names it, or there is no record | The model its definition names, for a bundled agent under `agents/`; the session's own model, for any other | The harness's own |
 
 The record decides which model does a sub-agent's work and how that
 model runs. What the sub-agent does and what it may touch come from its
