@@ -5,6 +5,7 @@ project: spades-framework
 title: "Settle four leftovers in how agent instructions are read back and followed"
 type: tweak
 status: shipping
+pr_url: https://github.com/ChrisFmlyc/spades/pull/198
 branch: fix/agent-instructions-review-leftovers
 delivery: ai
 created: 2027-01-01
@@ -41,3 +42,5 @@ In `§ Model and settings`, a session's instructions are the instructions in the
 - 2027-01-01: Gate. The human named the four points together for the quick path; they are taken as one concern, how a recorded agent instruction is read back and followed. 43 lines added and 32 removed outside this marker and the Lead records. No eval case runs setup's Step 7 (L-no-eval-case-for-setup-svT3), so criterion 10 rests on the lints, the plugin tests and the practice runs below.
 - 2027-01-01: Checks. Lints pass on 963d9ae (`lint-plugin-version` all five at 6.23.4, scm-snippets 52/0, `lint-pane` holds) and are run again on the item's commit before the PR opens. Skillspector on `skills/setup/` at 963d9ae: static 8/100 with 1 finding, full 15/100 with 3 findings, all in `reference/agents-md-block.md` and `reference/backend-migration.md`, which this item leaves as they are. Three practice runs by fresh-context agents reading the changed text: a sentence typed after the lead-in in its paragraph read as an instruction and raised the "differ" question with all four options; a section with the first release's lead-in agreed with its record; a stored record that gives the diff reviewer the Bash tool was shown with the note on tools and Keep; an instruction for another environment was left out of a session's instructions, and a settings-only instruction gave the definition's model with those settings. The third run, on the item's final text of `§ Model and settings`, pinned every pronoun and "that model".
 - 2027-01-01: Leads raised from the reviews and practice runs: L-sentence-typed-inside-agents-lead-in-is-dropped-FgLj (issue #193), L-model-start-table-no-order-or-child-settings-Inyv (#194, two sightings), L-tools-note-names-no-test-for-covered-agent-cWs9 (#195), L-environment-instruction-unclear-when-harnesses-nest-Yw1X (#196), L-bundled-agent-model-harness-cannot-start-S3Vj (#197).
+- 2027-01-01: Skillspector on the item's commit: static 8/100 with 1 finding, full 10/100 with 2 findings, in the same two files.
+- 2027-01-01: PR opened: https://github.com/ChrisFmlyc/spades/pull/198.
