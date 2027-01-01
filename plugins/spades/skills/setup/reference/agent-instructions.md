@@ -78,6 +78,11 @@ The draft is the description, tidied into a list the human can read in
 - A note beside the draft names by its purpose each key, token or
   password left out as § 1 sets out, from the description or from a
   change the human asks for at § 4.
+- The note also names each instruction in the draft that gives a
+  sub-agent a tool missing from the `tools:` line of a bundled agent
+  it covers, a file under `agents/`. It names that agent and says the
+  agent keeps the tools its definition lists
+  (`docs/FRAMEWORK.md § Model and settings`).
 
 A draft that holds an instruction goes to § 4. For a draft that holds
 none, tell the human that nothing is left to record, with the note when
