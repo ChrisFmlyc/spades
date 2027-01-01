@@ -57,6 +57,12 @@ above the question.
   this whatever other branches the file reviews, since a file that
   lists the default branch alone can still skip it.
 
+Ask in that order, and ask each question about the file as the changes
+before it leave it. After the last change, check the file against both
+rules once more: taking out a setting that skipped the default branch
+can leave the file reviewing branches it did not review before, and
+for those the second question is asked again.
+
 Each change follows a yes to its own question. A change to an existing
 file touches the keys its rule names and keeps every other key and
 value as it is, the review profile included. The change lands in the
@@ -149,25 +155,25 @@ repository's default branch by name in place of `<default-branch>`:
 `"push"` has Greptile review each push that adds commits, which
 `/codereview:loop` waits for.
 
+A request into a branch is reviewed when the branch matches an entry of
+`includeBranches`, or when that list is absent or empty, and matches no
+entry of `excludeBranches`. Entries are globs matched without regard to
+case: `*` and `**` stand for any characters, `?` for one, and braces
+hold alternatives, so `m*`, `MAIN` and `{main,release}` all match
+`main`. Read both lists by those rules to find the branches a file
+reviews and whether it skips the default one.
+
 In files that exist, each answer changes one thing:
 
 | Answer | A `.greptile/` folder | A root `greptile.json` and no `.greptile/` folder |
 |---|---|---|
 | Add `REVIEW.md` | Add the `REVIEW.md` entry to `files` in `.greptile/files.json`, creating that file where the folder has none. | Add the same entry to `customContext.files`. |
 | Review the default branch only | Set `includeBranches` in `.greptile/config.json` to the default branch alone. | Set `includeBranches` to the default branch alone. |
-| Review the default branch | Take each entry that matches the default branch out of `excludeBranches` in `.greptile/config.json`, and leave the list's other entries as they are. | Take those entries out of `excludeBranches` the same way. |
+| Review the default branch | In `.greptile/config.json`, add the default branch by name to an `includeBranches` that has entries and none that matches it, and take each entry that matches it out of `excludeBranches`. Leave the other entries of both lists as they are. | Change both lists the same way. |
 
-`excludeBranches` outranks `includeBranches`: while one of its entries
-matches the default branch, Greptile skips requests into it whatever
-`includeBranches` says. That is the file skipping the default branch,
-the third question in [Asking](#asking), and the check for it reads
-`excludeBranches` alone.
-
-An entry is a glob, so `m*` matches `main` as the name itself does. Name
-each matching entry in the question. Where one is a pattern, say before
-asking that taking it out also ends the skip for every other branch it
-matches, and that `includeBranches` then decides whether Greptile
-reviews requests into those.
+The question about a skipped default branch names each entry it would
+take out. Where one is a pattern, say before asking that taking it out
+also ends the skip for every other branch it matches.
 
 ## Brief lines
 
