@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configures SPADES in a repo. Records the backend, review format, SCM, review and security tools, active project and multi-agent instructions in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES".
-version: 4.23.0
+version: 4.23.1
 ---
 
 # /spades:setup
