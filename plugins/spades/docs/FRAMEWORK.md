@@ -2625,8 +2625,9 @@ run which setting that is.
 
 The human starts each session on the model they want to orchestrate.
 A session which starts another orchestrating session starts it on the
-orchestrating model that the started session's instructions name, where
-they name one.
+orchestrating model that the started session's instructions name, when
+they name one, and on the starting session's own model, when they name
+none or there is no record.
 
 ### Dispatch modes
 
