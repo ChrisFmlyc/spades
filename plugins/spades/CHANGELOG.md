@@ -19,10 +19,11 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
   keep, change or remove, and asks which stands when the record and the
   section in `AGENTS.md` differ. A key, token or password is left out of
   both, wherever setup finds it. `docs/FRAMEWORK.md § Model and settings` says
-  how a session follows the record: a bundled agent keeps its brief and its
-  tools on any model, and where the harness cannot start a named model the
-  session uses one it offers and tells the human once. Setup's later steps
-  move up by one.
+  how a session follows the record: a bundled agent keeps its brief on any
+  model, a child started through a delegation tool gets the agent's tool
+  limit as an instruction in its task, and where the harness cannot start a
+  named model the session uses one it offers and tells the human once.
+  Setup's later steps move up by one.
 - Skills bumped: `setup` 4.21.1 → 4.22.0.
 - `agents_version` 3.10.0 → 3.11.0. The fixed block text is unchanged.
 
