@@ -51,6 +51,11 @@ above the question.
   default one → name those branches, then ask: **Review requests into
   the default branch only** *(Recommended)* / **Keep reviewing those
   branches**.
+- The file has the bot skip requests into the default branch → name the
+  setting that does it, then ask: **Review requests into the default
+  branch** *(Recommended)* / **Keep skipping the default branch**. Ask
+  this whatever other branches the file reviews, since a file that
+  lists the default branch alone can still skip it.
 
 Each change follows a yes to its own question. A change to an existing
 file touches the keys its rule names and keeps every other key and
@@ -150,20 +155,27 @@ In files that exist, each answer changes one thing:
 |---|---|---|
 | Add `REVIEW.md` | Add the `REVIEW.md` entry to `files` in `.greptile/files.json`, creating that file where the folder has none. | Add the same entry to `customContext.files`. |
 | Review the default branch only | Set `includeBranches` in `.greptile/config.json` to the default branch alone. | Set `includeBranches` to the default branch alone. |
+| Review the default branch | Take the default branch out of `excludeBranches` in `.greptile/config.json`, and leave the list's other entries as they are. | Take it out of `excludeBranches` the same way. |
 
-`excludeBranches` outranks `includeBranches`: where the file lists the
-default branch there, Greptile skips requests into it. On a yes to
-reviewing the default branch only, name that entry and ask before taking
-it out, and leave the list's other entries as they are.
+`excludeBranches` outranks `includeBranches`: while it lists the default
+branch, Greptile skips requests into it whatever `includeBranches` says.
+That is the file skipping the default branch, the third question in
+[Asking](#asking), and the check for it reads `excludeBranches` alone.
 
 ## Brief lines
 
-One line for each file this flow created or changed, in the skill's
-brief:
+One line for each file this flow created or changed, and one for a file
+the human left skipping the default branch, in the skill's brief:
 
 ```
 ✓ .coderabbit.yaml created: chill, reviews requests into the default branch only, lists REVIEW.md as a code guideline
 ✓ .greptile/ created: reviews requests into the default branch only, lists REVIEW.md as context
 ✓ <file>: REVIEW.md added to <bot>'s rules
 ✓ <file>: reviews requests into the default branch only (<branches> removed)
+✓ <file>: reviews requests into the default branch (taken out of <setting>)
+⚠ <file>: still skips requests into the default branch (<setting> kept)
 ```
+
+While a file skips the default branch, no line says it reviews requests
+into that branch: the fourth line then reads `✓ <file>: <branches>
+removed`, and the last line follows it.
