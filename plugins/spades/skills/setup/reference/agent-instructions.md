@@ -26,8 +26,9 @@ The record is `current_agent_instructions` from Pre-Flight 3. The
 section is what `AGENTS.md` holds inside the SPADES markers from the
 `## Agents and models` heading to the end marker. Its instructions are
 all the text under that heading apart from the lead-in, the paragraph
-that opens with § 5's first sentence: each bullet is one instruction,
-and so is each other paragraph. The record and the section can each be absent.
+that opens "The human recorded these instructions at": each bullet is
+one instruction, and so is each other paragraph. The record and the
+section can each be absent.
 
 A key, token or password stays out of all that this step shows, returns
 and records. An instruction that holds one is taken without it and
