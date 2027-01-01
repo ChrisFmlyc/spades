@@ -127,21 +127,23 @@ This walks you through:
    in `AGENTS.md`, preserving content outside it. For `INTENT.md`,
    `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md` and
    `REVIEW.md`, setup offers scaffolding for missing or incomplete
-   documents and preserves complete ones. With CodeRabbit chosen, it
-   also points CodeRabbit at `REVIEW.md` in its config file. A file
-   it creates keeps your CodeRabbit dashboard settings, uses the `chill`
-   profile, and has pull requests into `staging` reviewed as well as
-   those into the default branch.
+   documents and preserves complete ones. With CodeRabbit or Greptile
+   chosen, it also sets up the bot's own config file, `.coderabbit.yaml`
+   or `.greptile/`: the bot reads `REVIEW.md`, and it reviews pull
+   requests into the default branch only, so a change that passes
+   through a branch such as `staging` is reviewed once, on its way into
+   the default branch. A `.coderabbit.yaml` it creates keeps your
+   CodeRabbit dashboard settings and uses the `chill` profile.
 
    SPADES writes `AGENTS.md` as its only agent-rules file — the convention that
    Claude Code, Cursor, Codex, Aider and other coding agents all read.
 
 Once setup is done, commit the generated files in the worktree it
-used. If setup changed `.coderabbit.yml` or `.coderabbit.config.ts`,
-name that file in place of `.coderabbit.yaml`:
+used. If setup changed `.coderabbit.yml`, `.coderabbit.config.ts` or
+`greptile.json`, name that file in place of `.coderabbit.yaml`:
 
 ```bash
-for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .coderabbit.yaml .gitignore .spades/; do
+for file in AGENTS.md ARCHITECTURE.md PATTERNS.md ANTI-PATTERNS.md INTENT.md REVIEW.md .coderabbit.yaml .greptile/ .gitignore .spades/; do
   if [ -e "$file" ]; then
     git add -- "$file"
   fi
@@ -277,7 +279,7 @@ SPADES ships 24 skills, grouped by *when you reach for them*:
 | `/spades:architecture` | Create or update the project's architecture document. |
 | `/spades:patterns` | Create or update approved conventions and verification steps in `PATTERNS.md`. |
 | `/spades:anti-patterns` | Create or update deliberate exclusions in `ANTI-PATTERNS.md`. |
-| `/spades:review-rules` | Create or tune `REVIEW.md`, the rules every code review follows: what blocks a merge, the nit cap, skipped paths, re-review limits, and the paths a person signs off. Starts from working defaults; `/spades:setup` scaffolds it. Also points CodeRabbit at it in `.coderabbit.yaml`. |
+| `/spades:review-rules` | Create or tune `REVIEW.md`, the rules every code review follows: what blocks a merge, the nit cap, skipped paths, re-review limits, and the paths a person signs off. Starts from working defaults; `/spades:setup` scaffolds it. Also has the review bot read it, and review pull requests into the default branch only, in the bot's own file (`.coderabbit.yaml`, `.greptile/`). |
 
 #### Observability — see what's happening
 
@@ -380,7 +382,7 @@ your-project/
 ├── ANTI-PATTERNS.md       # Things not to do
 ├── INTENT.md              # Project's durable statement of intent
 ├── REVIEW.md              # How a code change is reviewed
-├── .coderabbit.yaml       # Points CodeRabbit at REVIEW.md (with CodeRabbit chosen)
+├── .coderabbit.yaml       # The review bot's config (.greptile/ with Greptile)
 └── .spades/               # Config, version and SPADES records
 ```
 

@@ -1,7 +1,7 @@
 ---
 name: setup
-description: Configures SPADES in a repo. Records the backend, review format, SCM, review and security tools, active project and multi-agent instructions in .spades/config, and scaffolds agent rules, project documents and .coderabbit.yaml. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES".
-version: 4.23.2
+description: Configures SPADES in a repo. Records the backend, review format, SCM, review and security tools, active project and multi-agent instructions in .spades/config, and scaffolds agent rules, project documents and review bot config. Works in a branch worktree from /repo:newbranch; outside a git repo it first runs /repo:init, which creates one and can push it. With Linear it can register the MCP server, create or bind a Linear Project, and copy records on a backend switch. Use for "set up SPADES".
+version: 4.24.0
 ---
 
 # /spades:setup
@@ -474,13 +474,14 @@ For each, in that order:
    `REVIEW.md` the template is the SPADES default review rules, in
    force from the first review.
 
-With `review_tool: coderabbit`, connect CodeRabbit once `REVIEW.md` is
-in place, as § Connecting CodeRabbit of `/spades:review-rules` sets
-out. The question that offers the `REVIEW.md` scaffold says that it
-also adds `REVIEW.md` to CodeRabbit's code guidelines, and a yes covers
-both. A file that this creates is shown before the question, the way that
-section shows it. A `REVIEW.md` that was already complete gets that
-section's own question.
+With `review_tool: coderabbit` or `greptile`, connect the bot once
+`REVIEW.md` is in place, as § Connecting the review bot of
+`/spades:review-rules` sets out. The question that offers the
+`REVIEW.md` scaffold says that it also creates the bot's own file, or
+adds `REVIEW.md` to one that exists, and a yes covers both; a created
+file is shown before the question, as that section shows it. That
+section asks its own questions for the branches an existing file
+reviews, and for a `REVIEW.md` that was already complete.
 
 The facilitator skills fill or tune the content later, when the human
 runs them; Step 17 lists them as next steps.

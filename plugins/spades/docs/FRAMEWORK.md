@@ -874,6 +874,11 @@ with any security tool, and a repository commonly runs one of each.
 `scm: local-git` has no review request for a tool to work on, so both
 fields read `none` there.
 
+The review tool reviews a change once, on the request that takes it
+into the default branch, against `REVIEW.md`. Its own configuration
+file says so, and `/spades:review-rules` § Connecting the review bot
+sets that file up.
+
 `/codereview:loop` drives the findings of both tools
 (`skills/loop/reference/bot-review.md`). GitHub marks a bot's account
 as one, so it needs no list. GitLab marks none, so

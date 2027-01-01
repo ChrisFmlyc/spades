@@ -1,7 +1,7 @@
 ---
 name: review-rules
-description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, re-review limits, and the paths a person signs off), and points CodeRabbit at it in .coderabbit.yaml. Starts from SPADES defaults; the human confirms each section before it is recorded. Use when someone says "set up REVIEW.md", "set up .coderabbit.yaml", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
-version: 1.5.0
+description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, re-review limits, and the paths a person signs off), and points the review bot at it in .coderabbit.yaml or .greptile/, reviewing only requests into the default branch. The human confirms each section. Use when someone says "set up REVIEW.md", "set up .coderabbit.yaml", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
+version: 1.6.0
 ---
 
 # /spades:review-rules
@@ -55,7 +55,7 @@ using `REVIEW.md` to decide which findings matter.
 | SPADES diff review (`/spades:evaluate`, `/spades:quick`) | Passed to the bundled `review-diff` agent on every review |
 | Agents working in the repo | The SPADES block in `AGENTS.md` points them at it |
 | Anthropic's Code Review on GitHub | Reads it automatically from the default branch |
-| CodeRabbit | Through the code guidelines list in its configuration file (§ Connecting CodeRabbit) |
+| The project's review bot (CodeRabbit, Greptile) | Through its own configuration file (§ Connecting the review bot) |
 
 ## Inline template
 
@@ -223,66 +223,21 @@ different `output_path`: `.spades/review-rules.html` (persistent) and
 
 Required markers: the seven `*-rules` blocks.
 
-## Connecting CodeRabbit
+## Connecting the review bot
 
-CodeRabbit reads `AGENTS.md` and `CLAUDE.md` as code guidelines and
-reads further files only through its configuration file: the first of
-`.coderabbit.yaml`, `.coderabbit.yml` and `.coderabbit.config.ts` that
-exists, and that one alone. When `.spades/config` has
-`review_tool: coderabbit`, the repository has a CodeRabbit file, or the
-human says CodeRabbit reviews it, and that file does not list
-`REVIEW.md` yet, ask:
-**Add REVIEW.md to CodeRabbit's code guidelines**
-*(Recommended)* / **Leave CodeRabbit's configuration as it is**.
-When the repository has no CodeRabbit file, first show the full content of
-the `.coderabbit.yaml` that adding creates. CLI mode writes it in a code
-block to `.spades/.tmp/coderabbit.md` and shows that file in the CLI review
-pane; HTML mode puts it in the message directly above the question.
+A review bot reads `REVIEW.md`, and decides which requests to review,
+from a configuration file of its own: `.coderabbit.yaml` for CodeRabbit,
+`.greptile/` for Greptile. When the project has a review bot, named by
+`review_tool:` in `.spades/config` or, where the config has no such
+field, by a bot's file in the repository or the human's word, **read
+[`reference/review-bot.md`](reference/review-bot.md) and follow it**
+once `REVIEW.md` is written. It has the bot read `REVIEW.md` and review
+requests into the default branch only, asks before each change, and
+gives the brief a line for each file it wrote.
 
-On add:
-
-- **No CodeRabbit file** → create `.coderabbit.yaml` with exactly this
-  content:
-
-  ```yaml
-  inheritance: true
-  reviews:
-    profile: chill
-    auto_review:
-      enabled: true
-      auto_incremental_review: true
-      base_branches:
-        - "^staging$"
-  knowledge_base:
-    code_guidelines:
-      filePatterns:
-        - "REVIEW.md"
-  ```
-
-  - `inheritance: true` keeps the settings the repository takes from
-    CodeRabbit's dashboard, which a file without it replaces.
-  - The profile of a file this skill creates is always `chill`:
-    `REVIEW.md` decides which findings matter.
-  - CodeRabbit reviews pull requests into the default branch on its own,
-    and `base_branches` adds the ones into `staging`. After the first
-    review of a pull request, a later one covers only the new commits.
-- **A file that sets only `remote_config`** → leave it as it is, and ask
-  the human to add `REVIEW.md` to the code guidelines in the file it
-  points to.
-- **Any other CodeRabbit file** → add `REVIEW.md` to the list its schema
-  version uses, and keep every other key and pattern as it is, the
-  review profile included:
-  - `version: 3` → `reviews.behavior.code_guidelines.filePatterns`
-  - `version: 2` or no `version` →
-    `knowledge_base.code_guidelines.filePatterns`
-
-  Where the file has `enabled: false` beside that list, tell the human
-  that `REVIEW.md` takes effect once they turn code guidelines on.
-
-The change lands in the same commit as `REVIEW.md`. Claude Code's
-local `/code-review` follows `CLAUDE.md`; in a SPADES repository the
-diff review in `/spades:evaluate` and `/spades:quick` carries
-`REVIEW.md` to the local review.
+Claude Code's local `/code-review` follows `CLAUDE.md`; in a SPADES
+repository the diff review in `/spades:evaluate` and `/spades:quick`
+carries `REVIEW.md` to the local review.
 
 ## Brief
 
@@ -292,8 +247,7 @@ With `open_path: null`, report the write only):
 
 ```
 ✓ REVIEW.md written (last reviewed YYYY-MM-DD)
-✓ .coderabbit.yaml created: chill, incremental reviews into the default branch and staging, lists REVIEW.md as a code guideline   # when created
-✓ <CodeRabbit file>: REVIEW.md added to code guidelines   # when added to an existing file
+✓ .coderabbit.yaml created: chill, reviews requests into the default branch only, lists REVIEW.md as a code guideline   # a line for each review bot file written (§ Connecting the review bot)
 ○ .spades/.tmp/review-rules.html opened in browser
 Next: /spades:scope <title>
 ```
