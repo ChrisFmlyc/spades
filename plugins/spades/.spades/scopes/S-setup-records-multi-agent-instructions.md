@@ -2,15 +2,16 @@
 id: S-setup-records-multi-agent-instructions
 title: "Setup records multi-agent instructions"
 project: spades-framework
-status: evaluating
+status: done
 branch: feat/setup-records-multi-agent-instructions
 base_commit: b4f81398f99bbba950c75c6c617f960504a3b610
 documentation_branch: docs/multi-agent-setup-scope
+bookkeeping_branches: [chore/close-setup-records-multi-agent-instructions]
 type: feature
 priority: high
 origin: ad-hoc
 created: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Setup records multi-agent instructions
@@ -81,4 +82,6 @@ Mostly AI-delivered. The person runs or watches the two live runs in the fifth c
 - 2026-12-31: Plan drafted — P-multi-agent-instructions-in-setup-mpE2.
 - 2026-12-31: Plan P-multi-agent-instructions-in-setup-mpE2 approved by AI (/spades:loop) — routing: ai.
 - 2026-12-31: Scope worktree established. Branch: feat/setup-records-multi-agent-instructions. Base: b4f81398f99bbba950c75c6c617f960504a3b610.
-- 2026-12-31: Records carried over from docs/multi-agent-setup-scope: scopes/S-setup-records-multi-agent-instructions.md 8a87e05527eef9f71d7cad5d67abc4f476384b31, plans/P-multi-agent-instructions-in-setup-mpE2.md ff9e0a1ef41ac192a4f04f3f00f87feaad9249bb.
+- 2026-12-31: Records carried over from docs/multi-agent-setup-scope: .spades/scopes/S-setup-records-multi-agent-instructions.md 8a87e05527eef9f71d7cad5d67abc4f476384b31, .spades/plans/P-multi-agent-instructions-in-setup-mpE2.md ff9e0a1ef41ac192a4f04f3f00f87feaad9249bb.
+- 2027-01-01: Records carried over from feat/setup-records-multi-agent-instructions: .spades/plans/P-multi-agent-instructions-in-setup-mpE2.md b4c8b6228d81d41ea49a96cb999ee9170d875498, .spades/leads/L-delegated-child-narrowest-mode-waits-on-approval-Z4Xk.md 3b31c21939466d789d29d5934de20cda72edc0a0, .spades/learnings/2027-01-01-a-check-through-a-delegation-tool-names-what-it-reads-unattended.md 09609ed3f3a7703e822a24298fe253d3373f65ef.
+- 2027-01-01: All plans shipped. Scope done. Outcome: none.
