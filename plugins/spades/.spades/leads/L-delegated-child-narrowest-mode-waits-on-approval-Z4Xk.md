@@ -3,7 +3,7 @@ id: L-delegated-child-narrowest-mode-waits-on-approval-Z4Xk
 title: On a delegation tool whose narrowest permission mode asks a person to approve reads, a read-only sub-agent waits when nobody is present
 project: spades-framework
 type: enhancement
-area: plugins/spades/docs/FRAMEWORK.md:2602 (§ Model and settings, the delegation-tool row), :2605-2610 (the child's task)
+area: plugins/spades/docs/FRAMEWORK.md:2602 (§ Model and settings, the delegation-tool row), :2605-2614 (the child's task)
 effort: small
 confidence: medium
 status: open

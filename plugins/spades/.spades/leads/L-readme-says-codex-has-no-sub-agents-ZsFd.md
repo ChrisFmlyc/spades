@@ -3,7 +3,7 @@ id: L-readme-says-codex-has-no-sub-agents-ZsFd
 title: The repository README says that Codex has no agent tool, so fan-out falls back, which Codex's documentation of subagents contradicts
 project: spades-framework
 type: documentation
-area: README.md:57-62, :108-110; plugins/spades/docs/FRAMEWORK.md:2620-2631 (§ Sub-agent Dispatch → Dispatch modes)
+area: README.md:57-62, :108-110; plugins/spades/docs/FRAMEWORK.md:2624-2635 (§ Sub-agent Dispatch → Dispatch modes)
 effort: small
 confidence: medium
 status: open
@@ -21,7 +21,7 @@ The repository `README.md` says of Codex that "it has no `Agent` tool, so sub-ag
 
 Codex's documentation of subagents (https://developers.openai.com/codex/subagents, which redirected to https://learn.chatgpt.com/docs/agent-configuration/subagents when read on 2026-12-31) describes subagents that run in parallel and are enabled by default in current releases. Codex starts them on a direct request or on a project or skill instruction, and a custom agent file under `.codex/agents/` can set `model` and `model_reasoning_effort`.
 
-`docs/FRAMEWORK.md § Dispatch modes` defines `subagent-dispatch` as "true parallel via multiple `Agent` tool calls in one assistant message" (:2624-2625). The framework names one harness's tool there, and the README draws its conclusion from that name.
+`docs/FRAMEWORK.md § Dispatch modes` defines `subagent-dispatch` as "true parallel via multiple `Agent` tool calls in one assistant message" (:2628-2629). The framework names one harness's tool there, and the README draws its conclusion from that name.
 
 The README is right that Codex has no tool called `Agent`. What the documentation contradicts is the conclusion that fan-out cannot run in parallel there. No SPADES skill was run in Codex for this record.
 
