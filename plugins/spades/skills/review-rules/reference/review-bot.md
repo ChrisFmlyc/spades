@@ -68,10 +68,12 @@ file touches the keys its rule names and keeps every other key and
 value as it is, the review profile included. The change lands in the
 same commit as `REVIEW.md`.
 
-A bot reads its file from the branch a request comes from, so a branch
-cut before the change keeps the old rule until it takes the change in.
-After a change to which branches are reviewed, tell the human that open
-work still gets the old reviews until then.
+A bot most often reads its file from the branch a request comes from,
+so a branch cut before the change can keep the old rule until it takes
+the change in. Where the bot's settings name another branch as the
+source, the rule changes when that branch has the change. After a change
+to which branches are reviewed, tell the human that open work can still
+get the old reviews, and which of the two ends them is theirs to check.
 
 ## CodeRabbit
 
