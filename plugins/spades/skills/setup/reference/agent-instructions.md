@@ -12,7 +12,8 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 1. The choice — what is found, what is shown and asked, and how a key,
    token or password is kept out
 2. The description — the question the human answers
-3. The draft — what the record holds
+3. The draft — what the record holds, and where a draft with no
+   instruction goes
 4. Show and confirm — the draft, its size and the decision
 5. What the record becomes — the list in `.spades/config` and the
    section in `AGENTS.md`
@@ -29,14 +30,15 @@ it reads as § 5 gives it: each bullet is one instruction, and so is
 each other paragraph. The record and the section can each be absent.
 
 A key, token or password stays out of all that this step shows, returns
-and records. An instruction that holds one is taken as the same
-sentence without it and without the words that only introduce it, and
-is left out when nothing else remains. This holds wherever the key is
-found: in the record, in the section, in the description, or in a
-change the human asks for. For one found in the record or the section,
-tell the human above the question which file holds it and what it is
-for, and to revoke it when that file has been committed with it. From
-here on, the record and the section are the two as taken this way.
+and records. An instruction that holds one is taken without it and
+without the words that only introduce it, and is left out when nothing
+else remains. This holds wherever the key is found: in the record, in
+the section, in the description, or in a change the human asks for. For
+one found in the record or the section, tell the human above the
+question which file holds it and what it is for, and to revoke it when
+that file has been committed with it. From here on, the record and the
+section are the two as taken this way, and one that holds no
+instruction is absent.
 
 The two agree when both are absent, or when they hold the same
 instructions in the same order. What a row of the table shows goes in
@@ -73,6 +75,10 @@ Draft the record from the description:
   human asks for at § 4, is left out as § 1 sets out, and the note
   names it by its purpose.
 
+A draft that holds an instruction goes to § 4. For a draft that holds
+none, tell the human that nothing is left to record, with the note when
+there is one, then go back to § 1 and ask its question again.
+
 ## 4. Show and confirm
 
 Show the draft as § 5 will write it, in this order:
@@ -88,8 +94,8 @@ in `.spades/.tmp/agent-instructions.md`, shown in the CLI review pane
 instructions?*
 
 - **Record them** *(Recommended)* — return the drafted list.
-- **Change something** — the human says what; redraft as § 3 sets out,
-  show the section again and ask again.
+- **Change something** — the human says what; redraft as § 3 sets out
+  and continue from there.
 - **Cancel** — go back to § 1 and ask its question again.
 
 ## 5. What the record becomes
