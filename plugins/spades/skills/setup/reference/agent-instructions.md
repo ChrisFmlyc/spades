@@ -22,8 +22,11 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 ## 1. The choice
 
 The record is `current_agent_instructions` from Pre-Flight 3. The
-section is the list of bullets under `## Agents and models` inside the
-SPADES markers of `AGENTS.md`. Either can be absent.
+section is what `AGENTS.md` holds inside the SPADES markers from the
+`## Agents and models` heading to the end marker. Its instructions are
+all the text under that heading apart from the lead-in paragraph where
+it reads as § 5 gives it: each bullet is one instruction, and so is
+each other paragraph. The record and the section can each be absent.
 
 A key, token or password stays out of all that this step shows, returns
 and records. An instruction that holds one is taken as the same
@@ -36,16 +39,16 @@ for, and to revoke it when that file has been committed with it. From
 here on, the record and the section are the two as taken this way.
 
 The two agree when both are absent, or when they hold the same
-sentences in the same order. What a row of the table shows goes in the
-chat, each under its name, `Record` or `Section`, on a line above a
-code block: one bare sentence per line, or `(none)` for one that is
+instructions in the same order. What a row of the table shows goes in
+the chat, each under its name, `Record` or `Section`, on a line above a
+code block: one bare instruction per line, or `(none)` for one that is
 absent.
 
 | Found | Show | Ask | Options |
 |---|---|---|---|
 | No record and no section | Nothing | *Is this repository worked on in a multi-agent environment, where one model orchestrates and hands work to others?* | **No** — return none. / **Yes** — continue at § 2. |
 | A record and a section, and they agree | The record | *These agent instructions are recorded. Keep them?* | **Keep** *(Recommended)* — return the record, word for word. / **Change** — continue at § 2. / **Remove** — return none. |
-| The record and the section differ, whether both exist or one is absent | The record, then the section | *The agent instructions in `.spades/config` and in `AGENTS.md` differ. Which stands?* | **The record** — return the record, word for word. / **The section** — its bullets are the description; continue at § 3. / **Change** — continue at § 2. / **Remove** — return none. The option for an absent side is left out. |
+| The record and the section differ, whether both exist or one is absent | The record, then the section | *The agent instructions in `.spades/config` and in `AGENTS.md` differ. Which stands?* | **The record** — return the record, word for word. / **The section** — its instructions are the description; continue at § 3. / **Change** — continue at § 2. / **Remove** — return none. The option for an absent side is left out. |
 
 ## 2. The description
 
