@@ -2624,8 +2624,9 @@ stays at the harness's own, and the session tells the human once in the
 run which setting that is.
 
 The human starts each session on the model they want to orchestrate.
-Where the session's instructions name an orchestrating model, a session
-which starts another orchestrating session starts it on that model.
+A session which starts another orchestrating session starts it on the
+orchestrating model that the started session's instructions name, where
+they name one.
 
 ### Dispatch modes
 
