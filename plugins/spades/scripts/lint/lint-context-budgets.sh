@@ -27,7 +27,7 @@ BLOCK_MAX_BYTES=6144         # bytes of the consumer AGENTS.md block
 #      `./`, a `#fragment` and a link title are read past.
 #   4. the block in skills/setup/reference/agents-md-block.md is at
 #      most BLOCK_MAX_BYTES bytes. The block is what /spades:setup
-#      Step 14 copies: the lines between the opening ```markdown
+#      Step 15 copies: the lines between the opening ```markdown
 #      fence and the last closing fence.
 #
 # A self-test runs on every invocation: the planted trees under

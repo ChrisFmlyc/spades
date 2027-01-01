@@ -13,7 +13,7 @@ when working in it. Invoke the main ones by their namespaced names:
 
 | Skill | What it does |
 |-------|-------------|
-| `/spades:setup` | Configure backend + scaffold this repo (re-runnable) |
+| `/spades:setup` | Configure backend + scaffold this repo; record multi-agent instructions (re-runnable) |
 | `/spades:loop` | Drive an existing Scope through Plan, Approve, Deliver, Evaluate, Ship, review, merge and close-out. Runs on explicit invocation or delegation by a user-defined goal; pauses for checks that require the human. |
 | `/spades:newproject` | Create a new Project record |
 | `/spades:projectlead` | Assign a Project lead locally or confirm a Linear user before assignment |
@@ -29,7 +29,7 @@ when working in it. Invoke the main ones by their namespaced names:
 | `/spades:review` | Multi-persona panel second opinion (4 subagents) on Scope/Plan |
 | `/spades:learn` | Capture a learning under `.spades/learnings/` |
 | `/spades:leads` | Raise an out-of-scope discovery as a Lead mid-task without derailing the work; `--list`, `--show`, `--promote`, `--close` manage them |
-| `/spades:research` | Read-only research via an isolated Opus subagent |
+| `/spades:research` | Read-only research via an isolated subagent |
 | `/spades:list` | List active scopes, filterable by phase or project |
 | `/spades:status` | Show current SPADES phase + dependency graph |
 | `/spades:intent` | Maintain `INTENT.md` — the durable project statement |
@@ -338,9 +338,9 @@ injecting a captured `linear_issue_id` into a file the file
 sub-agent already wrote.
 
 The canonical contract — including the one-sub-agent-per-resource
-rule, dispatch modes (`subagent-dispatch` / `sequential-inproc` /
-`degraded`), and failure semantics — lives in
-`docs/FRAMEWORK.md § Sub-agent Dispatch (Fan-Out)`.
+rule, the model and settings each sub-agent runs on, dispatch modes
+(`subagent-dispatch` / `sequential-inproc` / `degraded`), and failure
+semantics — lives in `docs/FRAMEWORK.md § Sub-agent Dispatch (Fan-Out)`.
 
 ## Defer to the `repo` Plugin for Git Operations
 

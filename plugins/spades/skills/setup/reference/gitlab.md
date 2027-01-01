@@ -3,7 +3,7 @@
 `/spades:setup` reads this file when the human chooses GitLab: §§ 1–4
 at Step 3, for `host` and `project`, and § 5 at Steps 4 and 5, for the
 account of each tool the human chose and each account the config already
-lists. Together they fill Step 9's `gitlab:` block. A failed check stops
+lists. Together they fill Step 10's `gitlab:` block. A failed check stops
 with a remediation the human runs, and every check below runs again on
 the next `/spades:setup`.
 
@@ -146,5 +146,5 @@ here. Keep it as a bot?"*
 - **Remove it** — it counts as a person, so its threads pause
   `/spades:loop`.
 
-Return to Step 9 the chosen tools' entries followed by the kept ones. A
+Return to Step 10 the chosen tools' entries followed by the kept ones. A
 list with no entry is `review_bots: []`.

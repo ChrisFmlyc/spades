@@ -1,6 +1,6 @@
 # Backend-switch migration
 
-`/spades:setup` Step 8 reads this file when
+`/spades:setup` Step 9 reads this file when
 `current_backend != new_backend`.
 
 ## Contents
@@ -34,7 +34,7 @@ detection → Status-type mapping (canonical)` gives its status.
    and description (`mcp__linear-server__save_project`), record its ID
    as `project_id` and clear `create_linear_project`. Write
    `linear_project_id` back. With `create_new_project` there is no
-   record yet: Step 10 creates and binds it, and the walk has nothing to
+   record yet: Step 11 creates and binds it, and the walk has nothing to
    migrate.
 
 2. **Scopes** — each of the active project's
@@ -76,7 +76,7 @@ links. Skip comments; they are not SPADES artefacts.
 
 - **Linear MCP unreachable mid-walk** — abort gracefully.
   Already-linked items keep their `linear_*_id` frontmatter. On
-  retry, Step 8 detects the partial state and offers *Resume
+  retry, Step 9 detects the partial state and offers *Resume
   migration* / *Skip resume* / *Cancel*.
 - **Duplicate title** — disambiguate with a picker of the candidate
   Linear IDs per `docs/FRAMEWORK.md § Target Resolution` step 3.
