@@ -68,6 +68,11 @@ file touches the keys its rule names and keeps every other key and
 value as it is, the review profile included. The change lands in the
 same commit as `REVIEW.md`.
 
+A bot reads its file from the branch a request comes from, so a branch
+cut before the change keeps the old rule until it takes the change in.
+After a change to which branches are reviewed, tell the human that open
+work still gets the old reviews until then.
+
 ## CodeRabbit
 
 CodeRabbit reads `AGENTS.md` and `CLAUDE.md` as code guidelines and
