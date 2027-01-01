@@ -105,7 +105,11 @@ configuration repository, and CodeRabbit's settings pages for the
 repository and the organisation. Only their source changes them.
 Whenever the bot's file has `inheritance: true`, whether this flow
 created it, changed it or found it in line, tell the human to check
-each of those sources for base branches and clear them there.
+each of those sources for base branches. A source can serve other
+repositories too, so where one lists base branches the human chooses:
+clear them at the source, for every repository it serves, or take
+`inheritance: true` out of this file, which also drops every other
+setting the file inherits.
 
 ## Greptile
 
@@ -146,6 +150,11 @@ In files that exist, each answer changes one thing:
 |---|---|---|
 | Add `REVIEW.md` | Add the `REVIEW.md` entry to `files` in `.greptile/files.json`, creating that file where the folder has none. | Add the same entry to `customContext.files`. |
 | Review the default branch only | Set `includeBranches` in `.greptile/config.json` to the default branch alone. | Set `includeBranches` to the default branch alone. |
+
+`excludeBranches` outranks `includeBranches`: where the file lists the
+default branch there, Greptile skips requests into it. On a yes to
+reviewing the default branch only, name that entry and ask before taking
+it out, and leave the list's other entries as they are.
 
 ## Brief lines
 
