@@ -25,9 +25,9 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 The record is `current_agent_instructions` from Pre-Flight 3. The
 section is what `AGENTS.md` holds inside the SPADES markers from the
 `## Agents and models` heading to the end marker. Its instructions are
-all the text under that heading apart from the lead-in paragraph where
-it reads as § 5 gives it: each bullet is one instruction, and so is
-each other paragraph. The record and the section can each be absent.
+all the text under that heading apart from the lead-in, the paragraph
+that opens with § 5's first sentence: each bullet is one instruction,
+and so is each other paragraph. The record and the section can each be absent.
 
 A key, token or password stays out of all that this step shows, returns
 and records. An instruction that holds one is taken without it and
@@ -56,24 +56,28 @@ absent.
 
 Ask the human, as free conversation (`docs/FRAMEWORK.md § Asking the
 Human → Decisions and composition`): *"Describe the agents you use here
-and how you want them used: which model orchestrates, and which model
-and settings each sub-agent runs on."* Their reply is the description.
+and how you want them used: the environment you work in, which model
+orchestrates, which model and settings each sub-agent runs on, and how
+work is handed out."* Their reply is the description.
 
 ## 3. The draft
 
-Draft the record from the description:
+The draft is the description, tidied into a list the human can read in
+`AGENTS.md` at a glance:
 
-- One instruction for each agent or role the description names. Each is
-  a full sentence, in the human's words, that gives the role, the model
-  name and any settings.
-- The record holds which model orchestrates, which model each sub-agent
-  runs on, and how each model runs: its reasoning effort, its speed.
-  When the description holds anything else, a note beside the draft
-  names each such part and says that it belongs in the human's own part
-  of `AGENTS.md`, outside the SPADES markers.
-- A key, token or password in the description, or in a change the
-  human asks for at § 4, is left out as § 1 sets out, and the note
-  names it by its purpose.
+- Everything the description says, apart from a key, token or
+  password, is in the draft: the environment the work runs in, which
+  model orchestrates, which model each sub-agent runs on, how each
+  model runs, how work is handed out, and whatever else the human said
+  about their agents.
+- Each instruction is one full sentence in the human's words that
+  keeps every name they gave: an environment such as T3 Code, Orca or
+  Claude Code, a model, a tool, a setting. Where the description gives
+  different environments different instructions, each instruction
+  names its own, as in "In Orca, …".
+- A note beside the draft names by its purpose each key, token or
+  password left out as § 1 sets out, from the description or from a
+  change the human asks for at § 4.
 
 A draft that holds an instruction goes to § 4. For a draft that holds
 none, tell the human that nothing is left to record, with the note when
@@ -114,8 +118,8 @@ end marker.
 ```markdown
 ## Agents and models
 
-The human recorded these instructions at `/spades:setup`. They set the
-model and settings of each sub-agent a session starts in this project;
+The human recorded these instructions at `/spades:setup`. They say how
+agents are used in this project, and each holds wherever it applies;
 a sub-agent's brief and tools stay as its definition gives them.
 Where the harness cannot start a named model, start the sub-agent on a
 model it offers and tell the human once which model was asked for and
