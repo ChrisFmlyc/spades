@@ -8,6 +8,13 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.23.3] — 2027-01-01
+
+- **Patch**: Record the verified shipment of
+  Q-setup-names-the-lead-in-by-its-sentence-H8cL and close
+  L-agents-lead-in-reword-reads-as-section-edit-amXF as done.
+- Skills bumped: none.
+
 ## [6.23.2] — 2027-01-01
 
 - **Patch**: `/spades:setup` names the lead-in of the `## Agents and models`

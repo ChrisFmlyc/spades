@@ -4,9 +4,10 @@ id_suffix: H8cL
 project: spades-framework
 title: "Setup names the Agents and models lead-in by the words it opens with"
 type: tweak
-status: shipping
+status: shipped
 pr_url: https://github.com/ChrisFmlyc/spades/pull/191
 branch: fix/setup-lead-in-named-by-its-sentence
+bookkeeping_branches: [chore/ship-setup-names-the-lead-in-by-its-sentence]
 delivery: ai
 created: 2027-01-01
 updated: 2027-01-01
@@ -40,3 +41,4 @@ Promoted from L-agents-lead-in-reword-reads-as-section-edit-amXF (issue #185). Q
 - 2027-01-01: Checks on the item's commit: lints pass (`lint-plugin-version` all five at 6.23.2, scm-snippets 52/0, `lint-pane` holds); skillspector on `skills/setup/` static 8/100 with 1 finding (`main` the same), full 15/100 with 3 findings, all in `reference/agents-md-block.md` and `reference/backend-migration.md`, which this item leaves as they are. No eval case runs setup's Step 7. A fresh-context agent ran § 1 twice: a section written with the 6.22 lead-in agreed with its record, and the same section with one paragraph added by hand read as differing, with that paragraph listed as an instruction.
 - 2027-01-01: Promotes L-agents-lead-in-reword-reads-as-section-edit-amXF (issue #185).
 - 2027-01-01: PR opened: https://github.com/ChrisFmlyc/spades/pull/191.
+- 2027-01-01: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/191. Merge: 8cd1e73116ac83d966a1107ea3efb077bd5b317b. Merged by: ChrisFmlyc.
