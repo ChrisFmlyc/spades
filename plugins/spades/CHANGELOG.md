@@ -8,6 +8,14 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.23.4] — 2027-01-01
+
+- **Patch**: A session reads a sub-agent's model and its settings each on
+  its own, from the instructions that are for that session. `/spades:setup`
+  shows the note on tools with a stored record, and reads text added after
+  the lead-in of `## Agents and models` as an instruction.
+- Skills bumped: `setup` 4.23.1 → 4.23.2.
+
 ## [6.23.3] — 2027-01-01
 
 - **Patch**: Record the verified shipment of

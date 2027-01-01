@@ -25,10 +25,12 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 The record is `current_agent_instructions` from Pre-Flight 3. The
 section is what `AGENTS.md` holds inside the SPADES markers from the
 `## Agents and models` heading to the end marker. Its instructions are
-all the text under that heading apart from the lead-in, the paragraph
-that opens "The human recorded these instructions at": each bullet is
-one instruction, and so is each other paragraph. The record and the
-section can each be absent.
+all the text under that heading apart from the lead-in, which opens
+"The human recorded these instructions at" and closes with the sentence
+that refers to `docs/FRAMEWORK.md § Model and settings`. Each bullet is
+one instruction, and so is each other paragraph, and so is text after
+that sentence in the lead-in's paragraph. The record and the section
+can each be absent.
 
 A key, token or password stays out of all that this step shows, returns
 and records. An instruction that holds one is taken without it and
@@ -45,7 +47,8 @@ The two agree when both are absent, or when they hold the same
 instructions in the same order. What a row of the table shows goes in
 the chat, each under its name, `Record` or `Section`, on a line above a
 code block: one bare instruction per line, or `(none)` for one that is
-absent.
+absent. Below the blocks goes the note on tools that § 3 describes,
+when an instruction shown calls for one.
 
 | Found | Show | Ask | Options |
 |---|---|---|---|
