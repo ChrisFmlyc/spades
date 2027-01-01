@@ -8,6 +8,13 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.23.5] — 2027-01-01
+
+- **Patch**: Record the verified shipment of
+  `Q-agent-instructions-review-leftovers-tesQ` and the two Leads raised in
+  the last round of its bot review.
+- Skills bumped: none.
+
 ## [6.23.4] — 2027-01-01
 
 - **Patch**: A session reads a sub-agent's model and its settings each on

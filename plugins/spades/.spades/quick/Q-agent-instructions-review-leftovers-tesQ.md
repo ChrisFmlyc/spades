@@ -4,9 +4,10 @@ id_suffix: tesQ
 project: spades-framework
 title: "Settle four leftovers in how agent instructions are read back and followed"
 type: tweak
-status: shipping
+status: shipped
 pr_url: https://github.com/ChrisFmlyc/spades/pull/198
 branch: fix/agent-instructions-review-leftovers
+bookkeeping_branches: [chore/ship-agent-instructions-review-leftovers]
 delivery: ai
 created: 2027-01-01
 updated: 2027-01-01
@@ -46,3 +47,5 @@ In `§ Model and settings`, a session's instructions are the instructions in the
 - 2027-01-01: PR opened: https://github.com/ChrisFmlyc/spades/pull/198.
 - 2027-01-01: Bot review, round 1: one Minor finding from CodeRabbit, that a session starting another orchestrating session read the model from its own instructions where the started session's may name another; fixed by `/codereview:fix` in 900b171, which reads it from the started session's instructions. Lints pass with it in. Its subagent noticed that no rule gives the model when those instructions name none: L-started-orchestrating-session-model-unnamed-Riw2 (issue #199).
 - 2027-01-01: Bot review, round 2: one Minor finding from CodeRabbit, that the reworded rule named no model for a started orchestrating session whose instructions name none; fixed by `/codereview:fix` in 1dcfa51, which gives it the starting session's own model. Lints pass with it in. That settles the first point of L-started-orchestrating-session-model-unnamed-Riw2 (issue #199), whose record now holds the two points still open, with a second sighting. With both review fixes the change outside the marker and the Leads is 45 lines added and 32 removed.
+- 2027-01-01: Bot review, round 3: one Minor finding from CodeRabbit on the head 32e160e, that no rule says which instruction holds when a scoped and an unscoped instruction both apply to a session and name different orchestrating models; answered on its thread and resolved by `/codereview:fix` without a change, because the same holds on main for every instruction in the record. Leads raised from it: L-no-rule-when-scoped-and-unscoped-instructions-differ-VvxJ (issue #200) and L-setup-accepts-conflicting-drafted-instructions-usW2 (issue #201). Bot review clean after 3 rounds: 10 of 10 checks passed and no thread open on 32e160e.
+- 2027-01-01: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/198. Merge: 1ec7ec0fc99d158bc1fe392403fc2a7f3104549c. Merged by: ChrisFmlyc.
