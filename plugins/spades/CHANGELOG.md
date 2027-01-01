@@ -8,6 +8,21 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.24.0] — 2027-01-01
+
+- **Minor**: A review bot reviews pull and merge requests into the default
+  branch only: a change that reaches it through another branch, such as
+  `staging`, is reviewed once, on the request into the default branch.
+  `/spades:review-rules` and `/spades:setup` set the bot's own file to say
+  so. A `.coderabbit.yaml` they create lists no `base_branches`, and for one
+  that lists any they offer to remove them.
+- With `review_tool: greptile` they create or update `.greptile/`, or a root
+  `greptile.json`: `includeBranches` names the default branch, and `REVIEW.md`
+  is a context file.
+- The flow is `skills/review-rules/reference/review-bot.md`.
+- This repository's `.coderabbit.yaml` lists no `base_branches`.
+- Skills bumped: `review-rules` 1.5.0 → 1.6.0, `setup` 4.23.2 → 4.24.0.
+
 ## [6.23.4] — 2027-01-01
 
 - **Patch**: A session reads a sub-agent's model and its settings each on

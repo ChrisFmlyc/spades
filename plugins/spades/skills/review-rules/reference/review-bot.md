@@ -1,0 +1,159 @@
+# Connecting the review bot
+
+A review bot keeps two things in a configuration file of its own in the
+repository: the rules it reviews against, and which pull or merge
+requests it reviews without being asked. This flow brings the file of
+the project's review bot in line with two rules:
+
+| Rule | Why |
+|---|---|
+| The bot reads `REVIEW.md`. | `REVIEW.md` decides which findings matter, for every reviewer. |
+| The bot reviews requests into the default branch, and no others. | A change is reviewed once, on the request that takes it into the default branch. Where work reaches that branch through another, such as `staging`, a request into `staging` gets no bot review, and the request from `staging` into the default branch gets one. `/codereview:loop` works the same requests. |
+
+## Contents
+
+- Which bot
+- Asking
+- CodeRabbit
+- Greptile
+- Brief lines
+
+## Which bot
+
+The bot is the one `review_tool:` names in `.spades/config`. Where that
+field is absent or `none`, it is the bot whose file the repository
+holds, or the one the human says reviews it. SPADES writes the file of
+that one bot.
+
+| `review_tool:` | Its file |
+|---|---|
+| `coderabbit` | The first that exists of `.coderabbit.yaml`, `.coderabbit.yml` and `.coderabbit.config.ts`. CodeRabbit reads that one alone. |
+| `greptile` | `.greptile/config.json` and `.greptile/files.json` at the repository root. A root `greptile.json` serves a repository that has no `.greptile/` folder. |
+| `duo`, `other` | Kept in the bot's own settings. Write nothing, and give the human the two rules to set there. |
+
+## Asking
+
+Each question names the bot, as these do for CodeRabbit.
+
+**The bot has no file** → show the full content of each file that
+creating writes, then ask: **Create CodeRabbit's configuration**
+*(Recommended)* / **Leave CodeRabbit without one**. CLI mode writes the
+content in a code block to `.spades/.tmp/review-bot.md` and shows that
+file in the CLI review pane; HTML mode puts it in the message directly
+above the question.
+
+**The bot has a file** → ask about each rule the file falls short of:
+
+- `REVIEW.md` is not listed → **Add REVIEW.md to CodeRabbit's rules**
+  *(Recommended)* / **Leave CodeRabbit's rules as they are**.
+- The file has the bot review requests into a branch other than the
+  default one → name those branches, then ask: **Review requests into
+  the default branch only** *(Recommended)* / **Keep reviewing those
+  branches**.
+
+A change to an existing file touches the keys its rule names and keeps
+every other key and value as it is, the review profile included. The
+change lands in the same commit as `REVIEW.md`.
+
+## CodeRabbit
+
+CodeRabbit reads `AGENTS.md` and `CLAUDE.md` as code guidelines and
+reads further files only through the code guidelines list in its file.
+It reviews requests into the default branch whatever the file says, and
+`reviews.auto_review.base_branches` adds requests into other branches.
+
+Creating writes `.coderabbit.yaml` with exactly this content:
+
+```yaml
+inheritance: true
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - "REVIEW.md"
+```
+
+- `inheritance: true` keeps the settings the repository takes from
+  CodeRabbit's own settings pages, which a file without it replaces.
+- The profile of a file this flow creates is always `chill`:
+  `REVIEW.md` decides which findings matter.
+- After the first review of a request, a later one covers only the new
+  commits.
+
+In a file that exists:
+
+- **A file that sets only `remote_config`** → leave it as it is, and
+  ask the human to apply both rules in the file it points to.
+- **Adding `REVIEW.md`** → add it to the list the file's schema version
+  uses: `reviews.behavior.code_guidelines.filePatterns` with
+  `version: 3`, `knowledge_base.code_guidelines.filePatterns` with
+  `version: 2` or no `version`. Where the file has `enabled: false`
+  beside that list, tell the human that `REVIEW.md` takes effect once
+  they turn code guidelines on.
+- **Reviewing the default branch only** → remove the `base_branches`
+  key from the file's automatic review settings.
+
+With `inheritance: true`, CodeRabbit adds the base branches set in its
+own settings pages to the file's, and only those pages change them. On
+every create, and on every removal of `base_branches`, tell the human
+to check that **Base branches** is empty in CodeRabbit's settings for
+the repository and for the organisation.
+
+## Greptile
+
+Greptile reviews requests into every branch unless `includeBranches`
+lists the branches to review, and it reviews a request once, when it
+opens, unless `autoReview` adds pushes.
+
+Creating writes two files. `.greptile/config.json`, with the
+repository's default branch by name in place of `<default-branch>`:
+
+```json
+{
+  "includeBranches": ["<default-branch>"],
+  "autoReview": ["open", "push"]
+}
+```
+
+`.greptile/files.json`, whose paths start at the folder that holds
+`.greptile/`:
+
+```json
+{
+  "files": [
+    {
+      "path": "REVIEW.md",
+      "description": "The rules for reviewing a change to this repository: what blocks a merge, what is a nit, and what to skip."
+    }
+  ]
+}
+```
+
+`"push"` has Greptile review each push that adds commits, which
+`/codereview:loop` waits for.
+
+In files that exist:
+
+- **A `.greptile/` folder** → add the `REVIEW.md` entry to `files` in
+  `.greptile/files.json`, creating that file where the folder has none,
+  and set `includeBranches` in `.greptile/config.json` to the default
+  branch alone.
+- **A root `greptile.json` and no `.greptile/` folder** → add the same
+  entry to `customContext.files`, and set `includeBranches` to the
+  default branch alone.
+
+## Brief lines
+
+One line for each file this flow created or changed, in the skill's
+brief:
+
+```
+✓ .coderabbit.yaml created: chill, reviews requests into the default branch only, lists REVIEW.md as a code guideline
+✓ .greptile/ created: reviews requests into the default branch only, lists REVIEW.md as context
+✓ <file>: REVIEW.md added to <bot>'s rules
+✓ <file>: reviews requests into the default branch only (<branches> removed)
+```
