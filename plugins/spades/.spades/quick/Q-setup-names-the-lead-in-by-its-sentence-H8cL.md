@@ -5,6 +5,7 @@ project: spades-framework
 title: "Setup names the Agents and models lead-in by the words it opens with"
 type: tweak
 status: shipping
+pr_url: https://github.com/ChrisFmlyc/spades/pull/191
 branch: fix/setup-lead-in-named-by-its-sentence
 delivery: ai
 created: 2027-01-01
@@ -38,3 +39,4 @@ Promoted from L-agents-lead-in-reword-reads-as-section-edit-amXF (issue #185). Q
 - 2027-01-01: Quick-path opened. Type: tweak. Branch: fix/setup-lead-in-named-by-its-sentence. Delivery: ai. Diff review: 0 important, 0 nit, 0 pre-existing, 0 unconfirmed (ec833c8..the item's commit before this review record).
 - 2027-01-01: Checks on the item's commit: lints pass (`lint-plugin-version` all five at 6.23.2, scm-snippets 52/0, `lint-pane` holds); skillspector on `skills/setup/` static 8/100 with 1 finding (`main` the same), full 15/100 with 3 findings, all in `reference/agents-md-block.md` and `reference/backend-migration.md`, which this item leaves as they are. No eval case runs setup's Step 7. A fresh-context agent ran § 1 twice: a section written with the 6.22 lead-in agreed with its record, and the same section with one paragraph added by hand read as differing, with that paragraph listed as an instruction.
 - 2027-01-01: Promotes L-agents-lead-in-reword-reads-as-section-edit-amXF (issue #185).
+- 2027-01-01: PR opened: https://github.com/ChrisFmlyc/spades/pull/191.
