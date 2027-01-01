@@ -170,9 +170,12 @@ which this flow cannot read. Whenever the bot's file leaves out
 `excludeBranches`, tell the human to check the dashboard's branch
 filters for that list.
 
-A default branch whose name holds `*`, `?`, `{` or `}` cannot be written
-as an entry that matches it alone. Tell the human the branch rule cannot
-be applied to this repository, and write no branch entry.
+Some repositories have no entry that matches the default branch alone:
+its name holds `*`, `?`, `{` or `}`, or another branch has the same name
+in a different case. There, tell the human the branch rule cannot be
+applied to this repository. Leave the branch lists of a file that exists
+as they are, and create no file where the bot has none, since a created
+file without `includeBranches` reviews requests into every branch.
 
 In files that exist, each answer changes one thing:
 
