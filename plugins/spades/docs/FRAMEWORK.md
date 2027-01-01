@@ -2579,34 +2579,34 @@ said, tidied into short instructions they confirmed. It is the
 schema), and setup writes it into the repository's `AGENTS.md` under
 `## Agents and models`, where every session reads it.
 
-A session follows the instructions in the record that are for it, as
-it follows any instruction in `AGENTS.md`. One that says where it
-holds, as in "In T3 Code, …", is for the sessions running there; any
-other is for every session.
+A session's instructions are the instructions in the record that are
+for it, and it follows them as it follows any instruction in
+`AGENTS.md`. One that says where it holds, as in "In T3 Code, …", is
+for the sessions running there; any other is for every session.
 
-A session starts each sub-agent on the model and at the settings those
-instructions give it, and takes from the default whichever of the two
-they leave open:
+A session starts each sub-agent on the model and at the settings the
+session's instructions give that sub-agent. Each of the two is decided
+on its own:
 
-| For this sub-agent | Model | Settings |
+| The sub-agent's | When the session's instructions give one | When they give none, or there is no record |
 |---|---|---|
-| One of those instructions names it | That model | Those settings |
-| None of them names it, or there is no record | The model its definition names, for a bundled agent under `agents/`; the session's own model, for any other | The harness's own |
+| Model | That model | The model its definition names, for a bundled agent under `agents/`; the session's own model, for any other |
+| Settings | Those settings | The harness's own |
 
-The record decides which model does a sub-agent's work and how that
-model runs. What the sub-agent does and what it may touch come from its
-definition and from the session that starts it, on every model. A
-bundled agent's definition is its file under `agents/`: the brief in its
-body and the tools its `tools:` line lists.
+The session's instructions decide which model does a sub-agent's work
+and how that model runs. What the sub-agent does and what it may touch
+come from its definition and from the session that starts it, on every
+model. A bundled agent's definition is its file under `agents/`: the
+brief in its body and the tools its `tools:` line lists.
 
-The session starts a sub-agent through what the harness offers for the
-model the record gives:
+The session starts a sub-agent on a model the session's instructions
+give it through what the harness offers for that model:
 
 | The harness reaches that model through | The session |
 |---|---|
 | Its sub-agent tool, with an argument for the model or the settings | Starts the sub-agent as the skill says, by name for a bundled agent, with that argument |
 | A delegation tool that takes a provider and a model | Starts a child on that model with the narrowest permissions the tool offers that still let it do the work, and gives it the task the next paragraph describes |
-| Neither | Starts the sub-agent on a model the harness offers, and tells the human once in the run which model the record names and which one ran |
+| Neither | Starts the sub-agent on a model the harness offers, and tells the human once in the run which model was asked for and which one ran |
 
 A child started through a delegation tool gets, as its task, the prompt
 the skill gives the sub-agent. For a bundled agent the task also names
@@ -2619,13 +2619,15 @@ the permissions the tool started it with, which can allow more than the
 `tools:` line does: under permissions that ask a person before a file
 change, that person's answer decides whether the change runs.
 
-A setting the record gives that the harness cannot apply to that model
+A setting the session's instructions give that the harness cannot apply
 stays at the harness's own, and the session tells the human once in the
 run which setting that is.
 
 The human starts each session on the model they want to orchestrate.
-The record names that model so that a session which starts another
-orchestrating session gives it the same one.
+A session which starts another orchestrating session starts it on the
+orchestrating model that the started session's instructions name, when
+they name one, and on the starting session's own model, when they name
+none or there is no record.
 
 ### Dispatch modes
 
