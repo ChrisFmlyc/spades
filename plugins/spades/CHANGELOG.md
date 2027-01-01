@@ -8,6 +8,15 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.22.1] — 2027-01-01
+
+- **Patch**: Record the verified shipment of
+  P-multi-agent-instructions-in-setup-mpE2: mark the Plan shipped and
+  S-setup-records-multi-agent-instructions done, and retain the loop's review,
+  re-check, merge and deploy audit, one learning and a second sighting on
+  L-delegated-child-narrowest-mode-waits-on-approval-Z4Xk.
+- Skills bumped: none.
+
 ## [6.22.0] — 2026-12-31
 
 - **Minor**: `/spades:setup` asks whether the repository is worked on in a

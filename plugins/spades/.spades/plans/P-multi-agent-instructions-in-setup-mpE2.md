@@ -4,12 +4,12 @@ id_suffix: mpE2
 scope: S-setup-records-multi-agent-instructions
 title: "Multi-agent instructions in setup"
 depends_on: []
-status: shipping
+status: shipped
 delivery: ai
 evaluation: ai
 deliverable_type: code
 created: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Multi-agent instructions in setup
@@ -294,3 +294,22 @@ updated: 2026-12-31
 - 2026-12-31: Loop — evaluate sign-off: AI (all 14 rows AI-verified).
 - 2026-12-31: Nits taken after the verdict — QR F13 to F17 and U3, QS F7 and F8: 34fa5ee. Practice pass 8 on that text (runs 14 to 17: a section removed with no record, Change then Cancel then Keep, a quoted word in the description, a record bullet that is only a label and a token): the check script passed, and the lints, the static scan, `claude plugin validate` and `claude plugin test` pass. Stage 8's re-check runs the remaining rows on the PR's head.
 - 2026-12-31: Ship phase started — deliverable_type: code.
+- 2026-12-31: PR opened: https://github.com/ChrisFmlyc/spades/pull/184.
+- 2027-01-01: Loop — bot review clean on https://github.com/ChrisFmlyc/spades/pull/184 (1 rounds).
+    - CodeRabbit reviewed 2860114 and raised five findings on four threads. `/codereview:fix` fixed four: the Lead's `FRAMEWORK.md` citation (9050fbe), the section taken as all text under its heading (7602993), what holds a delegated child to its tool limit (5f28e6b) and a record, section or draft with no instruction counted as absent (b868ff1, which also closes QR F18). It answered the fifth, a path for unattended read-only delegation, as deferred to issue #183. 3670f63 keeps two Leads' line citations current. CodeRabbit reviewed 3670f63 and raised nothing; all four threads are resolved.
+- 2027-01-01: Loop — post-evaluation re-check at a0b2a76: 9 commit(s) since 933ec1b; C1–C4 practice pass 9 (16 fresh-agent runs on the text of 3670f63, four of them new) PASS; C5 Claude Code live run PASS, T3 Code live run PASS for what the criterion decides; C6, C7, Q1 lints and CI 10/10 PASS; Q2 `claude plugin validate` and `claude plugin test` (144) PASS; Q3 evals 7 of 7 at 1.00; Q4 static scan 8/100 and full scan 10/100, the findings of the evaluated revision; QR PASS (0 important, 1 nit, 1 unconfirmed; ids to F19); QS PASS (0 important, 1 nit; ids to F9).
+    - Code paths changed since the evaluated revision: `docs/FRAMEWORK.md`, `skills/setup/SKILL.md`, `skills/setup/reference/agent-instructions.md` (up to 3670f63) and `CHANGELOG.md` (6a8503c). The rows ran on 3670f63; `CHANGELOG.md` alone changed after it, and CI and both diff reviews ran again on a0b2a76.
+    - T3 Code live run: `/spades:review` started its four reviewers through the delegation tool on `gpt-6.3-astra` at high effort, each task opening with the agent's brief path and the read-only limit. Each child's first read then waited on a person's approval in the tool's narrowest mode (#183); nobody was present, so the run was stopped there and wrote no report.
+    - QR: AI (`review-diff`, subagent-dispatch, 933ec1b..3670f63) — PASS (0 important, 1 nit, 0 pre-existing, 1 unconfirmed; ids to F19)
+        - F19 nit `plugins/spades/CHANGELOG.md:22` the entry says a bundled agent keeps its brief and its tools on any model, where `docs/FRAMEWORK.md § Model and settings` says a delegated child gets the tool limit as an instruction in its task — taken: 6a8503c
+        - U4 unconfirmed `plugins/spades/skills/setup/reference/agent-instructions.md` § 1 a later reword of the lead-in would make sections written earlier read as differing from the record — recorded as L-agents-lead-in-reword-reads-as-section-edit-amXF
+    - QS: AI (`review-diff`, subagent-dispatch, 933ec1b..3670f63) — PASS (0 important, 1 nit, 0 pre-existing, 0 unconfirmed; ids to F9)
+        - F9 nit `plugins/spades/CHANGELOG.md:22` the same sentence — taken: 6a8503c
+    - QR: AI (`review-diff`, subagent-dispatch, 3670f63..a0b2a76) — PASS (0 important, 0 nit, 0 pre-existing, 0 unconfirmed; ids to F19)
+    - QS: AI (`review-diff`, subagent-dispatch, 3670f63..a0b2a76) — PASS (0 important, 0 nit, 0 pre-existing, 0 unconfirmed; ids to F9)
+    - Leads from this round (a0b2a76): a sighting each on L-readme-says-codex-has-no-sub-agents-ZsFd and L-setup-diff-and-confirm-step-gaps-J0ol; new L-agents-lead-in-reword-reads-as-section-edit-amXF, L-key-removal-leaves-fragment-instruction-PfUu and L-no-eval-case-for-setup-svT3.
+- 2027-01-01: Loop — ship PR squash-merged: 4a28a296d0801895cb9391cd03ebbd8398cec8a7.
+- 2027-01-01: Loop — deploy: not configured.
+- 2027-01-01: Loop — learning captured: .spades/learnings/2027-01-01-a-check-through-a-delegation-tool-names-what-it-reads-unattended.md.
+    - Leads checked — source: learn; outcome `captured` at a0b2a76: one sighting added to L-delegated-child-narrowest-mode-waits-on-approval-Z4Xk (key `live-run-2027-01-01/approval-required-holds-first-read`; comment on issue #183, verified by read-back). No new Lead.
+- 2027-01-01: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/184. Merge: 4a28a296d0801895cb9391cd03ebbd8398cec8a7. Merged by: ChrisFmlyc.
