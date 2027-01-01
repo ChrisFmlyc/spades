@@ -20,10 +20,11 @@ the project's review bot in line with two rules:
 
 ## Which bot
 
-The bot is the one `review_tool:` names in `.spades/config`. Where that
-field is absent or `none`, it is the bot whose file the repository
+The bot is the one `review_tool:` names in `.spades/config`. Where the
+config has no such field, it is the bot whose file the repository
 holds, or the one the human says reviews it. SPADES writes the file of
-that one bot.
+that one bot. With `review_tool: none` the project has no review bot,
+and this flow asks nothing and writes nothing.
 
 | `review_tool:` | Its file |
 |---|---|
@@ -51,9 +52,10 @@ above the question.
   the default branch only** *(Recommended)* / **Keep reviewing those
   branches**.
 
-A change to an existing file touches the keys its rule names and keeps
-every other key and value as it is, the review profile included. The
-change lands in the same commit as `REVIEW.md`.
+Each change follows a yes to its own question. A change to an existing
+file touches the keys its rule names and keeps every other key and
+value as it is, the review profile included. The change lands in the
+same commit as `REVIEW.md`.
 
 ## CodeRabbit
 
@@ -97,11 +99,13 @@ In a file that exists:
 - **Reviewing the default branch only** → remove the `base_branches`
   key from the file's automatic review settings.
 
-With `inheritance: true`, CodeRabbit adds the base branches set in its
-own settings pages to the file's, and only those pages change them. On
-every create, and on every removal of `base_branches`, tell the human
-to check that **Base branches** is empty in CodeRabbit's settings for
-the repository and for the organisation.
+With `inheritance: true`, CodeRabbit adds to the file's base branches
+those of every configuration the file inherits from: a central
+configuration repository, and CodeRabbit's settings pages for the
+repository and the organisation. Only their source changes them.
+Whenever the bot's file has `inheritance: true`, whether this flow
+created it, changed it or found it in line, tell the human to check
+each of those sources for base branches and clear them there.
 
 ## Greptile
 
@@ -136,15 +140,12 @@ repository's default branch by name in place of `<default-branch>`:
 `"push"` has Greptile review each push that adds commits, which
 `/codereview:loop` waits for.
 
-In files that exist:
+In files that exist, each answer changes one thing:
 
-- **A `.greptile/` folder** → add the `REVIEW.md` entry to `files` in
-  `.greptile/files.json`, creating that file where the folder has none,
-  and set `includeBranches` in `.greptile/config.json` to the default
-  branch alone.
-- **A root `greptile.json` and no `.greptile/` folder** → add the same
-  entry to `customContext.files`, and set `includeBranches` to the
-  default branch alone.
+| Answer | A `.greptile/` folder | A root `greptile.json` and no `.greptile/` folder |
+|---|---|---|
+| Add `REVIEW.md` | Add the `REVIEW.md` entry to `files` in `.greptile/files.json`, creating that file where the folder has none. | Add the same entry to `customContext.files`. |
+| Review the default branch only | Set `includeBranches` in `.greptile/config.json` to the default branch alone. | Set `includeBranches` to the default branch alone. |
 
 ## Brief lines
 

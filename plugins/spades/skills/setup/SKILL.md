@@ -477,10 +477,11 @@ For each, in that order:
 With `review_tool: coderabbit` or `greptile`, connect the bot once
 `REVIEW.md` is in place, as § Connecting the review bot of
 `/spades:review-rules` sets out. The question that offers the
-`REVIEW.md` scaffold says that it also creates or updates the bot's
-own file, and a yes covers both. A file that this creates is shown
-before the question, the way that section shows it. A `REVIEW.md` that
-was already complete gets that section's own questions.
+`REVIEW.md` scaffold says that it also creates the bot's own file, or
+adds `REVIEW.md` to one that exists, and a yes covers both; a created
+file is shown before the question, as that section shows it. That
+section asks its own questions for the branches an existing file
+reviews, and for a `REVIEW.md` that was already complete.
 
 The facilitator skills fill or tune the content later, when the human
 runs them; Step 17 lists them as next steps.

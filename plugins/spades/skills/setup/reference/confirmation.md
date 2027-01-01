@@ -24,7 +24,7 @@ without transitions.
 ✓ Version:        plugin <plugin-version>, rules <agents-version>
 ✓ Updated:        AGENTS.md (marker block re-stamped v2.0.0 → v<agents-version>)
 ✓ Created:        ARCHITECTURE.md, PATTERNS.md, ANTI-PATTERNS.md, REVIEW.md  (templates)
-✓ Review bot:     .coderabbit.yaml created (chill, reviews requests into the default branch only, lists REVIEW.md)   # review_tool: coderabbit or greptile
+✓ Review bot:     .coderabbit.yaml created (chill, reviews requests into the default branch only, lists REVIEW.md)   # review_tool: coderabbit
 ○ Skipped:        INTENT.md (run /spades:intent to scaffold)
 
 Next steps:
@@ -53,9 +53,10 @@ Verification adds `○ Verification:   nothing listed in PATTERNS.md
 (/spades:patterns adds the steps)`.
 
 The `Review bot:` line names each file the run created or changed and
-what it did, in the words of `/spades:review-rules`
-§ Connecting the review bot. A file that was already there and that this
-run left as it was reads `(unchanged)`.
+what it did, in the words of that bot's brief line in
+`/spades:review-rules` § Connecting the review bot; with
+`review_tool: greptile` it starts `.greptile/ created`. A file that was
+already there and that this run left as it was reads `(unchanged)`.
 
 When Step 11 leaves the chosen project inactive, its line names the
 project the config keeps (`none`, or the prior one marked

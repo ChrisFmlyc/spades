@@ -227,9 +227,9 @@ Required markers: the seven `*-rules` blocks.
 
 A review bot reads `REVIEW.md`, and decides which requests to review,
 from a configuration file of its own: `.coderabbit.yaml` for CodeRabbit,
-`.greptile/` for Greptile. When the project has a review bot, through
-`review_tool:` in `.spades/config`, a bot's file in the repository, or
-the human's word, **read
+`.greptile/` for Greptile. When the project has a review bot, named by
+`review_tool:` in `.spades/config` or, where the config has no such
+field, by a bot's file in the repository or the human's word, **read
 [`reference/review-bot.md`](reference/review-bot.md) and follow it**
 once `REVIEW.md` is written. It has the bot read `REVIEW.md` and review
 requests into the default branch only, asks before each change, and
