@@ -23,6 +23,13 @@ or the consumer marker rules change). The consumer-repo marker block in `AGENTS.
 - This repository's `.coderabbit.yaml` lists no `base_branches`.
 - Skills bumped: `review-rules` 1.5.0 → 1.6.0, `setup` 4.23.2 → 4.24.0.
 
+## [6.23.5] — 2027-01-01
+
+- **Patch**: Record the verified shipment of
+  `Q-agent-instructions-review-leftovers-tesQ` and the two Leads raised in
+  the last round of its bot review.
+- Skills bumped: none.
+
 ## [6.23.4] — 2027-01-01
 
 - **Patch**: A session reads a sub-agent's model and its settings each on
