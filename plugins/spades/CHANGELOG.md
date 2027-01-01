@@ -8,6 +8,13 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.23.1] — 2027-01-01
+
+- **Patch**: Record the verified shipment of
+  Q-setup-agent-instructions-keep-the-description-F3ui, with its bot-review
+  round and the check run after the merge.
+- Skills bumped: none.
+
 ## [6.23.0] — 2027-01-01
 
 - **Minor**: `/spades:setup` records everything the human says about their
