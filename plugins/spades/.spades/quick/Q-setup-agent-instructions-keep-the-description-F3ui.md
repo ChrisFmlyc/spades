@@ -5,6 +5,7 @@ project: spades-framework
 title: "Setup's agent instructions keep the whole description, tidied"
 type: tweak
 status: shipping
+pr_url: https://github.com/ChrisFmlyc/spades/pull/189
 branch: feat/agent-instructions-keep-description
 delivery: ai
 created: 2027-01-01
@@ -42,3 +43,4 @@ The human asked for it on 2027-01-01: the step exists to remind people to descri
     - F8 nit `plugins/spades/skills/setup/reference/agent-instructions.md:68` an instruction about a bundled agent's brief or tools is recorded although the agent's definition stands, and the human is not told — left
 - 2027-01-01: Checks on the item's commit: lints pass (`lint-plugin-version` all five at 6.23.0, scm-snippets 52/0, `lint-pane` holds); `claude plugin validate` passes and `claude plugin test` 144 pass, 0 fail; skillspector on `skills/setup/` static 8/100 with 1 finding (`main` the same), full 15/100 with 3 findings, all in `reference/agents-md-block.md` and `reference/backend-migration.md`, which this item leaves as they are. No eval case runs setup's Step 7. One practice run of § 2 to § 4 by a fresh-context agent on three descriptions: a named environment and a hand-out tool stayed in the draft, two environments each kept their own instruction, and a key was left out with a note.
 - 2027-01-01: § 1's first-sentence test for the lead-in settles L-agents-lead-in-reword-reads-as-section-edit-amXF (issue #185).
+- 2027-01-01: PR opened: https://github.com/ChrisFmlyc/spades/pull/189.
