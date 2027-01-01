@@ -4,9 +4,10 @@ id_suffix: F3ui
 project: spades-framework
 title: "Setup's agent instructions keep the whole description, tidied"
 type: tweak
-status: shipping
+status: shipped
 pr_url: https://github.com/ChrisFmlyc/spades/pull/189
 branch: feat/agent-instructions-keep-description
+bookkeeping_branches: [chore/ship-setup-agent-instructions-keep-the-description]
 delivery: ai
 created: 2027-01-01
 updated: 2027-01-01
@@ -44,3 +45,6 @@ The human asked for it on 2027-01-01: the step exists to remind people to descri
 - 2027-01-01: Checks on the item's commit: lints pass (`lint-plugin-version` all five at 6.23.0, scm-snippets 52/0, `lint-pane` holds); `claude plugin validate` passes and `claude plugin test` 144 pass, 0 fail; skillspector on `skills/setup/` static 8/100 with 1 finding (`main` the same), full 15/100 with 3 findings, all in `reference/agents-md-block.md` and `reference/backend-migration.md`, which this item leaves as they are. No eval case runs setup's Step 7. One practice run of § 2 to § 4 by a fresh-context agent on three descriptions: a named environment and a hand-out tool stayed in the draft, two environments each kept their own instruction, and a key was left out with a note.
 - 2027-01-01: § 1's first-sentence test for the lead-in settles L-agents-lead-in-reword-reads-as-section-edit-amXF (issue #185).
 - 2027-01-01: PR opened: https://github.com/ChrisFmlyc/spades/pull/189.
+- 2027-01-01: Bot review on the PR: one round, two findings from CodeRabbit, both fixed (9db6fea a sub-agent's model comes only from the instructions that are for the session; c1ea01c the note beside the draft names an instruction that a bundled agent's `tools:` line overrides). Lints pass on c1ea01c and the static skillspector scan is as on `main`.
+- 2027-01-01: Check after the merge: a fresh-context agent read § 1 on a section written with the 6.22 lead-in and found the record and the section agreeing. It noted that "the paragraph that opens with § 5's first sentence" can be read as the first sentence of § 5 itself, so L-agents-lead-in-reword-reads-as-section-edit-amXF stays open for a follow-up that names the lead-in's sentence.
+- 2027-01-01: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/189. Merge: 97c65e5880040a0a5ab30eaaae5cff27bbe0602c. Merged by: ChrisFmlyc.
