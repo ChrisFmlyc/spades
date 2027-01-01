@@ -2608,6 +2608,10 @@ the path of the agent's definition as the brief to read first, and
 limits the child to the work that definition's `tools:` line allows, in
 plain words the child can follow with its own harness's tools: reading,
 searching and listing files and nothing else, for `Read, Grep, Glob`.
+The task is what holds the child to that limit. The harness holds it to
+the permissions the tool started it with, which can allow more than the
+`tools:` line does: under permissions that ask a person before a file
+change, that person's answer decides whether the change runs.
 
 A setting the record gives that the harness cannot apply to that model
 stays at the harness's own, and the session tells the human once in the
