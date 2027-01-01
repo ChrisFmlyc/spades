@@ -158,10 +158,21 @@ repository's default branch by name in place of `<default-branch>`:
 A request into a branch is reviewed when the branch matches an entry of
 `includeBranches`, or when that list is absent or empty, and matches no
 entry of `excludeBranches`. Entries are globs matched without regard to
-case: `*` and `**` stand for any characters, `?` for one, and braces
-hold alternatives, so `m*`, `MAIN` and `{main,release}` all match
-`main`. Read both lists by those rules to find the branches a file
-reviews and whether it skips the default one.
+case: `*` stands for any characters up to a `/`, `**` for any characters
+at all, `?` for one character, and braces hold alternatives. So `m*`,
+`MAIN` and `{main,release}` all match `main`, and `*` does not match
+`release/main`. Read both lists by those rules to find the branches a
+file reviews and whether it skips the default one.
+
+A list the file leaves out takes the value set in Greptile's dashboard,
+which this flow cannot read. Whenever the bot's file leaves out
+`includeBranches` or `excludeBranches`, as a created file leaves out
+`excludeBranches`, tell the human to check the dashboard's branch
+filters for that list.
+
+A default branch whose name holds `*`, `?`, `{` or `}` cannot be written
+as an entry that matches it alone. Tell the human the branch rule cannot
+be applied to this repository, and write no branch entry.
 
 In files that exist, each answer changes one thing:
 
