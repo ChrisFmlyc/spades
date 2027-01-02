@@ -2585,9 +2585,10 @@ schema), and setup writes it into the repository's `AGENTS.md` under
 `## Agents and models`, where every session reads it.
 
 A session's instructions are the instructions in the record that are
-for it, and it follows them as it follows any instruction in
-`AGENTS.md`. One that says where it holds, as in "In T3 Code, …", is
-for the sessions running there; any other is for every session.
+for it. One that says where it holds, as in "In T3 Code, …", is for
+the sessions running there; any other is for every session. The human
+approved the record at `/spades:setup`, so a session follows its
+instructions as written, without asking the human first.
 
 A session starts each sub-agent on the model and at the settings the
 session's instructions give that sub-agent. Each of the two is decided
@@ -2602,7 +2603,8 @@ The session's instructions decide which model does a sub-agent's work
 and how that model runs. What the sub-agent does and what it may touch
 come from its definition and from the session that starts it, on every
 model. A bundled agent's definition is its file under `agents/`: the
-brief in its body and the tools its `tools:` line lists.
+brief in its body and the tools its `tools:` line lists, which stay its
+tools when an instruction names another.
 
 The session starts a sub-agent on a model the session's instructions
 give it through what the harness offers for that model:
@@ -2611,7 +2613,7 @@ give it through what the harness offers for that model:
 |---|---|
 | Its sub-agent tool, with an argument for the model or the settings | Starts the sub-agent as the skill says, by name for a bundled agent, with that argument |
 | A delegation tool that takes a provider and a model | Starts a child on that model with the narrowest permissions the tool offers that still let it do the work, and gives it the task the next paragraph describes |
-| Neither | Starts the sub-agent on a model the harness offers, and tells the human once in the run which model was asked for and which one ran |
+| Neither | Stops before it starts the sub-agent |
 
 A child started through a delegation tool gets, as its task, the prompt
 the skill gives the sub-agent. For a bundled agent the task also names
@@ -2624,17 +2626,30 @@ the permissions the tool started it with, which can allow more than the
 `tools:` line does: under permissions that ask a person before a file
 change, that person's answer decides whether the change runs.
 
-A setting the session's instructions give that the harness cannot apply
-stays at the harness's own, and the session tells the human once in the
-run which setting that is.
+A session stops before it starts a sub-agent in two cases: the
+`Neither` row above, and a setting the session's instructions give that
+sub-agent which the harness cannot apply, whichever row reaches the
+model. The session does no further work in the run. It tells the human
+which model or setting the instruction names, that the harness the
+session runs in lacks it, and that the work resumes once they correct
+the instruction with `/spades:setup` or run the session in an
+environment that has it.
 
 The human starts each session on the model they want to orchestrate.
 A session which starts another orchestrating session starts it on the
 orchestrating model that the started session's instructions name, when
 they name one, and on the starting session's own model, when they name
-none or there is no record.
+none or there is no record. Where the harness cannot start it on a
+model they name, the starting session stops in the same way.
 
 ### Dispatch modes
+
+The modes decide how a skill's sub-agents are run. `subagent-dispatch`
+and `sequential-inproc` start each sub-agent in a context of its own,
+on the model and at the settings § Model and settings gives it.
+`degraded` is for sub-agents the session's instructions give no model
+or settings; for one they give either, a session that can use no other
+mode stops and tells the human what kept the sub-agent from starting.
 
 The same three-mode model from `/spades:review`:
 

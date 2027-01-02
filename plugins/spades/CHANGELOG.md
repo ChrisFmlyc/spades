@@ -8,6 +8,27 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.25.0] — 2027-01-02
+
+- **Minor**: A session stops when the harness it runs in lacks a model or
+  setting the recorded agent instructions give a sub-agent. It tells the
+  human which one, and the work waits until the human corrects the
+  instruction with `/spades:setup` or runs the session where the model or
+  setting is offered. The human approved the recorded instructions, so a
+  session follows them as written, without asking first
+  (`docs/FRAMEWORK.md § Model and settings`).
+- The `## Agents and models` section `/spades:setup` writes into `AGENTS.md`
+  opens with those two rules, ahead of the human's instructions. Setup knows
+  that lead-in as the paragraph that refers to
+  `docs/FRAMEWORK.md § Model and settings`. A repository that has the
+  section takes the new lead-in on its next `/spades:setup` run.
+- `degraded` dispatch is for sub-agents the instructions give no model or
+  settings (`docs/FRAMEWORK.md § Dispatch modes`). The `/spades:review`
+  panel and the diff review in `/spades:evaluate` fall back to it under
+  that rule, and stop where the rule has the session stop.
+- Skills bumped: `evaluate` 3.16.0 → 3.16.1, `review` 3.11.0 → 3.11.1,
+  `setup` 4.24.0 → 4.25.0.
+
 ## [6.24.0] — 2027-01-01
 
 - **Minor**: A review bot reviews pull and merge requests into the default

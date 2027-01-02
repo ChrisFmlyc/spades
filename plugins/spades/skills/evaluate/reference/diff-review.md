@@ -39,9 +39,16 @@ confirmed and answered; this file applies it to a verification row.
    (`AGENTS.md`, `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md`,
    `REVIEW.md`), the mode (`general` for `QR`, `security` for `QS`),
    and on a re-review the earlier findings and the highest `id` from
-   step 2, saying the range is new. Try `subagent-dispatch`, then `sequential-inproc`. A
-   `degraded` run reviews in this context, which saw the delivery, so
-   its evidence says so.
+   step 2, saying the range is new. Try `subagent-dispatch`, then
+   `sequential-inproc`. A mode is spent when it cannot start the
+   reviewer, or when both dispatches step 4 makes in it return no
+   block. With both modes spent on the row's review, `docs/FRAMEWORK.md
+   § Dispatch modes` decides what follows: a `degraded` run where that
+   section allows the mode for the reviewer, and the stop it describes
+   where it does not. The stop ends the evaluation with the row
+   unreviewed, and its message says what kept each mode from a
+   complete review. A `degraded` run reviews in this context, which
+   saw the delivery, so its evidence says so.
 4. **Take a complete review.** The row's review is complete when it
    returns the `spades-diff-review` block of `agents/review-diff.md
    § Output contract` for this range and mode: the reviewer's from a
@@ -50,9 +57,9 @@ confirmed and answered; this file applies it to a verification row.
    `context-mismatch` reply does, has reviewed nothing. Check the
    worktree path, the revision and the diff path it was given against
    the worktree, correct any that is wrong, and dispatch again in the
-   same mode, then in the next mode when that too returns no block.
-   §§ 2 to 4 confirm, map and record the row from the complete
-   review.
+   same mode. When that too returns no block, the mode is spent and
+   step 3 says what follows. §§ 2 to 4 confirm, map and record the
+   row from the complete review.
 5. **Add the harness's own reviewers.** Where the harness offers diff
    review commands, such as Claude Code's `/code-review` and
    `/security-review`, run them on the same range and fold their
@@ -70,6 +77,15 @@ When the check does not confirm one or more findings, dispatch the
 reviewer once more as § 1 step 3 does, on the same diff, saying the
 range is the one the findings came from. Pass those findings alone,
 each `contested` with the lines the check read and what they showed.
+With both modes spent on this dispatch, as § 1 step 3 counts them:
+
+- **A mode started the reviewer, which returned no block.** The
+  findings are left unsettled.
+- **Neither mode could start the reviewer.** `docs/FRAMEWORK.md
+  § Dispatch modes` decides what follows: where it allows `degraded`
+  for the reviewer, the findings are left unsettled; where it does
+  not, the stop it describes ends the evaluation before the row has a
+  result.
 
 `docs/FRAMEWORK.md § Diff Review Findings → Findings the human
 decides` says when a disputing answer settles a finding. Apply it to
