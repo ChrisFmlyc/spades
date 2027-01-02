@@ -39,9 +39,12 @@ confirmed and answered; this file applies it to a verification row.
    (`AGENTS.md`, `ARCHITECTURE.md`, `PATTERNS.md`, `ANTI-PATTERNS.md`,
    `REVIEW.md`), the mode (`general` for `QR`, `security` for `QS`),
    and on a re-review the earlier findings and the highest `id` from
-   step 2, saying the range is new. Try `subagent-dispatch`, then `sequential-inproc`. A
-   `degraded` run reviews in this context, which saw the delivery, so
-   its evidence says so.
+   step 2, saying the range is new. Try `subagent-dispatch`, then
+   `sequential-inproc`. When neither can run, `docs/FRAMEWORK.md
+   § Dispatch modes` decides what follows: a `degraded` run where that
+   section allows the mode for the reviewer, and the stop it describes
+   where it does not. A `degraded` run reviews in this context, which
+   saw the delivery, so its evidence says so.
 4. **Take a complete review.** The row's review is complete when it
    returns the `spades-diff-review` block of `agents/review-diff.md
    § Output contract` for this range and mode: the reviewer's from a
@@ -50,7 +53,8 @@ confirmed and answered; this file applies it to a verification row.
    `context-mismatch` reply does, has reviewed nothing. Check the
    worktree path, the revision and the diff path it was given against
    the worktree, correct any that is wrong, and dispatch again in the
-   same mode, then in the next mode when that too returns no block.
+   same mode, then, when that too returns no block, in the next mode
+   step 3 gives.
    §§ 2 to 4 confirm, map and record the row from the complete
    review.
 5. **Add the harness's own reviewers.** Where the harness offers diff

@@ -1,7 +1,7 @@
 ---
 name: review
 description: Provides a second opinion on a SPADES Scope, Plan, or both. Spawns a panel of four persona subagents in parallel, merges their findings into one tiered report under `.spades/reviews/` and, for a Plan, stamps the finding counts on its frontmatter. Use when someone says "review this Scope", "review P-…", "second opinion on this Plan", "challenge this Plan", or when offered during /spades:approve. Advisory, so it never gates shipping.
-version: 3.11.0
+version: 3.11.1
 ---
 
 # /spades:review
@@ -149,9 +149,12 @@ real panel from a simulated one:
 |---|---|
 | `subagent-dispatch` | Four separate contexts, spawned in parallel. |
 | `sequential-inproc` | Four separate contexts, one at a time. |
-| `degraded` | No isolated-context path; one context re-prompted with each persona's priming. A fallback, reported as one. |
+| `degraded` | One context re-prompted with each persona's priming. A fallback, reported as one. |
 
-Try `subagent-dispatch`, then `sequential-inproc`, then `degraded`.
+Try `subagent-dispatch`, then `sequential-inproc`. When neither can
+run, `docs/FRAMEWORK.md § Dispatch modes` decides what follows: a
+`degraded` run where that section allows the mode for all four
+personas, and the stop it describes for any other panel.
 
 ## Collecting
 
