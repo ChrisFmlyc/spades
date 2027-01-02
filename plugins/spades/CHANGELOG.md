@@ -8,6 +8,21 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.26.0] — 2027-01-02
+
+- **Minor**: A `.coderabbit.yaml` that `/spades:review-rules` and
+  `/spades:setup` create is written in the schema version CodeRabbit reads
+  for the repository: version 3 for a repository on `github.com` that
+  CodeRabbit's hosted service reviews, and version 2 for every other (a
+  GitHub Enterprise Server host, GitLab, a self-hosted CodeRabbit, an
+  organisation's central CodeRabbit configuration repository). The message
+  that shows the file names the version. A file that exists keeps its
+  version.
+- `skills/review-rules/reference/review-bot.md` says that CodeRabbit reads
+  `REVIEW.md` as a code guideline by default; the file still lists it.
+- This repository's `.coderabbit.yaml` is version 3.
+- Skills bumped: `review-rules` 1.6.0 → 1.7.0.
+
 ## [6.25.1] — 2027-01-02
 
 - **Patch**: Record the verified shipment of

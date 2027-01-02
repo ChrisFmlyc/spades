@@ -1,10 +1,11 @@
+version: 3
 inheritance: true
 reviews:
-  profile: chill
+  behavior:
+    profile: chill
+    code_guidelines:
+      filePatterns:
+        - "REVIEW.md"
   auto_review:
     enabled: true
-    auto_incremental_review: true
-knowledge_base:
-  code_guidelines:
-    filePatterns:
-      - "REVIEW.md"
+    incremental_review: true

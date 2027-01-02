@@ -77,12 +77,39 @@ get the old reviews, and which of the two ends them is theirs to check.
 
 ## CodeRabbit
 
-CodeRabbit reads `AGENTS.md` and `CLAUDE.md` as code guidelines and
-reads further files only through the code guidelines list in its file.
+CodeRabbit reads `AGENTS.md`, `CLAUDE.md` and `REVIEW.md` as code
+guidelines by default, and further files through the code guidelines
+list in its file. The list names `REVIEW.md`, so the first rule holds
+whatever CodeRabbit's defaults are.
 It reviews requests into the default branch whatever the file says, and
 `reviews.auto_review.base_branches` adds requests into other branches.
 
-Creating writes `.coderabbit.yaml` with exactly this content:
+Creating writes `.coderabbit.yaml` in the schema version CodeRabbit
+reads for the repository, and the message that shows the content names
+that version and what decided it:
+
+| Repository | Version |
+|---|---|
+| Its remote is on `github.com`, CodeRabbit's hosted service reviews it, and its file serves this repository alone | 3 |
+| Every other: a GitHub Enterprise Server or GitLab host, a CodeRabbit the human says they host themselves, or the organisation's central CodeRabbit configuration repository, whose file other repositories inherit | 2 |
+
+Version 3, with exactly this content:
+
+```yaml
+version: 3
+inheritance: true
+reviews:
+  behavior:
+    profile: chill
+    code_guidelines:
+      filePatterns:
+        - "REVIEW.md"
+  auto_review:
+    enabled: true
+    incremental_review: true
+```
+
+Version 2, with exactly this content:
 
 ```yaml
 inheritance: true
@@ -103,6 +130,9 @@ knowledge_base:
   `REVIEW.md` decides which findings matter.
 - After the first review of a request, a later one covers only the new
   commits.
+- Version 3 has no poem, sequence diagrams, review effort estimate or
+  linked-issue assessment in CodeRabbit's summary. Say so above the
+  question when the file to create is version 3.
 
 In a file that exists:
 
