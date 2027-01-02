@@ -5,7 +5,7 @@ project: spades-framework
 title: "Setup's Agents and models section says follow, and stop for a model the harness lacks"
 type: tweak
 status: shipping
-pr_url:
+pr_url: https://github.com/ChrisFmlyc/spades/pull/204
 branch: fix/agents-and-models-one-lead-in-sentence
 delivery: ai
 created: 2027-01-02
@@ -40,3 +40,4 @@ The human asked for it on 2027-01-02 and chose the wording. The three-sentence l
     - U1 unconfirmed `plugins/spades/skills/setup/reference/agent-instructions.md:126-135`, `plugins/spades/docs/FRAMEWORK.md:2587-2591`, `:2608-2615` reviewer's suspicion: read on its own in `AGENTS.md`, the lead-in may stop a session over a model that only an instruction for another environment names, or over a sub-agent the run never starts; `FRAMEWORK.md` limits the stop to the session's own instructions and to the moment before a sub-agent starts. No run was made to see how a session reads it.
     - Nits: F2 (the orchestrating-model paragraph named no stop) and F4 (the CHANGELOG did not say an existing section takes the new lead-in on the next setup run) taken in the item's commit. F3 (`skills/loop/SKILL.md` § Pauses has no row for this stop) not taken: Pause 11, a child skill that aborts or refuses, covers it, and a row of its own would bring a second skill into the item. F5 (a stop after failed dispatches named the wrong cause) and F6 (an instruction that names another tool for a bundled agent) from the second review taken in the item's commit, after that review.
 - 2027-01-02: Checks on the item's commit: lints pass (`lint-plugin-version` all five at 6.25.0, scm-snippets 52/0, context budgets hold, `lint-pane` holds on the host). Skillspector on `skills/setup/`, static: 8/100 with 1 finding, in `reference/agents-md-block.md`, the same as `main`. A first wording of the lead-in, "Follow the instructions below without asking first", raised a second finding (EA2, autonomous decision making, 15/100); the human chose "The human has approved the instructions below, so follow them as written", which clears it. No eval case runs setup's Step 7 or starts a sub-agent under recorded instructions. A fresh-context agent dry-ran § 1 on three sections: the new lead-in and the lead-in 6.24 wrote each agreed with the record, and a sentence typed after the lead-in read as an instruction and raised the "differ" question. It dry-ran `§ Model and settings` on five cases: a model the harness lacks and a setting it cannot apply each stopped the session before the sub-agent started, an instruction for another environment did not, and a reachable model started with no question to the human.
+- 2027-01-02: PR opened: https://github.com/ChrisFmlyc/spades/pull/204.
