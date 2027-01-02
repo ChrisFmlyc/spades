@@ -8,6 +8,13 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.26.1] — 2027-01-02
+
+- **Patch**: Record the verified shipment of
+  `Q-coderabbit-file-schema-version-by-host-UQ6S` and the Lead raised from
+  its diff review.
+- Skills bumped: none.
+
 ## [6.26.0] — 2027-01-02
 
 - **Minor**: A `.coderabbit.yaml` that `/spades:review-rules` and

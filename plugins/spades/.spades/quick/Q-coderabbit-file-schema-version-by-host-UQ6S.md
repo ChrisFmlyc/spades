@@ -4,9 +4,10 @@ id_suffix: UQ6S
 project: spades-framework
 title: "Write CodeRabbit's file in the schema version it reads for the host"
 type: tweak
-status: shipping
+status: shipped
 pr_url: https://github.com/ChrisFmlyc/spades/pull/208
 branch: feat/coderabbit-config-v3
+bookkeeping_branches: [chore/ship-coderabbit-file-schema-version-by-host]
 delivery: ai
 created: 2027-01-02
 updated: 2027-01-02
@@ -42,3 +43,6 @@ The human asked for it on 2027-01-02: the file the flow created was version 2, a
     - F1 (important): the table gave version 3 to an organisation's central CodeRabbit configuration repository, which CodeRabbit keeps on version 2; fixed by naming it in the version 2 row. Nits: F2 (the version 3 row required `scm: github`) taken with that fix, so the remote's host decides. F3 (§ Asking and `SKILL.md` are not reworded for CodeRabbit reading `REVIEW.md` by default) not taken: § CodeRabbit says why the list names `REVIEW.md`, and the question's wording is shared by every bot. F5 (the central repository met both rows) from the second review taken in the item's commit, after that review: the version 3 row is for a file that serves its repository alone. F4 (pre-existing: the section says CodeRabbit reviews requests into the default branch whatever the file says, and a file with `reviews.auto_review.enabled: false` reviews none) goes to `/spades:leads` with the item's bookkeeping.
 - 2027-01-02: Checks on the item's commit: both fenced files validate against CodeRabbit's published JSON schema for their own version and fail the other's, and this repository's `.coderabbit.yaml` equals the version 3 file. Lints pass (`lint-plugin-version` all five at 6.26.0, scm-snippets 52/0, context budgets hold, `lint-pane` holds on the host); `claude plugin validate` passes. Skillspector on `skills/review-rules/`, static: 0/100, the same as `main`. No eval case runs `/spades:review-rules` or setup's Step 16. A fresh-context agent dry-ran the section on six repositories: `github.com` with no file gave the version 3 file, named the version and said what the summary lacks; GitLab and a GitHub Enterprise Server host each gave the version 2 file; a human who said they host CodeRabbit themselves was shown the version 2 file and asked again; a file with no `version` and one with `version: 3` each kept their version and took `REVIEW.md` under their own schema's key. The change outside this marker, the CHANGELOG and the version fields is 40 lines added and 9 removed.
 - 2027-01-02: PR opened: https://github.com/ChrisFmlyc/spades/pull/208.
+- 2027-01-02: Bot review, round 1, on 2f7a61f: CodeRabbit finished with no finding. It ran with this repository's version 3 file on the branch, reported the `chill` profile and raised no warning about the file; its summary does not say which guideline files it read. Bot review clean after 1 round: 10 of 10 checks passed and no thread open on 2f7a61f.
+- 2027-01-02: Lead raised from the diff review's pre-existing finding F4: L-coderabbit-auto-review-off-not-asked-NNo6 (issue #209).
+- 2027-01-02: Shipped (github). PR: https://github.com/ChrisFmlyc/spades/pull/208. Merge: 296a79454b6a17421450ee05a4a8014027e75f48. Merged by: ChrisFmlyc.
