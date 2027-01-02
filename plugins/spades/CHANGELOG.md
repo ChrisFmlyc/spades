@@ -8,6 +8,14 @@ skill's directory changes; `agents_version` bumps only when `AGENTS.md`
 or the consumer marker rules change). The consumer-repo marker block in `AGENTS.md` carries the
 **AGENTS.md version** via `<!-- SPADES-FRAMEWORK-START vX.Y.Z -->`.
 
+## [6.25.1] — 2027-01-02
+
+- **Patch**: Record the verified shipment of
+  `Q-agents-and-models-one-lead-in-sentence-sPdv` and the Leads from its bot
+  review: two raised, two seen again and two brought in line with the shipped
+  text.
+- Skills bumped: none.
+
 ## [6.25.0] — 2027-01-02
 
 - **Minor**: A session stops when the harness it runs in lacks a model or
