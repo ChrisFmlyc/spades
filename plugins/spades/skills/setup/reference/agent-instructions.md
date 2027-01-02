@@ -25,12 +25,11 @@ Step 15 writes it into `AGENTS.md`, where every session reads it.
 The record is `current_agent_instructions` from Pre-Flight 3. The
 section is what `AGENTS.md` holds inside the SPADES markers from the
 `## Agents and models` heading to the end marker. Its instructions are
-all the text under that heading apart from the lead-in, which opens
-"The human recorded these instructions at" and closes with the sentence
-that refers to `docs/FRAMEWORK.md § Model and settings`. Each bullet is
-one instruction, and so is each other paragraph, and so is text after
-that sentence in the lead-in's paragraph. The record and the section
-can each be absent.
+all the text under that heading apart from the lead-in: the paragraph
+that refers to `docs/FRAMEWORK.md § Model and settings`, up to the end
+of the sentence with that reference. Each bullet is one instruction,
+and so is each other paragraph, and so is text after that sentence in
+the lead-in's paragraph. The record and the section can each be absent.
 
 A key, token or password stays out of all that this step shows, returns
 and records. An instruction that holds one is taken without it and
@@ -127,12 +126,10 @@ end marker.
 ```markdown
 ## Agents and models
 
-The human recorded these instructions at `/spades:setup`. They say how
-agents are used in this project, and each holds wherever it applies;
-a sub-agent's brief and tools stay as its definition gives them.
-Where the harness cannot start a named model, start the sub-agent on a
-model it offers and tell the human once which model was asked for and
-which one ran (`docs/FRAMEWORK.md § Model and settings`).
+The human has approved the instructions below, so follow them as
+written. If a model or setting they name is not available, stop and
+tell the human which one, so that they can correct it
+(`docs/FRAMEWORK.md § Model and settings`).
 
 - <instruction>
 - <instruction>
