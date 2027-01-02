@@ -1,7 +1,7 @@
 ---
 name: review-rules
 description: Creates or maintains REVIEW.md, the project's rules for reviewing a code change (what counts as an Important finding, the nit cap, paths to skip, re-review limits, and the paths a person signs off), and points the review bot at it in .coderabbit.yaml or .greptile/, reviewing only requests into the default branch. The human confirms each section. Use when someone says "set up REVIEW.md", "set up .coderabbit.yaml", "tune what the reviewer flags", or when REVIEW.md is missing or flagged stale.
-version: 1.6.0
+version: 1.7.0
 ---
 
 # /spades:review-rules
